@@ -7,6 +7,7 @@ import socket
 import sqlite3
 import ssl
 from pathlib import Path
+from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic
 
 from database import Database
@@ -14,6 +15,8 @@ from fantasy_team import FantasyTeam
 
 
 class Server:
+    MAX_CONNECTIONS = 16
+
     def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None):
         self.address = (host, port)
         cert_directory = Path(cert_directory) if cert_directory is not None else Path(__file__).with_name("certs")
@@ -23,6 +26,8 @@ class Server:
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
         self.sessions = {}
+        self._sessions_lock = Lock()
+        self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
 
     def _authenticate(self, action, message):
         username = message.get("username")
@@ -46,12 +51,13 @@ class Server:
 
         if user is None or not hmac.compare_digest(password_hash, user[2]):
             raise ValueError("Incorrect username or password.")
-        now = monotonic()
-        self.sessions = {
-            token: session for token, session in self.sessions.items() if session[1] > now
-        }
         token = secrets.token_urlsafe(32)
-        self.sessions[token] = (user[0], now + 900)
+        with self._sessions_lock:
+            now = monotonic()
+            self.sessions = {
+                key: session for key, session in self.sessions.items() if session[1] > now
+            }
+            self.sessions[token] = (user[0], now + 900)
         return {"ok": True, "token": token}
 
     def _handle_team_request(self, message):
@@ -62,7 +68,8 @@ class Server:
             return self._authenticate(action, message)
         if action in ("load_team", "save_team"):
             token = message.get("token")
-            session = self.sessions.get(token) if isinstance(token, str) else None
+            with self._sessions_lock:
+                session = self.sessions.get(token) if isinstance(token, str) else None
             if session is None or session[1] <= monotonic():
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
@@ -97,6 +104,22 @@ class Server:
             response = {"ok": False, "error": "Could not access the team database."}
         return (json.dumps(response) + "\n").encode("utf-8")
 
+    def _serve_connection(self, connection):
+        try:
+            with connection:
+                connection.settimeout(5)
+                with self.tls.wrap_socket(connection, server_side=True) as secure_connection:
+                    with secure_connection.makefile("rb") as messages:
+                        request = messages.readline(4097)
+                    if len(request) > 4096:
+                        secure_connection.sendall(b"ERROR\n")
+                    elif request:
+                        secure_connection.sendall(self._reply(request))
+        except OSError:
+            print("Client connection interrupted.", flush=True)
+        finally:
+            self._connection_slots.release()
+
     def serve_forever(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(self.address)
@@ -105,18 +128,15 @@ class Server:
 
             while True:
                 connection, _ = listener.accept()
-                with connection:
-                    connection.settimeout(5)
-                    try:
-                        with self.tls.wrap_socket(connection, server_side=True) as secure_connection:
-                            with secure_connection.makefile("rb") as messages:
-                                request = messages.readline(4097)
-                            if len(request) > 4096:
-                                secure_connection.sendall(b"ERROR\n")
-                            elif request:
-                                secure_connection.sendall(self._reply(request))
-                    except OSError:
-                        print("Client connection interrupted.", flush=True)
+                if not self._connection_slots.acquire(blocking=False):
+                    connection.close()
+                    continue
+                try:
+                    Thread(target=self._serve_connection, args=(connection,), daemon=True).start()
+                except RuntimeError:
+                    connection.close()
+                    self._connection_slots.release()
+                    print("Could not start a client thread.", flush=True)
 
 
 if __name__ == "__main__":
