@@ -1,14 +1,20 @@
 import json
 import socket
 import sqlite3
+import ssl
+from pathlib import Path
 
 from database import Database
 from fantasy_team import FantasyTeam
 
 
 class Server:
-    def __init__(self, host="127.0.0.1", port=5000, database_path=None):
+    def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None):
         self.address = (host, port)
+        cert_directory = Path(cert_directory) if cert_directory is not None else Path(__file__).with_name("certs")
+        self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
 
@@ -58,12 +64,13 @@ class Server:
                 with connection:
                     connection.settimeout(5)
                     try:
-                        with connection.makefile("rb") as messages:
-                            request = messages.readline(4097)
-                        if len(request) > 4096:
-                            connection.sendall(b"ERROR\n")
-                        elif request:
-                            connection.sendall(self._reply(request))
+                        with self.tls.wrap_socket(connection, server_side=True) as secure_connection:
+                            with secure_connection.makefile("rb") as messages:
+                                request = messages.readline(4097)
+                            if len(request) > 4096:
+                                secure_connection.sendall(b"ERROR\n")
+                            elif request:
+                                secure_connection.sendall(self._reply(request))
                     except OSError:
                         print("Client connection interrupted.", flush=True)
 
@@ -73,3 +80,5 @@ if __name__ == "__main__":
         Server().serve_forever()
     except KeyboardInterrupt:
         print("\nServer stopped.")
+    except FileNotFoundError as error:
+        raise SystemExit(f"Server file missing: {error}. Run generate_tls_certificate.py to set up TLS.") from None

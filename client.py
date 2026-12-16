@@ -1,18 +1,24 @@
 import argparse
 import json
 import socket
+import ssl
 from pathlib import Path
 
 
 class Client:
-    def __init__(self, host="127.0.0.1", port=5000):
+    def __init__(self, host="127.0.0.1", port=5000, trusted_certificate=None):
         self.address = (host, port)
+        if trusted_certificate is None:
+            trusted_certificate = Path(__file__).with_name("certs") / "server-cert.pem"
+        self.tls = ssl.create_default_context(cafile=str(trusted_certificate))
+        self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
 
     def _exchange(self, request):
         with socket.create_connection(self.address, timeout=5) as connection:
-            connection.sendall(request)
-            with connection.makefile("rb") as messages:
-                response = messages.readline(4097)
+            with self.tls.wrap_socket(connection, server_hostname=self.address[0]) as secure_connection:
+                secure_connection.sendall(request)
+                with secure_connection.makefile("rb") as messages:
+                    response = messages.readline(4097)
         if len(response) > 4096 or not response.endswith(b"\n"):
             raise ValueError("Incomplete or oversized server response.")
         return response
