@@ -7,6 +7,12 @@ class FantasyTeam:
     BUDGET_MILLIONS = 100
     MAX_PLAYER_PRICE_MILLIONS = 20
     MAX_PLAYERS_PER_CLUB = 2
+    POSITION_LIMITS = {
+        "GK": (1, 1, "goalkeepers"),
+        "DEF": (3, 5, "defenders"),
+        "MID": (3, 5, "midfielders"),
+        "FWD": (1, 3, "forwards"),
+    }
 
     def __init__(self, catalog_path=None):
         if catalog_path is None:
@@ -20,6 +26,7 @@ class FantasyTeam:
             player_id = player["player_id"]
             price = player["price_millions"]
             club_id = player.get("club_id")
+            position = player.get("position")
             if player_id in self._players_by_id:
                 raise ValueError(f"Duplicate player ID in the catalog: {player_id}")
             if type(price) is not int or price < 0:
@@ -30,7 +37,9 @@ class FantasyTeam:
                 )
             if not isinstance(club_id, str) or not club_id.strip():
                 raise ValueError(f"Missing club ID in the catalog for player: {player_id}")
-            self._players_by_id[player_id] = (price, club_id)
+            if not isinstance(position, str) or position not in self.POSITION_LIMITS:
+                raise ValueError(f"Invalid position in the catalog for player: {player_id}")
+            self._players_by_id[player_id] = (price, club_id, position)
 
     def validate(self, player_ids, captain_id):
         """Return the total price in millions, or raise ValueError for an invalid team."""
@@ -45,14 +54,22 @@ class FantasyTeam:
 
         total = 0
         players_per_club = {}
+        players_per_position = dict.fromkeys(self.POSITION_LIMITS, 0)
         for player_id in player_ids:
             if player_id not in self._players_by_id:
                 raise ValueError(f"Unknown player ID: {player_id}")
-            price, club_id = self._players_by_id[player_id]
+            price, club_id, position = self._players_by_id[player_id]
             players_per_club[club_id] = players_per_club.get(club_id, 0) + 1
             if players_per_club[club_id] > self.MAX_PLAYERS_PER_CLUB:
                 raise ValueError(f"Choose at most {self.MAX_PLAYERS_PER_CLUB} players from the same club.")
             total += price
+            players_per_position[position] += 1
+
+        for position, (minimum, maximum, name) in self.POSITION_LIMITS.items():
+            count = players_per_position[position]
+            if not minimum <= count <= maximum:
+                limit = str(minimum) if minimum == maximum else f"{minimum} to {maximum}"
+                raise ValueError(f"Choose {limit} {name}. Your team has {count}.")
 
         if total > self.BUDGET_MILLIONS:
             raise ValueError(f"The team costs {total} million. The budget is 100 million.")
