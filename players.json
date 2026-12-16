@@ -136,28 +136,6 @@
       "appearance_date": "2026-11-07"
     },
     {
-      "player_id": "cmri8zmrseictlb079tu760wk",
-      "name": "D. Hevron",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "position": "GK",
-      "price_millions": 6,
-      "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
-      "appearance_date": "2026-11-06",
-      "squad_status": "previous_appearance_only"
-    },
-    {
-      "player_id": "cmr7fqmuy37jirx06bghhxes6",
-      "name": "O. Melika",
-      "club_id": "cmri8ziijegzhlb073gyg77r4",
-      "club": "Maccabi Tel Aviv",
-      "position": "GK",
-      "price_millions": 6,
-      "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
-      "appearance_date": "2026-11-06",
-      "squad_status": "previous_appearance_only"
-    },
-    {
       "player_id": "cmri0h8xpbzyxlb07qrxcjjcf",
       "name": "Brayan Carabali",
       "club_id": "cmri0gzppbwt7lb0714nsowou",
