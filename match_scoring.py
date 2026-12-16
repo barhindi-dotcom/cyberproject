@@ -32,7 +32,7 @@ def score_match(details, lineups, substitutions, cards, events):
 
     if not isinstance(events, list):
         raise MatchScoringError("Goal events are unavailable.")
-    goals, assists, goals_per_side = Counter(), Counter(), Counter()
+    goals, assists, own_goals, goals_per_side = Counter(), Counter(), Counter(), Counter()
     seen_goals = {}
     for row in events:
         if not isinstance(row, dict) or row.get("type") != "GOAL" or not row.get("id"):
@@ -49,8 +49,17 @@ def score_match(details, lineups, substitutions, cards, events):
         if len(scorers) != 1:
             raise MatchScoringError("Missing or ambiguous scorer.")
         side = scorers[0]
-        goals[identify(side, row[side + "ScorerId"])] += 1
+        scorer_name = row.get(side + "Scorer")
+        # For an own goal, GOAL API puts the conceding player in the
+        # scorer fields of the team whose score increased.
+        own_goal = isinstance(scorer_name, str) and scorer_name.strip().casefold().endswith("(o.g.)")
         goals_per_side[side] += 1
+        if own_goal:
+            opponent = "away" if side == "home" else "home"
+            own_goals[identify(opponent, row[side + "ScorerId"])] += 1
+            continue
+
+        goals[identify(side, row[side + "ScorerId"])] += 1
         assist = row.get(side + "AssistId")
         if assist:
             assists[identify(side, assist)] += 1
@@ -94,12 +103,14 @@ def score_match(details, lineups, substitutions, cards, events):
             "minutes_bonus": bonus,
             "goals": goals[player],
             "assists": assists[player],
+            "own_goals": own_goals[player],
+            "own_goal_points": -2 * own_goals[player],
             "card_points": card_points,
             "hat_trick_bonus": hat_trick_bonus,
             "clean_sheet_bonus": clean_sheet_bonus,
             "total_points": (
                 bonus + 3 * goals[player] + 2 * assists[player] + card_points
-                + hat_trick_bonus + clean_sheet_bonus
+                + hat_trick_bonus + clean_sheet_bonus - 2 * own_goals[player]
             ),
         }
     return totals

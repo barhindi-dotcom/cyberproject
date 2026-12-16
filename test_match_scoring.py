@@ -76,3 +76,25 @@ class MatchScoringTests(unittest.TestCase):
         del self.lineups["home"]["startingLineups"][0]["playerPosition"]
         with self.assertRaisesRegex(MatchScoringError, "position"):
             score_match(self.details, self.lineups, [], [], [self.goal])
+
+    def test_own_goal_credits_opposition_and_penalizes_the_player_once(self):
+        self.lineups["home"]["startingLineups"][0]["playerPosition"] = "Goalkeepers"
+        self.lineups["away"]["startingLineups"][0]["playerPosition"] = "Defenders"
+        own_goal = dict(self.goal, homeScorer="Example (o.g.)", homeScorerId="away0", info=None)
+        rows = score_match(self.details, self.lineups, [], [], [own_goal, own_goal])
+        player = rows["away-player-0"]
+        self.assertEqual(
+            (player["goals"], player["own_goals"], player["own_goal_points"], player["total_points"]),
+            (0, 1, -2, 0),
+        )
+        self.assertEqual(player["clean_sheet_bonus"], 0)
+        self.assertEqual(rows["home-player-0"]["clean_sheet_bonus"], 5)
+        self.assertEqual(rows["home-player-1"]["assists"], 0)
+
+    def test_own_goal_does_not_count_towards_a_hat_trick(self):
+        details = dict(self.details, homeTeamFtScore="2", awayTeamFtScore="1")
+        own_goal = {"id": "own", "type": "GOAL", "awayScorer": "Example (o.g.)", "awayScorerId": "home0"}
+        ordinary_goals = [self.goal, dict(self.goal, id="goal2")]
+        rows = score_match(details, self.lineups, [], [], ordinary_goals + [own_goal])
+        scorer = rows["home-player-0"]
+        self.assertEqual((scorer["goals"], scorer["own_goals"], scorer["hat_trick_bonus"]), (2, 1, 0))
