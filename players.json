@@ -1,0 +1,147 @@
+{
+  "source": "goal-api.com",
+  "league_id": "cmr77dwbc00i0rx06adepi1hb",
+  "season": "2026/2027",
+  "players": [
+    {
+      "player_id": "cmr7hubcw3lgwrx069nwmstrm",
+      "name": "S. Weissman",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmtyvhfzn1drvpf07u0vr3rvv",
+      "name": "I. Hajaj",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zjl5ehb8lb07rur78osk",
+      "name": "Miguel Vitor",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
+      "appearance_date": "2026-11-08"
+    },
+    {
+      "player_id": "cmri8zjv3ehgmlb07opc77330",
+      "name": "Y. Gonen",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zkhnehs2lb0720vhx8v6",
+      "name": "I. Dappa",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zkj8ehsslb07y9hyrncx",
+      "name": "N. Cohen",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cms1b5kuqam62kw065lg8awf0",
+      "name": "N. Schwartz",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri0h9vzc0grlb07nf5qb4wm",
+      "name": "D. Dappa",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
+      "appearance_date": "2026-11-08"
+    },
+    {
+      "player_id": "cmri8zk8hehnalb07h0k7ifs1",
+      "name": "O. Darwish",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zk69ehm6lb07nd8rs814",
+      "name": "N. Gotlieb",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zjm2ehbylb0771wht878",
+      "name": "N. Ratner",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zkdpehpwlb071odslsvs",
+      "name": "B. Feldman",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
+      "appearance_date": "2026-11-07"
+    },
+    {
+      "player_id": "cmri8zmrseictlb079tu760wk",
+      "name": "D. Hevron",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
+      "appearance_date": "2026-11-06"
+    },
+    {
+      "player_id": "cmr7fqmuy37jirx06bghhxes6",
+      "name": "O. Melika",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
+      "appearance_date": "2026-11-06"
+    }
+  ]
+}

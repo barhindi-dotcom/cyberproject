@@ -1,9 +1,51 @@
+import json
 import socket
+import sqlite3
+
+from database import Database
+from fantasy_team import FantasyTeam
 
 
 class Server:
-    def __init__(self, host="127.0.0.1", port=5000):
+    def __init__(self, host="127.0.0.1", port=5000, database_path=None):
         self.address = (host, port)
+        self.fantasy_team = FantasyTeam()
+        self.database = Database(database_path)
+
+    def _handle_team_request(self, message):
+        if not isinstance(message, dict):
+            raise ValueError("Unknown request.")
+        action = message.get("action")
+        if action == "load_team":
+            return {"ok": True, "team": self.database.load_team()}
+        if action not in ("validate_team", "save_team"):
+            raise ValueError("Unknown request.")
+
+        player_ids = message.get("player_ids")
+        captain_id = message.get("captain_id")
+        total = self.fantasy_team.validate(player_ids, captain_id)
+        if action == "save_team":
+            self.database.save_team(player_ids, captain_id)
+        return {"ok": True, "total_millions": total}
+
+    def _reply(self, request):
+        if request == b"PING\n":
+            return b"PONG\n"
+        if not request.endswith(b"\n"):
+            return b"ERROR\n"
+
+        try:
+            message = json.loads(request.decode("utf-8"))
+        except (ValueError, RecursionError):
+            return b"ERROR\n"
+
+        try:
+            response = self._handle_team_request(message)
+        except ValueError as error:
+            response = {"ok": False, "error": str(error)}
+        except sqlite3.Error:
+            response = {"ok": False, "error": "Could not access the team database."}
+        return (json.dumps(response) + "\n").encode("utf-8")
 
     def serve_forever(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
@@ -17,11 +59,11 @@ class Server:
                     connection.settimeout(5)
                     try:
                         with connection.makefile("rb") as messages:
-                            request = messages.readline(64)
-                        if request == b"PING\n":
-                            connection.sendall(b"PONG\n")
-                        elif request:
+                            request = messages.readline(4097)
+                        if len(request) > 4096:
                             connection.sendall(b"ERROR\n")
+                        elif request:
+                            connection.sendall(self._reply(request))
                     except OSError:
                         print("Client connection interrupted.", flush=True)
 

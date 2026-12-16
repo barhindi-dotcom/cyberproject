@@ -1,21 +1,106 @@
+import argparse
+import json
 import socket
+from pathlib import Path
 
 
 class Client:
     def __init__(self, host="127.0.0.1", port=5000):
         self.address = (host, port)
 
-    def ping(self):
+    def _exchange(self, request):
         with socket.create_connection(self.address, timeout=5) as connection:
-            connection.sendall(b"PING\n")
+            connection.sendall(request)
             with connection.makefile("rb") as messages:
-                if messages.readline(64) != b"PONG\n":
-                    raise ValueError("Server did not return PONG.")
+                response = messages.readline(4097)
+        if len(response) > 4096 or not response.endswith(b"\n"):
+            raise ValueError("Incomplete or oversized server response.")
+        return response
+
+    def ping(self):
+        if self._exchange(b"PING\n") != b"PONG\n":
+            raise ValueError("Server did not return PONG.")
         return "PONG"
+
+    def _team_request(self, action, **fields):
+        request = {"action": action, **fields}
+        response = self._exchange((json.dumps(request) + "\n").encode("utf-8"))
+        return json.loads(response.decode("utf-8"))
+
+    def validate_team(self, player_ids, captain_id):
+        return self._team_request("validate_team", player_ids=player_ids, captain_id=captain_id)
+
+    def save_team(self, player_ids, captain_id):
+        return self._team_request("save_team", player_ids=player_ids, captain_id=captain_id)
+
+    def load_team(self):
+        return self._team_request("load_team")
+
+
+def read_players():
+    catalog_path = Path(__file__).with_name("players.json")
+    with catalog_path.open(encoding="utf-8") as catalog:
+        return json.load(catalog)["players"]
+
+
+def choose_team(client, save=False):
+    by_number = dict(enumerate(read_players(), start=1))
+
+    for number, player in by_number.items():
+        print(
+            f"{number:2}. {player['name']} | {player['club']} | "
+            f"{player['position']} | {player['price_millions']} million"
+        )
+
+    try:
+        numbers = input("Enter 11 player numbers separated by spaces: ").split()
+        player_ids = [by_number[int(number)]["player_id"] for number in numbers]
+        captain = int(input("Enter the captain's player number: "))
+        captain_id = by_number[captain]["player_id"]
+    except (KeyError, ValueError):
+        raise ValueError("Enter player numbers from the list.") from None
+
+    submit = client.save_team if save else client.validate_team
+    response = submit(player_ids, captain_id)
+    if response["ok"]:
+        status = "Team saved" if save else "Valid team"
+        print(f"{status}. Total cost: {response['total_millions']} million.")
+    else:
+        print(f"Request rejected: {response['error']}")
+
+
+def show_saved_team(client):
+    response = client.load_team()
+    if not response["ok"]:
+        print(f"Could not load team: {response['error']}")
+        return
+    team = response["team"]
+    if team is None:
+        print("No saved team yet.")
+        return
+
+    names = {player["player_id"]: player["name"] for player in read_players()}
+    print("Saved lineup:")
+    for player_id in team["player_ids"]:
+        print(f"- {names.get(player_id, player_id)}")
+    captain_id = team["captain_id"]
+    print(f"Captain: {names.get(captain_id, captain_id)}")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Fantasy football client")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--ping", action="store_true", help="Check the server connection")
+    actions.add_argument("--save", action="store_true", help="Choose and save a lineup")
+    actions.add_argument("--load", action="store_true", help="Show the saved lineup")
+    args = parser.parse_args()
     try:
-        print(Client().ping())
-    except (OSError, ValueError) as error:
-        raise SystemExit(f"Ping failed: {error}") from None
+        client = Client()
+        if args.ping:
+            print(client.ping())
+        elif args.load:
+            show_saved_team(client)
+        else:
+            choose_team(client, save=args.save)
+    except (OSError, ValueError, EOFError) as error:
+        raise SystemExit(f"Client error: {error}") from None
