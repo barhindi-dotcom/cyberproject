@@ -5,6 +5,9 @@ from collections import Counter, defaultdict
 from match_minutes import card_events, minutes_bonus, reconstruct_minutes
 
 
+CLEAN_SHEET_POINTS = {"Goalkeepers": 5, "Defenders": 3, "Midfielders": 0, "Forwards": 0}
+
+
 class MatchScoringError(ValueError):
     """The available match data cannot be scored reliably."""
 
@@ -58,6 +61,19 @@ def score_match(details, lineups, substitutions, cards, events):
         if str(details.get(side + "TeamFtScore")) != str(goals_per_side[side]):
             raise MatchScoringError("Goal events do not match the full-time score.")
 
+    clean_sheet_points = {}
+    for side, opponent in (("home", "away"), ("away", "home")):
+        if goals_per_side[opponent] == 0:
+            for group in ("startingLineups", "substitutes"):
+                for row in lineups[side][group]:
+                    player = row["playerId"]
+                    if minutes[player] < 60:
+                        continue
+                    position = row.get("playerPosition")
+                    if not isinstance(position, str) or position not in CLEAN_SHEET_POINTS:
+                        raise MatchScoringError("Missing or unrecognized position for clean-sheet scoring.")
+                    clean_sheet_points[player] = CLEAN_SHEET_POINTS[position]
+
     player_cards = defaultdict(lambda: (set(), set()))
     for kind, side, key, clock in card_events(cards, lineups):
         yellows, reds = player_cards[identify(side, key)]
@@ -71,12 +87,19 @@ def score_match(details, lineups, substitutions, cards, events):
         second_yellow = any(red in yellows and any(yellow < red for yellow in yellows) for red in reds)
         card_points = (-5 if reds else 0) - (0 if second_yellow else len(yellows))
         bonus = minutes_bonus(played)
+        hat_trick_bonus = 3 if goals[player] >= 3 else 0
+        clean_sheet_bonus = clean_sheet_points.get(player, 0)
         totals[player] = {
             "minutes": played,
             "minutes_bonus": bonus,
             "goals": goals[player],
             "assists": assists[player],
             "card_points": card_points,
-            "total_points": bonus + 3 * goals[player] + 2 * assists[player] + card_points,
+            "hat_trick_bonus": hat_trick_bonus,
+            "clean_sheet_bonus": clean_sheet_bonus,
+            "total_points": (
+                bonus + 3 * goals[player] + 2 * assists[player] + card_points
+                + hat_trick_bonus + clean_sheet_bonus
+            ),
         }
     return totals
