@@ -1,0 +1,82 @@
+"""Score one finished GOAL API fixture without keeping a running total."""
+
+from collections import Counter, defaultdict
+
+from match_minutes import card_events, minutes_bonus, reconstruct_minutes
+
+
+class MatchScoringError(ValueError):
+    """The available match data cannot be scored reliably."""
+
+
+def score_match(details, lineups, substitutions, cards, events):
+    if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
+        raise MatchScoringError("Scoring requires a finished match.")
+    minutes = reconstruct_minutes(lineups, substitutions, cards)
+    sides = ("home", "away")
+    player_ids = {
+        (side, str(row["playerKey"])): row["playerId"]
+        for side in sides
+        for group in ("startingLineups", "substitutes")
+        for row in lineups[side][group]
+    }
+
+    def identify(side, key):
+        try:
+            return player_ids[side, str(key)]
+        except KeyError:
+            raise MatchScoringError("An event player could not be matched to the lineup.") from None
+
+    if not isinstance(events, list):
+        raise MatchScoringError("Goal events are unavailable.")
+    goals, assists, goals_per_side = Counter(), Counter(), Counter()
+    seen_goals = {}
+    for row in events:
+        if not isinstance(row, dict) or row.get("type") != "GOAL" or not row.get("id"):
+            raise MatchScoringError("Unverified goal event.")
+        event_id = row["id"]
+        if event_id in seen_goals:
+            if seen_goals[event_id] != row:
+                raise MatchScoringError("Conflicting goal events for the same ID.")
+            continue
+        seen_goals[event_id] = row
+        if row.get("info") not in (None, "", "Penalty"):
+            raise MatchScoringError("Unverified goal type; review before scoring.")
+        scorers = [side for side in sides if row.get(side + "ScorerId")]
+        if len(scorers) != 1:
+            raise MatchScoringError("Missing or ambiguous scorer.")
+        side = scorers[0]
+        goals[identify(side, row[side + "ScorerId"])] += 1
+        goals_per_side[side] += 1
+        assist = row.get(side + "AssistId")
+        if assist:
+            assists[identify(side, assist)] += 1
+        elif row.get(side + "Assist"):
+            raise MatchScoringError("An assist has no player ID.")
+
+    for side in sides:
+        if str(details.get(side + "TeamFtScore")) != str(goals_per_side[side]):
+            raise MatchScoringError("Goal events do not match the full-time score.")
+
+    player_cards = defaultdict(lambda: (set(), set()))
+    for kind, side, key, clock in card_events(cards, lineups):
+        yellows, reds = player_cards[identify(side, key)]
+        (yellows if kind == "yellow card" else reds).add(clock)
+
+    totals = {}
+    for player, played in minutes.items():
+        yellows, reds = player_cards[player]
+        # GOAL API reports a second yellow as an earlier yellow, then a
+        # yellow and a red at the same clock for the same player.
+        second_yellow = any(red in yellows and any(yellow < red for yellow in yellows) for red in reds)
+        card_points = (-5 if reds else 0) - (0 if second_yellow else len(yellows))
+        bonus = minutes_bonus(played)
+        totals[player] = {
+            "minutes": played,
+            "minutes_bonus": bonus,
+            "goals": goals[player],
+            "assists": assists[player],
+            "card_points": card_points,
+            "total_points": bonus + 3 * goals[player] + 2 * assists[player] + card_points,
+        }
+    return totals

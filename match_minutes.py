@@ -64,6 +64,42 @@ def _side_minutes(starters, bench, changes):
     return {player_ids[key]: value for key, value in minutes.items()}
 
 
+def _abbreviated_name(value):
+    parts = value.casefold().replace(".", "").split() if isinstance(value, str) else []
+    return (parts[0][0], tuple(parts[1:])) if len(parts) >= 2 else None
+
+
+def _coach_card(row, side, lineups):
+    lineup = lineups.get(side)
+    coaches = lineup.get("coach", []) if isinstance(lineup, dict) else []
+    name = _abbreviated_name(row.get(side + "Fault"))
+    return name is not None and any(
+        _abbreviated_name(coach.get("lineupPlayer")) == name for coach in coaches
+    )
+
+
+def card_events(cards, lineups):
+    """Yield the card type, team, player key and clock from each distinct card."""
+    seen = set()
+    for row in _rows(cards, "cards"):
+        kind = row.get("card")
+        if kind not in ("yellow card", "red card"):
+            raise MatchMinutesError("Unverified card type; cannot determine dismissals.")
+        sides = [side for side in ("home", "away") if row.get(side + "PlayerId") or row.get(side + "Fault")]
+        if len(sides) != 1:
+            raise MatchMinutesError("Missing or ambiguous card player ID.")
+        side = sides[0]
+        key = row.get(side + "PlayerId")
+        if not key:
+            if _coach_card(row, side, lineups):
+                continue
+            raise MatchMinutesError("Missing card player ID.")
+        event = (kind, side, str(key), _clock(row))
+        if event not in seen:
+            seen.add(event)
+            yield event
+
+
 def reconstruct_minutes(lineups, substitutions, cards):
     """Return minutes by catalog player ID, including zero for unused substitutes."""
     if not isinstance(lineups, dict) or lineups.get("hasLineups") is False:
@@ -78,17 +114,9 @@ def reconstruct_minutes(lineups, substitutions, cards):
             raise MatchMinutesError("Expected outgoing and incoming player IDs.")
         changes[side].append((_clock(row), *pair))
 
-    for row in _rows(cards, "cards"):
-        kind = row.get("card")
-        if kind == "yellow card":
-            continue
-        if kind != "red card":
-            raise MatchMinutesError("Unverified card type; cannot determine dismissals.")
-        sides = [side for side in changes if row.get(side + "PlayerId")]
-        if len(sides) != 1:
-            raise MatchMinutesError("Missing or ambiguous dismissed player ID.")
-        side = sides[0]
-        changes[side].append((_clock(row), str(row[side + "PlayerId"]), None))
+    for kind, side, key, clock in card_events(cards, lineups):
+        if kind == "red card":
+            changes[side].append((clock, key, None))
 
     minutes = {}
     for side, side_changes in changes.items():
