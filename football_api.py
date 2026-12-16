@@ -9,6 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from match_minutes import MatchMinutesError, minutes_bonus, reconstruct_minutes
+
 
 class FootballAPIError(Exception):
     """A provider failure that can be reported without revealing request details."""
@@ -127,3 +129,18 @@ class FootballAPI:
 
     def fixture_substitutions(self, fixture_id):
         return self._get(f"/fixtures/{self._id(fixture_id)}/substitutions")
+
+    def fixture_minutes_bonuses(self, fixture_id):
+        """Return minutes and bonus points by catalog player ID for a finished match."""
+        details = self.fixture_details(fixture_id)["data"]
+        if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
+            raise MatchMinutesError("Minutes bonuses require a finished match.")
+        minutes = reconstruct_minutes(
+            self.fixture_lineups(fixture_id)["data"],
+            self.fixture_substitutions(fixture_id)["data"],
+            self.fixture_cards(fixture_id)["data"],
+        )
+        return {
+            player_id: {"minutes": value, "bonus": minutes_bonus(value)}
+            for player_id, value in minutes.items()
+        }
