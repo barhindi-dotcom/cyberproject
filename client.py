@@ -2,6 +2,7 @@ import argparse
 import json
 import socket
 import ssl
+from getpass import getpass
 from pathlib import Path
 
 
@@ -12,6 +13,7 @@ class Client:
             trusted_certificate = Path(__file__).with_name("certs") / "server-cert.pem"
         self.tls = ssl.create_default_context(cafile=str(trusted_certificate))
         self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
+        self._token = None
 
     def _exchange(self, request):
         with socket.create_connection(self.address, timeout=5) as connection:
@@ -36,11 +38,23 @@ class Client:
     def validate_team(self, player_ids, captain_id):
         return self._team_request("validate_team", player_ids=player_ids, captain_id=captain_id)
 
+    def register(self, username, password):
+        return self._team_request("register", username=username, password=password)
+
+    def login(self, username, password):
+        self._token = None
+        response = self._team_request("login", username=username, password=password)
+        if response["ok"]:
+            self._token = response["token"]
+        return response["ok"], response.get("error")
+
     def save_team(self, player_ids, captain_id):
-        return self._team_request("save_team", player_ids=player_ids, captain_id=captain_id)
+        return self._team_request(
+            "save_team", player_ids=player_ids, captain_id=captain_id, token=self._token
+        )
 
     def load_team(self):
-        return self._team_request("load_team")
+        return self._team_request("load_team", token=self._token)
 
 
 def read_players():
@@ -97,6 +111,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fantasy football client")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--ping", action="store_true", help="Check the server connection")
+    actions.add_argument("--register", action="store_true", help="Create an account")
     actions.add_argument("--save", action="store_true", help="Choose and save a lineup")
     actions.add_argument("--load", action="store_true", help="Show the saved lineup")
     args = parser.parse_args()
@@ -104,9 +119,18 @@ if __name__ == "__main__":
         client = Client()
         if args.ping:
             print(client.ping())
-        elif args.load:
-            show_saved_team(client)
+        elif args.register:
+            response = client.register(input("Username: "), getpass("Password: "))
+            print("Account created." if response["ok"] else response["error"])
+        elif args.save or args.load:
+            logged_in, error = client.login(input("Username: "), getpass("Password: "))
+            if not logged_in:
+                raise ValueError(error)
+            if args.save:
+                choose_team(client, save=True)
+            else:
+                show_saved_team(client)
         else:
-            choose_team(client, save=args.save)
+            choose_team(client)
     except (OSError, ValueError, EOFError) as error:
         raise SystemExit(f"Client error: {error}") from None
