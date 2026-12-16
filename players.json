@@ -10,6 +10,7 @@
       "club": "Beitar Jerusalem",
       "position": "FWD",
       "price_millions": 10,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
       "appearance_date": "2026-11-07"
     },
@@ -20,6 +21,7 @@
       "club": "Bnei Sakhnin",
       "position": "MID",
       "price_millions": 9,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
       "appearance_date": "2026-11-07"
     },
@@ -30,6 +32,7 @@
       "club": "Hapoel Be'er Sheva",
       "position": "DEF",
       "price_millions": 8,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
       "appearance_date": "2026-11-08"
     },
@@ -40,6 +43,7 @@
       "club": "Hapoel Haifa",
       "position": "MID",
       "price_millions": 9,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
       "appearance_date": "2026-11-07"
     },
@@ -50,6 +54,7 @@
       "club": "Hapoel Jerusalem",
       "position": "FWD",
       "price_millions": 10,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
       "appearance_date": "2026-11-07"
     },
@@ -60,6 +65,7 @@
       "club": "Hapoel Petah Tikva",
       "position": "MID",
       "price_millions": 9,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
       "appearance_date": "2026-11-07"
     },
@@ -70,6 +76,7 @@
       "club": "Hapoel Ramat Gan",
       "position": "DEF",
       "price_millions": 8,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
       "appearance_date": "2026-11-07"
     },
@@ -80,6 +87,7 @@
       "club": "Hapoel Tel Aviv",
       "position": "FWD",
       "price_millions": 10,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
       "appearance_date": "2026-11-08"
     },
@@ -90,6 +98,7 @@
       "club": "Ironi Kiryat Shmona",
       "position": "DEF",
       "price_millions": 8,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
       "appearance_date": "2026-11-07"
     },
@@ -100,6 +109,7 @@
       "club": "Ironi Tiberias",
       "position": "MID",
       "price_millions": 9,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
       "appearance_date": "2026-11-07"
     },
@@ -110,6 +120,7 @@
       "club": "Maccabi Haifa",
       "position": "MID",
       "price_millions": 9,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
       "appearance_date": "2026-11-07"
     },
@@ -120,6 +131,7 @@
       "club": "Maccabi Netanya",
       "position": "DEF",
       "price_millions": 8,
+      "squad_status": "active",
       "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
       "appearance_date": "2026-11-07"
     },
@@ -131,7 +143,8 @@
       "position": "GK",
       "price_millions": 6,
       "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
-      "appearance_date": "2026-11-06"
+      "appearance_date": "2026-11-06",
+      "squad_status": "previous_appearance_only"
     },
     {
       "player_id": "cmr7fqmuy37jirx06bghhxes6",
@@ -141,7 +154,3970 @@
       "position": "GK",
       "price_millions": 6,
       "appearance_fixture_id": "cmu74h1kkoac7qu07ys22m0in",
-      "appearance_date": "2026-11-06"
+      "appearance_date": "2026-11-06",
+      "squad_status": "previous_appearance_only"
+    },
+    {
+      "player_id": "cmri0h8xpbzyxlb07qrxcjjcf",
+      "name": "Brayan Carabali",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8xwbzz1lb070dlbgz5m",
+      "name": "Gil Cohen",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqn8o5lwco807pxj72sv4",
+      "name": "Ilay Haddad",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8wehnilb07th2i9qlm",
+      "name": "Liel Deri",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gvcybusylb0795giv7wc",
+      "name": "Luka Gadrani",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8xjbzyulb078eemw68m",
+      "name": "Nana Antwi",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjz0ehielb07shcfeezh",
+      "name": "Nevo Shedo",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu2sbu6wlb072xgpab9w",
+      "name": "Yarden Cohen",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk79ehmklb07hsycjei9",
+      "name": "Eugene Ansah",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8vybzxxlb07156i6s7i",
+      "name": "Johnbosco Kalu",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8v6bzxplb07hxm4rkym",
+      "name": "Omer Atzili",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1bnc7p6hny073knogru1",
+      "name": "Ravid Abergil",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8whbzy7lb07v8o5zdsd",
+      "name": "Timothy Muzie",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqn7g5lvko807gtv6wqb2",
+      "name": "Yan Shicot",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8wcbzy5lb07wtvhj9qi",
+      "name": "Yan Shikut",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu1sbu6klb07lx5ehzek",
+      "name": "Yarden Shua",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8wmbzyalb078rc1lp9p",
+      "name": "Amit Korenfine",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ozaamkgkw06lphdi84r",
+      "name": "Dvir Nir",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8xbbzyplb07nym2tpzb",
+      "name": "Ido Zavaro",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8wybzyhlb075gmap93j",
+      "name": "Silva Miguel",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8x4bzyllb07pdhewl1r",
+      "name": "Yehonatan Ozer",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7bf25313anrx06uq0ywjey",
+      "name": "Alexis Serna",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmq3eic3lb07g4azutdu",
+      "name": "Daniel Worko",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8u6bzx3lb07ecfh64or",
+      "name": "Enow Boris",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk7gehmolb072riynsoj",
+      "name": "Natan Azo Ori",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk57ehlilb077hvm5xz5",
+      "name": "Noam Muche",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h7dobz95lb070kuaanm4",
+      "name": "Tomer Yosefi",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8u2bzx1lb071h6pq0sn",
+      "name": "Ziv Ben Shimol",
+      "club_id": "cmri0gzppbwt7lb0714nsowou",
+      "club": "Beitar Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk23ehjwlb07pxszznpr",
+      "name": "Akram Zbedat",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmf8we8rjpg074pn5v9ve",
+      "name": "Ali Gnameh",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pi9amoykw06ije6mvyh",
+      "name": "Amit Karadi",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjztehiulb07njoez1r6",
+      "name": "Bian Abu Raya",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0f17eb7lylb07vot07teq",
+      "name": "Dimitri Cavare",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjvwehgulb074urqeimj",
+      "name": "Iyad Abu Abaid",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhtrq4pv6pf07bn35mpl2",
+      "name": "Leeroy Owusu",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0qehjclb075rbym9r8",
+      "name": "Maroun Gantus",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0jehj8lb07g1kdpbci",
+      "name": "Mohamad Ganame",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqnso5m05o807xaik9p7j",
+      "name": "Nasim Abu Yunes",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8ynbzzblb0733gw9qtz",
+      "name": "Ori Dahan",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1exc7pjmny071it6sm16",
+      "name": "Roei Herman",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjw3ehgylb07j8v9rys6",
+      "name": "Sana",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk24ehjylb0781to7s75",
+      "name": "Ahmad Salman",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk1kehjmlb07idriwwfx",
+      "name": "Basil Khuri",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqnue5m13o807a8asisf4",
+      "name": "Daniel Paraschiv",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0yehjilb07c5bopnqn",
+      "name": "Ibrahima Drame",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk5oehlslb07n3wypgwc",
+      "name": "Itamar Shviro",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0eehj6lb074czx616v",
+      "name": "James Adeniyi",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0sehjelb07w91dmtr5",
+      "name": "Jubayer Bushnaq",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkg7ehr6lb07ysjhlb1l",
+      "name": "Loai Halaf",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk0lehjalb07ey24lsys",
+      "name": "Mohammad Bdarney",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ph8amomkw06sgph3145",
+      "name": "Shaker Abu Husein",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhh5x1pltpf071590ezzg",
+      "name": "Abdelhadi Yassin",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pg5amoakw06jug9v66b",
+      "name": "David Ben Lulu",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjzmehiqlb071njeww0a",
+      "name": "Majid Suleiman",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjzfehimlb07hnguqsu6",
+      "name": "Muhamad Abu Nil",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pfuamo8kw06h0nc85fz",
+      "name": "Raul Balbarau",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjywehiclb075lhi770p",
+      "name": "Ahmed Taha",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrikynycf6nts1072a6f16mk",
+      "name": "Carlitos",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk1xehjslb07yg75c4o9",
+      "name": "David Maicom",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2fehk4lb076406owip",
+      "name": "Matthew Cudjoe",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7djx911r9mrx06ccji8asp",
+      "name": "Modestas Vorobjovas",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmfgwe8slpg07jkrofx8e",
+      "name": "Mohamed Abu Riya",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pfgamo4kw060z07f47l",
+      "name": "Niv Livnat",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkegehqclb07bdfgvqaf",
+      "name": "Saher Taji",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqnut5m1do807j609v5tg",
+      "name": "Taher Abu Riya Muhammad",
+      "club_id": "cmri8zijfegzvlb07v2njk69i",
+      "club": "Bnei Sakhnin",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu2jbu6qlb07qvii36hr",
+      "name": "Guy Mizrahi",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjjeehailb07z8d70psk",
+      "name": "Matan Baltaxa",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjjvehaslb07gj1b1313",
+      "name": "Ofir Davidzada",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7skt2j888krx06zvi9qkf2",
+      "name": "Pedro Amador",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjk2ehawlb07fkh534cg",
+      "name": "Thialaw Diop Djibril",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmj6pe97xpg071powp20h",
+      "name": "Amit Ohana",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjlbehbclb07l5hxcukb",
+      "name": "Dan Biton",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjl9ehbalb071zkidzjf",
+      "name": "Igor Zlatanovic",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjk5ehaylb07lhr0d3mm",
+      "name": "Javon East",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjjqehaqlb07fpg1lc8j",
+      "name": "Mohamad Abu Rumi",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5l3zam78kw06qxbl8zvz",
+      "name": "Shlomo Dahan",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zompeirjlb075ic5uqof",
+      "name": "Victor Joao",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjcseh9klb076mmaju5n",
+      "name": "Yonas Malede",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjjxehaulb07rb02wbws",
+      "name": "Zahi Ahmed",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjioehaclb073lhb1ut3",
+      "name": "Itay Hemi",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zotseiuvlb077zkueoxu",
+      "name": "Marco Wolff",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjivehaelb07me4v2at4",
+      "name": "Ofir Marciano",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqlya5le1o8077odelmzt",
+      "name": "Yonatan Shani",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7huzr13u5zrx06n9zlxiuv",
+      "name": "Amankwah Forson",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu0tbu62lb07gee8buyw",
+      "name": "Eliel Peretz",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjlnehbolb07prodwu8h",
+      "name": "Hamode Kanaan",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhlkl2ycspf07huh2lrbf",
+      "name": "Lior Shugar",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjimehablb07j9h686of",
+      "name": "Ventura Lucas",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjjkehamlb07hw37q97p",
+      "name": "Yoan Stoyanov",
+      "club_id": "cmri8ziiqegzklb07hl0v66rk",
+      "club": "Hapoel Be'er Sheva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pdeamnikw06iusfpbyh",
+      "name": "Arial Mendy",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjwaehh2lb071k3n5avp",
+      "name": "Dario Zuparic",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjvaehgqlb071cxkuuun",
+      "name": "Dor Malul",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjuoehgclb07hfmpmivi",
+      "name": "George Diba",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjuvehgglb07q08yy2p0",
+      "name": "Ivan Kricak",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjwsehhclb07fjg70a8l",
+      "name": "Naftali Balay",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkljehtwlb07h9ap90so",
+      "name": "Noam Cohen",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zju0ehfylb07yxqvtbd9",
+      "name": "Tamir Arbel",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pcvamnfkw06r1wk6lmh",
+      "name": "Ahmad Hamam",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zju9ehg4lb07s4u78wal",
+      "name": "Alon Turgeman",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7beggd0vasrx06hncs4p8v",
+      "name": "Cheickna Diakite",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjuqehgelb0717blyvuk",
+      "name": "Itay Buganim",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pe9amnskw067judciqy",
+      "name": "Itay Zafrani",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zju7ehg2lb07n6lnlba7",
+      "name": "Liran Rotman",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pckamnckw06dqeds8ze",
+      "name": "Moetaz Hamad",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmw7bmj539pjznp07sac2yffu",
+      "name": "Roei Zikri",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjujehgalb07w77ctmxs",
+      "name": "Roi Zikri",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjvyehgwlb07g8inhk4x",
+      "name": "Rotem Hatuel",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmiq3e94tpg07yn51bckr",
+      "name": "Saar Elkayam",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjugehg8lb075d4mye0p",
+      "name": "Shay Balahssan",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk6xehmelb07rp1t1flx",
+      "name": "Waheb Habiballah",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7m580d5exprx06zo1ogk19",
+      "name": "William Agada",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjtgehfmlb07woh8ihcp",
+      "name": "Ori Levy",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjt9ehfilb07vhjkh7ao",
+      "name": "Yoav Gerafi",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjt6ehfglb07mlcndooa",
+      "name": "Ahmad Mahajne",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pf1amo0kw064g1oyqbl",
+      "name": "Cheick Keita",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjtdehfklb073nv57h1f",
+      "name": "Haim Makonen",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pelamnukw06bw39gfqc",
+      "name": "Idan Dadia",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmitce95hpg07c3k61hkf",
+      "name": "Liam Nahum",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zju3ehg0lb07v790y7kj",
+      "name": "Liran Sardal",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjtpehfslb07i35ryj9l",
+      "name": "Naor Sabag",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjwyehhflb071m9kzaft",
+      "name": "Ofek Biton",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjxbehhmlb07tve0ukm1",
+      "name": "Ramires Bruno",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5p9uammqkw06rjho6pfg",
+      "name": "Sali Pahima Israel",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjlgehbglb07jgj8cb1j",
+      "name": "Shai Elias",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5p9iammmkw06kck8of23",
+      "name": "Tal Naim",
+      "club_id": "cmri8zijweh08lb074t24rjps",
+      "club": "Hapoel Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zklgehtulb07y1do4x1v",
+      "name": "Idan Cohen",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkhbehrulb07cu8i23ok",
+      "name": "Inon Eliyahu",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkj2ehsolb07sm0ypgea",
+      "name": "Ofek Nadir",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkgzehrmlb077zeooojp",
+      "name": "Omer Agvadish",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkg9ehr8lb07a7aodk8j",
+      "name": "On Mizrahi Li",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5k45am3ckw0679xzohgq",
+      "name": "Sharab Melman Hilay",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7dja7w1im2rx0601dd3tzv",
+      "name": "Sharani Zuberu",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkhiehrylb075mz03gsz",
+      "name": "Tamir Haimovich",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zki7ehs6lb07wmx7y6ip",
+      "name": "Yonatan Laish",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5kltam4ikw065h02z86o",
+      "name": "Abdulsalam Sani",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkipehsglb07dgsv4375",
+      "name": "Andrew Idoko",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7dj4vg1gskrx06hwljg3d2",
+      "name": "Edward Chilufya",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5kkham4akw06faa194tj",
+      "name": "Maor Shimon",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zki5ehs4lb073qvb61kg",
+      "name": "Mohamed Diab",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkjseht4lb07sve0azcc",
+      "name": "Nadim Warsana",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjzbehiklb07iymjqs35",
+      "name": "Vitalie Damascan",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkgmehrglb07ym8tgzdm",
+      "name": "Ben Gordin",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5k3xam3akw062b1358il",
+      "name": "Guy Bar",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5kcnam3qkw06f2syry8q",
+      "name": "Ilay Tovim",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkgrehrilb07g28ychn6",
+      "name": "Nadav Zamir",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ka6am3okw067kceauz9",
+      "name": "Avishay Tzuriel",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7fpugn2x6prx06qich0c9d",
+      "name": "Ayano Farada",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjz3ehiglb070krnuupa",
+      "name": "Christ Tiehi",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhn1v3d7kpf07dvuzkxf9",
+      "name": "Hamza Mohammed",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkh0ehrolb07gcztf46c",
+      "name": "Ilay Madmon",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5k5yam3ekw066ol62miw",
+      "name": "Nati Shafrau",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkh7ehrslb07wi9dpzpg",
+      "name": "Netanel Shprauo",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmky4e9hvpg07xns2cizf",
+      "name": "Okon Raymond",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk29ehk0lb0722gtf0br",
+      "name": "Omer Abuhav",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkkaehtelb07kylksd7q",
+      "name": "Yanai Distelfeld",
+      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
+      "club": "Hapoel Jerusalem",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk73ehmglb07ca3z0ygh",
+      "name": "Avishay Cohen",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7beecz0uu6rx06ptvfmt8s",
+      "name": "Diego Arroyo",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkicehs8lb07jhfaj1k1",
+      "name": "Harel Shalom",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkieehsalb07q3ho4qhp",
+      "name": "Ido Tassa",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl184q7ottny07jj435m8j",
+      "name": "Moshe Meir",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7fpui42x7brx06kmeiqxrt",
+      "name": "Or Israelov",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zklcehtslb07ndcnwait",
+      "name": "Roy Ben Navi",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8znjzeinflb07cjhd5ggm",
+      "name": "Stav Israeli",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9w2c0gtlb07xboze53d",
+      "name": "Yazen Nassar",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50vul3tqkw06potbtxua",
+      "name": "Zohar Grinberg",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkjqeht2lb07bbjlvld6",
+      "name": "Cle",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zov7eivmlb075u0x7o8z",
+      "name": "Franck Rivollier",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkhmehs0lb07v6tf4a1f",
+      "name": "Guy Badash",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrikzxrpfmous107yyfx8pdb",
+      "name": "Hamidou Keyta",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqmu65lpqo807zbnzb6l5",
+      "name": "Kouassi Kouadio",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkjyeht8lb0748lsuw59",
+      "name": "Omri Cohen",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkl5ehtolb077u8e40r6",
+      "name": "Amit Mashiah",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmvxbhl6g2414p707e5xlihq3",
+      "name": "Liran Dayan",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkkyehtklb076ilrkvyq",
+      "name": "Omer Katz",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkk5ehtclb07xxsgqwz6",
+      "name": "Shachar Amsalem",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50zdl3ufkw06gfxwjjvb",
+      "name": "Aviad Hakiki",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkisehsilb07gf255ipb",
+      "name": "Boni Amian",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr49znh600knp407nd15qjzc",
+      "name": "Edmond Asante",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk4rehl8lb07j8mhp54v",
+      "name": "Karim Kimvuidi",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50tbl3t8kw061hujzez7",
+      "name": "Majd Dahla",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkjfehswlb07ev6uwe9f",
+      "name": "Roee David",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjl3ehb6lb07okb2j51y",
+      "name": "Roy Levy",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50ypl3u9kw0639v71mt4",
+      "name": "Tedros Demelash",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkilehselb074usaazh8",
+      "name": "Tomer Altman",
+      "club_id": "cmri8zijfegzulb07sw5dhx0h",
+      "club": "Hapoel Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl185t7ou1ny0771emp90m",
+      "name": "Amit Tzur",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmc2ei8dlb07f5vd9grs",
+      "name": "Daniel Tishler",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmr0eicdlb07xxmviftw",
+      "name": "David Twito",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrikyw6af9jfs107usf7vvsj",
+      "name": "Fard Ibrahim",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmoweibjlb072nh6cqod",
+      "name": "Fares Agbaria",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7upebf8wanrx0691cb4r6u",
+      "name": "Jota",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmojeibblb071rrjodg8",
+      "name": "Mohammed Adams",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl185d7otzny07q7sp7r2r",
+      "name": "Ofek Ovadia",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk5cehlklb07t1v2u2aq",
+      "name": "Omer Itzhak",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7wu3ph9m13rx063xnnptbm",
+      "name": "Silva Marcio",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqohp5mc3o807194cb88w",
+      "name": "Amit Zur",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmqueic9lb073bz34kek",
+      "name": "Hod Messika",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9uqc0g7lb07u95dnd4c",
+      "name": "Idan Baranes",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvho5p3lb9pf07syq5f9fo",
+      "name": "Ion Nicolaescu",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl186t7oubny07cx9e0cyc",
+      "name": "Liam Aluk",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri6vckieblylb07lma0llpb",
+      "name": "Luan",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h80qbziplb07jjbd0zfn",
+      "name": "Marius Noubissi",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkgtehrklb07wy2dir4i",
+      "name": "Matan Hozez",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmr6eichlb079j31wkgb",
+      "name": "Omer Senior",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl187q7oujny07a2vsq7jh",
+      "name": "Sodiq Olamilekan Fatai",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmoheib9lb07qxwgpcyf",
+      "name": "Amit Raif",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmn7ie9wvpg07vce9qeo3",
+      "name": "Ben Parduaro",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmn6te9wrpg07vain97pt",
+      "name": "Tomer Haran",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrjf0qwq940pt507rrx6u6wv",
+      "name": "Christopher Boniface",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmpyeic1lb071mhrrb88",
+      "name": "David Asanka",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmnaze9x1pg07hque8iwp",
+      "name": "Frank Iruzie",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmpheibplb077gpl2s6x",
+      "name": "Gidi Kanyuk",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib5xq4fomllb07y0g098t9",
+      "name": "Goni Naor",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmppeibvlb07cpinc8zj",
+      "name": "Ido Mizrahi",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl184z7otvny07smjilghu",
+      "name": "Ido Oli",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkggehrclb07nzumo6yo",
+      "name": "Maxim Plakushchenko",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zpeqej3xlb07vf5plljg",
+      "name": "Moshe Semel",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmoqeibflb0723vpgj17",
+      "name": "Moti Barshazky",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmp4eibllb07wa01ewbb",
+      "name": "Ollie Cohen Bergman",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib682vfsmslb07kifypp1q",
+      "name": "Srdjan Mijailovic",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7m5f5v5hddrx06k3fma41j",
+      "name": "Tamir Glazer",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmn88e9wxpg07be0kwgn5",
+      "name": "Tohar Hazan",
+      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
+      "club": "Hapoel Ramat Gan",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9u9c0fxlb071ogephnc",
+      "name": "Chico",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9vqc0gllb073ip4ab87",
+      "name": "Doron Leidner",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9vwc0gplb070qcuvmqx",
+      "name": "Fernand Mayembo",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9ufc0g1lb076l8htit8",
+      "name": "Gay Eligulashvili",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9v5c0ghlb07ts8oy01u",
+      "name": "Gyorgei Kopraba",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7ob6846stgrx06w9guiven",
+      "name": "Marcus Coco",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9unc0g5lb07urjg6u2a",
+      "name": "Ofer Gelbard",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9wuc0h9lb07uh2vh0z3",
+      "name": "Shahar Piven",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9xpc0hrlb07b59d60lk",
+      "name": "Tal Archel",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7qexpz7561rx063k74syws",
+      "name": "Yannick Leliendal",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9u2c0ftlb074z0mtozm",
+      "name": "Yishay Brosh",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9uec0fzlb0793pybj58",
+      "name": "Anas Mahamid",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib6881fspglb070d2abjxr",
+      "name": "Douglas Owusu",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9v3c0gflb07mjcxwrhf",
+      "name": "Emmanuel Boateng",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9u7c0fvlb07i27t4h5w",
+      "name": "Omri Altman",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9wec0gzlb070p12i7qs",
+      "name": "Roy Korine",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu2zbu70lb076dxdekys",
+      "name": "Stav Turiel",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9twc0fplb07s3xa0ffb",
+      "name": "Assaf Tzur",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhu774shgpf07l962208v",
+      "name": "Assaf Tzur",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9trc0fllb07odmgakkm",
+      "name": "Dor Benyamini",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhufc4uhppf07mq1wipyh",
+      "name": "Emilijus Zubas",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zn8deihnlb07uevn9l9p",
+      "name": "Roy Baranes",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9tlc0fhlb07izzhjxgk",
+      "name": "Shon Ben Nesher",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1ch87p9bny079zr2lyg3",
+      "name": "Yanal Bazdog",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9u1c0frlb07l1ve0wjo",
+      "name": "Amit Lemkin",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gy4nbwamlb07714rx8zo",
+      "name": "Andrian Kraev",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9xwc0hvlb075zsl0o42",
+      "name": "Falcao",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1cv67palny07dvdv24fo",
+      "name": "Ori Ziv",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9xcc0hjlb07ysdmrz8w",
+      "name": "Roei Alkoukin",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9tmc0fjlb070c37fg78",
+      "name": "Yam Kancepolsky El",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5pnpamqukw06z3fq7kan",
+      "name": "Yonatan Farber",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjxnehhulb07frz7c76z",
+      "name": "Yonatan Ferber",
+      "club_id": "cmri0gzprbwt9lb07z57wk308",
+      "club": "Hapoel Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk95ehnolb07cjncis0e",
+      "name": "Amit Glazer",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8rehnglb075idybqk1",
+      "name": "Bilal Shaheen",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk9pehnslb07ct6sycnf",
+      "name": "Harel Goldenberg",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkavehoilb078wksy6uk",
+      "name": "Ido Vaier",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkafeho8lb07is96faga",
+      "name": "Itzik Sholmyster",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zka2eho0lb07buajhtjf",
+      "name": "Nemanja Ljubisavljevic",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8behn6lb07uwbnxinx",
+      "name": "Ofir Benbenishti",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8oehnelb07aypngg8d",
+      "name": "Shay David",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1aem7p2fny0741ln6rzg",
+      "name": "Shay Sabah",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1a7b7p1zny07almprma0",
+      "name": "Shon Edri",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk9wehnwlb07wwoqgea8",
+      "name": "Yoav Karadi",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmvxbhk7423o6p707nxfk1kh8",
+      "name": "Yoav Karadi",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7oa4a26gtkrx06opqesog0",
+      "name": "Amadou Sagna",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1ac97p2bny07m3j9qz4b",
+      "name": "Awajo Asefa",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk92ehnmlb07yezmugka",
+      "name": "Jwan Halabi",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkaoehoelb07kjo14lld",
+      "name": "Mor Siman Tov",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjntehcslb071amwn4ay",
+      "name": "Niv Gabay",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zka5eho2lb07pbb04ahd",
+      "name": "Ori Shnaper",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk7wehmylb07hjgo45hs",
+      "name": "Daniel Tenenbaum",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk84ehn2lb07v8w6lhk3",
+      "name": "Matan Zalmanovich",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1a0f7p17ny07hq3u62to",
+      "name": "Nikola Djurkovic",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1a057p15ny074sokqepg",
+      "name": "Ofri Boaron",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk7tehmwlb070eleryce",
+      "name": "Roy Shedo",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmujbiwtmwha2pv07fz73026j",
+      "name": "Tomer Alon",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7uphv68xhzrx06z8t77uoz",
+      "name": "Alex Sola",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8yehnklb07tjtrdfqb",
+      "name": "Ariel Sheratzky",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk86ehn4lb07a4d5vd30",
+      "name": "Aviv Avraham",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1aa77p27ny07z9as3z40",
+      "name": "Costa Talles",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmpieibrlb07je499yf3",
+      "name": "Nadav Markovitch",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsfl1a2p7p1fny07bwp4f8w3",
+      "name": "Rufat Abdullazada",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk7zehn0lb07pqtgj48d",
+      "name": "Yaw Ackah",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk8fehn8lb07oa4yavfp",
+      "name": "Yehonatan Malka",
+      "club_id": "cmri8zijmeh00lb07mpxotq0q",
+      "club": "Ironi Kiryat Shmona",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk4oehl6lb07w87ceujz",
+      "name": "Daniel Joulani",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk38ehkklb07bvki744l",
+      "name": "Eli Balilti",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zoubeiv5lb07rcoek2z6",
+      "name": "Gal Maatuk",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50oul3sfkw06ra129fs0",
+      "name": "Guy Sanker",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmlwe9t9pg07h03obv8q",
+      "name": "Itamar Guetta",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk3nehkslb073x0f3cqa",
+      "name": "Nehoray Chen",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2zehkglb07181iyzal",
+      "name": "Ondrej Baco",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmm1e9tbpg07lb64nxoh",
+      "name": "Ran Haliva",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk52ehlelb072wnydo2x",
+      "name": "Ron Unger",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk3gehkolb075h69ucdq",
+      "name": "Samba Cande Mamadu",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk49ehkylb07fgiesbs6",
+      "name": "Yehonatan Hasson",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqnxk5m2jo807lxpad5eh",
+      "name": "Ziv Morgan",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk65ehm4lb07u28ulqkk",
+      "name": "Agam Yehuda",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk1rehjqlb07n9dj7475",
+      "name": "Artur Miranyan",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmu3pvims59jeob070gyfbloa",
+      "name": "Bar Nawi",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmk7e9srpg07pwfq6b9q",
+      "name": "Issa Rajab",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zn9deii7lb07wjtoedpy",
+      "name": "Mansour Badjie",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrjf0qy39418t5072senhpy9",
+      "name": "Nene Gbamble",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk4xehlclb07gv0bapn5",
+      "name": "Peter Michael",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsba50q6l3srkw06asopfdpo",
+      "name": "Qays Ghanem",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjkwehb2lb07mnrrsys5",
+      "name": "Samir Farhud",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h9tbc0fflb07vy2c574p",
+      "name": "Gad Amos",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2behk2lb072tk7fu7f",
+      "name": "Jones Abu Ganima",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmile9shpg07fjqs7val",
+      "name": "Amit Sara",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkizehsmlb07b6f5zdi2",
+      "name": "Ariel Cohen",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrikzxtkfmpws107gd7wepu8",
+      "name": "Bar Cohen",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7qeg966yx0rx063aldz232",
+      "name": "Chriso",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2oehkalb07p21f3mhk",
+      "name": "David Keltjens",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk05ehj0lb075twy9dis",
+      "name": "Eden Shamir",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk3hehkqlb0701084494",
+      "name": "Eithan Velblum",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk5tehlwlb07grc2kbs5",
+      "name": "Fares Abu Akel",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2vehkelb07nuls2u57",
+      "name": "Haroun Shapso",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhj1l273upf07xfvn0nhi",
+      "name": "Ravid Shamai",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmj5e9slpg0718vx17yu",
+      "name": "Roee Shahar",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhpi23vxlpf0774e2buxq",
+      "name": "Yarin Sardal",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmmkoe9svpg07bbtucu4z",
+      "name": "Yarin Shyovitz",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk32ehkilb074gmmxbjr",
+      "name": "Yarin Swisa",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk3aehkmlb07z1003mts",
+      "name": "Yonatan Teper",
+      "club_id": "cmri8zijneh01lb07dkj4w79n",
+      "club": "Ironi Tiberias",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmaehc2lb07v2m889us",
+      "name": "Eylon Baruch",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmnkee9yrpg07zau02zd9",
+      "name": "Gaist Arad",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjrbehemlb07as6zzde6",
+      "name": "Jelle Bataille",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7hvlq842dsrx06nzuid47s",
+      "name": "Nigel Lonwijk",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjp0ehdilb07uud8ci8e",
+      "name": "Noam Sztejfman",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjo3ehcylb07wp4uu28h",
+      "name": "Pedrao",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmnehcalb07l84cj2zz",
+      "name": "Pierre Cornud",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7fpui22x79rx06p7zzdpp1",
+      "name": "Shon Goldberg",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0ezseb6zylb07cnmhn806",
+      "name": "Tsunami",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjnrehcqlb07dhld2hyz",
+      "name": "Yinon Faingezicht",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjpeehdqlb07pawp0pv3",
+      "name": "Zohar Zasno",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjo8ehd0lb070lgfqal5",
+      "name": "Adam Grimberg",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7m6gtf5ucwrx06o7fhuzuy",
+      "name": "Andrija Novakovich",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmiehc8lb07dsars4qx",
+      "name": "Guy Melamed",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjnkehcmlb07mwi63uww",
+      "name": "Kani Silva",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmhehc6lb07qaplh747",
+      "name": "Liam Lusky",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0f0djb7b4lb07rod7o4wg",
+      "name": "Pedro Brazao",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk9uehnulb07bxhx7sdd",
+      "name": "Yair Mordechai",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri2keyecannlb07gaa1jk0x",
+      "name": "Glenn Alvin",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqmcg5lj4o807ba21wtjw",
+      "name": "Mark Golenkov",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkd7ehpmlb07bxej78fh",
+      "name": "Omer Nir On",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjm6ehc0lb077ovbj4gj",
+      "name": "Royie Fucs",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjluehbslb07tzt1liyj",
+      "name": "Sharif Kaiuf",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjrveheylb07q9dh6eco",
+      "name": "Ali Mohamed",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri91741f2qxlb0718fgerfn",
+      "name": "Bruninho",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjrpeheulb07516fmdjn",
+      "name": "Daniel Darzi",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri2kezscao9lb07z12moerq",
+      "name": "Elad Amir",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjn2ehcklb07lzx4s2oy",
+      "name": "Franck Don Cedric",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmdehc4lb077ssbk8gp",
+      "name": "Itay Solomon",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjmvehcglb07ooym3txc",
+      "name": "Kenny Saief",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjlwehbulb078hn18zbu",
+      "name": "Michael Ohana",
+      "club_id": "cmri8ziivegznlb07dc9yhsib",
+      "club": "Maccabi Haifa",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjzzehiylb073y530998",
+      "name": "Alon Azugi",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5oufamj8kw06n7guawf6",
+      "name": "Amit Cohen",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkdwehq0lb07eqf16h96",
+      "name": "Amit Gertel",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkebehqalb07g1jfz8hk",
+      "name": "Bakary Konate",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkemehqglb07oxc736qq",
+      "name": "Denis Kulikov",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8ttbzwvlb07usa5gsve",
+      "name": "Grigoriy Morozov",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkdkehpulb07ehmao4e2",
+      "name": "Itay Ben Shabat",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zke3ehq4lb07qw83a14g",
+      "name": "Karem Jaber",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7be7vv0rzcrx068t5kq7ae",
+      "name": "Olivier Verdon",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqn2m5ltio807bcca0i8c",
+      "name": "Saba Khvadagiani",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkeuehqmlb07c3ub37g3",
+      "name": "Alexey Talpa",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkfeehqolb07gib27bm7",
+      "name": "Davo Matheus",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjohehd6lb07miud9xeq",
+      "name": "Dolev Haziza",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0h8w4bzxzlb071f19ap6e",
+      "name": "Dor Hugi",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5l5jam7gkw06e22goc3n",
+      "name": "Eylon Almog",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7wu7ro9ns1rx06ixhmuxqi",
+      "name": "Isaac",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib5ixifj4clb07bxnem5dh",
+      "name": "Isaac Tshibangu",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkg0ehr2lb070jqplsca",
+      "name": "Liam Cohen",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkflehqslb075ckbcwoa",
+      "name": "Oz Bilu",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjm1e9afpg075h0ah2la",
+      "name": "Yarin Abuhazira",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkd1ehpilb07m87qlxzz",
+      "name": "Daniel Cohen",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkcvehpelb07stttkbct",
+      "name": "Niv Antman",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7upf3r8wl1rx06bcxjshts",
+      "name": "Samu",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkgeehralb07gysbzuvp",
+      "name": "Aziz Ouattara",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkfuehqylb07ps4ucs7b",
+      "name": "Basam Zaarura",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkesehqklb07xskg88xq",
+      "name": "Daniel Atlan",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gq03bspslb07222hlmgq",
+      "name": "Gabriel Simion",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ot6amiukw06du5i15w2",
+      "name": "Itay Mehager",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmu2aftdm3ac5ob0773nm46nf",
+      "name": "Itay Shwartzman",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkg3ehr4lb07jsm4ngpo",
+      "name": "Maor Levi",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5otjamiykw06zchz9u5i",
+      "name": "Nadav Niddam",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkeaehq8lb07fnsyyft2",
+      "name": "Omri Shamir",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkfrehqwlb07m5izi8nt",
+      "name": "Wylan Cyprien",
+      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
+      "club": "Maccabi Netanya",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjg8e99rpg07v4q90kte",
+      "name": "Amos Dezent",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zoukeiv9lb07e7i45hnk",
+      "name": "Aviv Salem",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjffe99lpg07h8ymh6zy",
+      "name": "Bashar Abdach",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjh0e99xpg077udslqlz",
+      "name": "Eitan Tibi",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7o9kgv69xbrx06qog51wrn",
+      "name": "Eloge Yao",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjfpe99npg07ktp2lybl",
+      "name": "Itai Baruch",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zou3eiv1lb07frhcqr4k",
+      "name": "Mohammed Hindi",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zmqneic5lb07ilhhjlg2",
+      "name": "Or Dadia",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zodyeiq4lb07myw6bdcv",
+      "name": "Pavlos Correa",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8znkaeinllb07gnl7n9l6",
+      "name": "Adar Ratner",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zov8eivnlb07mdjd19zr",
+      "name": "Ariel Lugassi",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrikzxwhfmr6s107q95l0one",
+      "name": "Cameron Spence Kyle",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zougeiv7lb079xiyjzqf",
+      "name": "Idan Dahan",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zou7eiv3lb07yh8fj3ww",
+      "name": "Jose Cortes",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zkivehsklb07o9x45bf7",
+      "name": "Marko Rakonjac",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zov2eivjlb07v8bj9ovq",
+      "name": "Samuel Owusu",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqo4g5m5vo807p0v38vzi",
+      "name": "Yaniv Peretz",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zouueivflb07rhbccpv2",
+      "name": "Yuval Kretzo",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjc0e98vpg072un3yjv7",
+      "name": "Maor Erlich",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjcoe993pg07c66r21fc",
+      "name": "Dan Lee Yam",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zovneivtlb07jbtufzwn",
+      "name": "Eyal Golasa",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zoumeivblb077vbga0yw",
+      "name": "Eyal Inbrum",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zk2kehk8lb07rst5qorg",
+      "name": "Guy Hadida",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmjene99fpg07zxxe3e17",
+      "name": "Ibrahima Soumah",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zoveeivplb07sk6k3yc0",
+      "name": "Idan Vered",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zouseivdlb07x959qwrn",
+      "name": "Ido Cohen",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmje2e99bpg07y2wk6e6c",
+      "name": "Noam Shemesh",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zouzeivhlb077998f82b",
+      "name": "Tamir Glezer",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtfaqo5j5m69o807covpapsi",
+      "name": "Yehonatan Oz",
+      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
+      "club": "Maccabi Petah Tikva",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjcyeh9mlb07i18obd5u",
+      "name": "Itai Ben Hamo",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib4n6zf7l9lb07gjqiyc24",
+      "name": "James Tavernier",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjeieh9ulb07h2939cj4",
+      "name": "Mohamed Camara",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhrih4bx4pf07q741oknq",
+      "name": "Noam Levi",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjareh96lb07x5sotq3l",
+      "name": "Raz Shlomo",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ktqam5wkw06c8s1uz77",
+      "name": "Shahar Rosen",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjcoeh9ilb078udnqoh4",
+      "name": "Tyrese Asante",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "DEF",
+      "price_millions": 8,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib667zfrn8lb07orae20em",
+      "name": "Ester Sokler",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmrib5vl0fnlrlb07pjrark96",
+      "name": "Hisham Layous",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjb0eh98lb07dj6q0a5z",
+      "name": "Ilay Ben Simon",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7fpugb2x6jrx06czzl13nf",
+      "name": "Osher Davida",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zja6eh8ylb07wvzytt85",
+      "name": "Sagiv Jehezkel",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "FWD",
+      "price_millions": 10,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmsvbmiese92npg0788jr0aol",
+      "name": "Idan Trau",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zj93eh8qlb0704uvnnsi",
+      "name": "Roi Mishpati",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjbxeh9glb07v1ol6bvj",
+      "name": "Shalev Saadia",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "GK",
+      "price_millions": 6,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gqucbt4elb07ae4zjk9n",
+      "name": "Dan Glazer",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu2qbu6ulb07b97d7akd",
+      "name": "Dor Peretz",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cms1b5ksbam5okw06x1jvyzkz",
+      "name": "Eran Ginat",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gpmcbsj2lb0751pkiokj",
+      "name": "Gabi Kanichowsky",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7fpuh22x6vrx06f8802adu",
+      "name": "Ido Shahar",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmr7dj5sr1h7wrx06l4kckhpd",
+      "name": "Issouf Sissokho",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri0gu2kbu6slb074g6zsbf6",
+      "name": "Itamar Noy",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmri8zjfpeh9wlb0721e9gkic",
+      "name": "Kristijan Belic",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
+    },
+    {
+      "player_id": "cmtyvhl0u2rxvpf07uttwqyxt",
+      "name": "Noam Levy",
+      "club_id": "cmri8ziijegzhlb073gyg77r4",
+      "club": "Maccabi Tel Aviv",
+      "position": "MID",
+      "price_millions": 9,
+      "squad_status": "active"
     }
-  ]
+  ],
+  "club_reference_round": "14",
+  "squads_checked_on": "2026-12-16"
 }
