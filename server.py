@@ -66,7 +66,7 @@ class Server:
         action = message.get("action")
         if action in ("register", "login"):
             return self._authenticate(action, message)
-        if action in ("load_team", "save_team"):
+        if action in ("load_team", "save_team", "round_score"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -75,6 +75,9 @@ class Server:
             user_id = session[0]
         if action == "load_team":
             return {"ok": True, "team": self.database.load_team(user_id)}
+        if action == "round_score":
+            score = self.database.round_score(user_id, message.get("season"), message.get("round"))
+            return {"ok": True, "score": score}
         if action not in ("validate_team", "save_team"):
             raise ValueError("Unknown request.")
 

@@ -56,6 +56,11 @@ class Client:
     def load_team(self):
         return self._team_request("load_team", token=self._token)
 
+    def round_score(self, season, round_number):
+        return self._team_request(
+            "round_score", season=season, round=round_number, token=self._token
+        )
+
 
 def read_players():
     catalog_path = Path(__file__).with_name("players.json")
@@ -107,6 +112,21 @@ def show_saved_team(client):
     print(f"Captain: {names.get(captain_id, captain_id)}")
 
 
+def show_round_score(client, season, round_number):
+    response = client.round_score(season, round_number)
+    if not response["ok"]:
+        raise ValueError(response["error"])
+    score = response["score"]
+    if score is None:
+        print("No locked lineup for this round.")
+        return
+    names = {player["player_id"]: player["name"] for player in read_players()}
+    for player_id, points in score["player_points"].items():
+        captain = " (captain x2)" if player_id == score["captain_id"] else ""
+        print(f"{names.get(player_id, player_id)}{captain}: {points}")
+    print(f"Total: {score['total_points']} points from {score['matches_imported']} imported matches.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fantasy football client")
     actions = parser.add_mutually_exclusive_group()
@@ -114,6 +134,7 @@ if __name__ == "__main__":
     actions.add_argument("--register", action="store_true", help="Create an account")
     actions.add_argument("--save", action="store_true", help="Choose and save a lineup")
     actions.add_argument("--load", action="store_true", help="Show the saved lineup")
+    actions.add_argument("--score", nargs=2, metavar=("SEASON", "ROUND"), help="Show points for a round")
     args = parser.parse_args()
     try:
         client = Client()
@@ -122,12 +143,15 @@ if __name__ == "__main__":
         elif args.register:
             response = client.register(input("Username: "), getpass("Password: "))
             print("Account created." if response["ok"] else response["error"])
-        elif args.save or args.load:
+        elif args.save or args.load or args.score:
             logged_in, error = client.login(input("Username: "), getpass("Password: "))
             if not logged_in:
                 raise ValueError(error)
             if args.save:
                 choose_team(client, save=True)
+            elif args.score:
+                season, round_number = args.score
+                show_round_score(client, season, int(round_number))
             else:
                 show_saved_team(client)
         else:

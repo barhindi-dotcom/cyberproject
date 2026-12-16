@@ -148,10 +148,15 @@ class FootballAPI:
 
     def fixture_player_scores(self, fixture_id):
         """Return each player's points and scoring breakdown for one match."""
+        _, scores = self.fixture_scoring_data(fixture_id)
+        return scores
+
+    def fixture_scoring_data(self, fixture_id):
+        """Return fixture details and per-player scores from the same import."""
         details = self.fixture_details(fixture_id)["data"]
         if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
             raise MatchScoringError("Scoring requires a finished match.")
-        return score_match(
+        return details, score_match(
             details,
             self.fixture_lineups(fixture_id)["data"],
             self.fixture_substitutions(fixture_id)["data"],
