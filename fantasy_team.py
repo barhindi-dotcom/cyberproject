@@ -5,6 +5,8 @@ from pathlib import Path
 class FantasyTeam:
     TEAM_SIZE = 11
     BUDGET_MILLIONS = 100
+    MAX_PLAYER_PRICE_MILLIONS = 20
+    MAX_PLAYERS_PER_CLUB = 2
 
     def __init__(self, catalog_path=None):
         if catalog_path is None:
@@ -13,15 +15,22 @@ class FantasyTeam:
         with Path(catalog_path).open(encoding="utf-8") as catalog_file:
             catalog = json.load(catalog_file)
 
-        self._prices_by_id = {}
+        self._players_by_id = {}
         for player in catalog["players"]:
             player_id = player["player_id"]
             price = player["price_millions"]
-            if player_id in self._prices_by_id:
+            club_id = player.get("club_id")
+            if player_id in self._players_by_id:
                 raise ValueError(f"Duplicate player ID in the catalog: {player_id}")
             if type(price) is not int or price < 0:
                 raise ValueError(f"Invalid price in the catalog for player: {player_id}")
-            self._prices_by_id[player_id] = price
+            if price > self.MAX_PLAYER_PRICE_MILLIONS:
+                raise ValueError(
+                    f"Player {player_id} exceeds the {self.MAX_PLAYER_PRICE_MILLIONS} million price cap."
+                )
+            if not isinstance(club_id, str) or not club_id.strip():
+                raise ValueError(f"Missing club ID in the catalog for player: {player_id}")
+            self._players_by_id[player_id] = (price, club_id)
 
     def validate(self, player_ids, captain_id):
         """Return the total price in millions, or raise ValueError for an invalid team."""
@@ -35,10 +44,15 @@ class FantasyTeam:
             raise ValueError("Choose a captain from the selected players.")
 
         total = 0
+        players_per_club = {}
         for player_id in player_ids:
-            if player_id not in self._prices_by_id:
+            if player_id not in self._players_by_id:
                 raise ValueError(f"Unknown player ID: {player_id}")
-            total += self._prices_by_id[player_id]
+            price, club_id = self._players_by_id[player_id]
+            players_per_club[club_id] = players_per_club.get(club_id, 0) + 1
+            if players_per_club[club_id] > self.MAX_PLAYERS_PER_CLUB:
+                raise ValueError(f"Choose at most {self.MAX_PLAYERS_PER_CLUB} players from the same club.")
+            total += price
 
         if total > self.BUDGET_MILLIONS:
             raise ValueError(f"The team costs {total} million. The budget is 100 million.")
