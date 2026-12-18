@@ -8,10 +8,12 @@ import sqlite3
 import ssl
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
-from time import monotonic
+from time import monotonic, sleep, time
 
 from database import Database
 from fantasy_team import FantasyTeam
+from football_api import FootballAPI, FootballAPIError
+from round_schedule import RoundSchedule
 
 
 class Server:
@@ -25,6 +27,8 @@ class Server:
         self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
+        catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
+        self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
         self.sessions = {}
         self._sessions_lock = Lock()
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
@@ -89,7 +93,9 @@ class Server:
         captain_id = message.get("captain_id")
         total = self.fantasy_team.validate(player_ids, captain_id)
         if action == "save_team":
-            self.database.save_team(user_id, player_ids, captain_id)
+            error = self.database.save_team(user_id, player_ids, captain_id, enforce_window=True)
+            if error:
+                raise ValueError(error)
         return {"ok": True, "total_millions": total}
 
     def _reply(self, request):
@@ -127,11 +133,25 @@ class Server:
         finally:
             self._connection_slots.release()
 
+    def _schedule_loop(self):
+        next_refresh = 0
+        while True:
+            try:
+                self.database.advance_transfer_windows(time())
+                if monotonic() >= next_refresh:
+                    next_refresh = monotonic() + 600
+                    self.round_schedule.refresh(FootballAPI())
+                    print("Transfer schedule synchronized.", flush=True)
+            except (FootballAPIError, ValueError, sqlite3.Error):
+                print("Transfer schedule update failed; existing deadlines are retained.", flush=True)
+            sleep(5)
+
     def serve_forever(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(self.address)
             listener.listen()
             print(f"Listening on {listener.getsockname()}", flush=True)
+            Thread(target=self._schedule_loop, daemon=True).start()
 
             while True:
                 connection, _ = listener.accept()

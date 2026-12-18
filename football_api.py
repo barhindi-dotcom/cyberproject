@@ -80,10 +80,7 @@ class FootballAPI:
         """Read one page and preserve the provider's pagination information."""
         if type(limit) is not int or limit < 1 or type(offset) is not int or offset < 0:
             raise ValueError("Use a positive limit and a nonnegative offset.")
-        payload = self._get(
-            f"/leagues/{self._id(league_id)}/fixtures",
-            {"limit": limit, "offset": offset},
-        )
+        payload = self.league_fixture_page(league_id, limit=limit, offset=offset)
         if not isinstance(payload["data"], list):
             raise FootballAPIError("GOAL API returned an invalid fixture list.")
 
@@ -95,6 +92,12 @@ class FootballAPI:
                 raise FootballAPIError("Conflicting rows for the same fixture ID.")
             fixtures[fixture["id"]] = fixture
         return {"data": list(fixtures.values()), "pagination": payload.get("pagination")}
+
+    def league_fixture_page(self, league_id, *, limit=100, offset=0):
+        return self._get(
+            f"/leagues/{self._id(league_id)}/fixtures",
+            {"limit": limit, "offset": offset},
+        )
 
     def _normalize_fixture(self, row):
         try:

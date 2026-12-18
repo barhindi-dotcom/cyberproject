@@ -3,6 +3,7 @@ import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from time import time
 
 
 def validate_round(season, round_number):
@@ -59,6 +60,17 @@ class Database:
                     player_points TEXT NOT NULL,
                     FOREIGN KEY (season, round_number) REFERENCES scoring_rounds(season, round_number)
                 );
+                CREATE TABLE IF NOT EXISTS transfer_windows (
+                    season TEXT NOT NULL,
+                    round_number INTEGER NOT NULL,
+                    lock_at REAL NOT NULL,
+                    reopen_at REAL,
+                    PRIMARY KEY (season, round_number)
+                );
+                CREATE TABLE IF NOT EXISTS transfer_sync (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    refreshed_at REAL NOT NULL
+                );
             """)
 
     def create_user(self, username, salt, password_hash):
@@ -76,9 +88,21 @@ class Database:
                 "SELECT id, salt, password_hash FROM users WHERE username = ?", (username,)
             ).fetchone()
 
-    def save_team(self, user_id, player_ids, captain_id):
+    def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            if enforce_window:
+                current_time = time() if now is None else now
+                self._lock_due_rounds(connection, current_time)
+                refreshed = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id = 1").fetchone()
+                if refreshed is None or current_time - refreshed[0] > 1200:
+                    return "Transfer schedule is unavailable. Try again after synchronization."
+                if connection.execute("""
+                    SELECT 1 FROM transfer_windows WHERE lock_at <= ?
+                    AND (reopen_at IS NULL OR reopen_at > ?)
+                """, (current_time, current_time)).fetchone():
+                    return "Transfers are closed until two hours after all matches in the round finish."
             connection.execute("""
                 INSERT INTO user_teams (user_id, player_ids, captain_id)
                 VALUES (?, ?, ?)
@@ -86,6 +110,7 @@ class Database:
                     player_ids = excluded.player_ids,
                     captain_id = excluded.captain_id
             """, (user_id, json.dumps(player_ids), captain_id))
+        return None
 
     def load_team(self, user_id):
         with closing(sqlite3.connect(self.path)) as connection:
@@ -101,17 +126,67 @@ class Database:
         validate_round(season, round_number)
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
-            result = connection.execute(
-                "INSERT INTO scoring_rounds VALUES (?, ?) ON CONFLICT DO NOTHING",
-                (season, round_number),
-            )
-            if result.rowcount == 0:
-                return None
-            result = connection.execute("""
-                INSERT INTO round_teams (season, round_number, user_id, player_ids, captain_id)
-                SELECT ?, ?, user_id, player_ids, captain_id FROM user_teams
-            """, (season, round_number))
-            return result.rowcount
+            return self._lock_round(connection, season, round_number)
+
+    def _lock_round(self, connection, season, round_number):
+        result = connection.execute(
+            "INSERT INTO scoring_rounds VALUES (?, ?) ON CONFLICT DO NOTHING",
+            (season, round_number),
+        )
+        if result.rowcount == 0:
+            return None
+        result = connection.execute("""
+            INSERT INTO round_teams (season, round_number, user_id, player_ids, captain_id)
+            SELECT ?, ?, user_id, player_ids, captain_id FROM user_teams
+        """, (season, round_number))
+        return result.rowcount
+
+    def _lock_due_rounds(self, connection, now):
+        rounds = connection.execute("""
+            SELECT season, round_number FROM transfer_windows
+            WHERE lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
+        """, (now, now)).fetchall()
+        for season, round_number in rounds:
+            self._lock_round(connection, season, round_number)
+
+    def advance_transfer_windows(self, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            self._lock_due_rounds(connection, now)
+
+    def update_transfer_windows(self, season, rounds, now):
+        """Atomically refresh deadlines and freeze any due round."""
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            self._lock_due_rounds(connection, now)
+            for number, deadline, complete, reported_finish in rounds:
+                existing = connection.execute("""
+                    SELECT lock_at, reopen_at FROM transfer_windows
+                    WHERE season = ? AND round_number = ?
+                """, (season, number)).fetchone()
+                reopen_at = None
+                if existing:
+                    old_deadline, old_reopen = existing
+                    if old_deadline <= now:
+                        deadline = old_deadline
+                    if complete:
+                        reopen_at = old_reopen if old_reopen is not None else now + 7200
+                elif complete:
+                    # On initial synchronization, old completed rounds must not
+                    # receive a new historical lineup.
+                    reopen_at = (reported_finish if reported_finish is not None else now) + 7200
+                connection.execute("""
+                    INSERT INTO transfer_windows VALUES (?, ?, ?, ?)
+                    ON CONFLICT(season, round_number) DO UPDATE SET
+                        lock_at = excluded.lock_at, reopen_at = excluded.reopen_at
+                """, (season, number, deadline, reopen_at))
+            self._lock_due_rounds(connection, now)
+            connection.execute("""
+                INSERT INTO transfer_sync VALUES (1, ?)
+                ON CONFLICT(id) DO UPDATE SET refreshed_at = excluded.refreshed_at
+            """, (now,))
 
     def record_fixture(self, fixture_id, season, round_number, player_points):
         validate_round(season, round_number)
