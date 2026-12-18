@@ -77,6 +77,12 @@ class Server:
         action = message.get("action")
         if action in ("register", "login"):
             return self._authenticate(action, message)
+        if action == "logout":
+            token = message.get("token")
+            if isinstance(token, str):
+                with self._sessions_lock:
+                    self.sessions.pop(token, None)
+            return {"ok": True}
         if action in ("load_team", "save_team", "round_score",
                       "create_league", "join_league", "list_leagues", "league_table"):
             token = message.get("token")

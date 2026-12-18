@@ -42,11 +42,20 @@ class Client:
         return self._team_request("register", username=username, password=password)
 
     def login(self, username, password):
-        self._token = None
+        if self._token is not None:
+            self.logout()
         response = self._team_request("login", username=username, password=password)
         if response["ok"]:
             self._token = response["token"]
         return response["ok"], response.get("error")
+
+    def logout(self):
+        if self._token is None:
+            return {"ok": True}
+        response = self._team_request("logout", token=self._token)
+        if response["ok"]:
+            self._token = None
+        return response
 
     def save_team(self, player_ids, captain_id):
         return self._team_request(
@@ -169,6 +178,21 @@ def show_league_table(client, code):
         offset = response["next_offset"]
 
 
+def interactive_session(client):
+    while True:
+        action = input("Choose load, save, leagues or logout: ").strip().lower()
+        if action == "logout":
+            return
+        if action == "load":
+            show_saved_team(client)
+        elif action == "save":
+            choose_team(client, save=True)
+        elif action == "leagues":
+            show_leagues(client)
+        else:
+            print("Unknown action.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fantasy football client")
     actions = parser.add_mutually_exclusive_group()
@@ -181,7 +205,9 @@ if __name__ == "__main__":
     actions.add_argument("--join-league", metavar="CODE", help="Join a private league")
     actions.add_argument("--leagues", action="store_true", help="List your private leagues")
     actions.add_argument("--league-table", metavar="CODE", help="Show a private league's standings")
+    actions.add_argument("--session", action="store_true", help="Stay logged in until you choose logout")
     args = parser.parse_args()
+    client = None
     try:
         client = Client()
         if args.ping:
@@ -190,11 +216,13 @@ if __name__ == "__main__":
             response = client.register(input("Username: "), getpass("Password (8-12 characters, letter and digit): "))
             print("Account created." if response["ok"] else response["error"])
         elif args.save or args.load or args.score or args.create_league is not None \
-                or args.join_league is not None or args.leagues or args.league_table is not None:
+                or args.join_league is not None or args.leagues or args.league_table is not None or args.session:
             logged_in, error = client.login(input("Username: "), getpass("Password: "))
             if not logged_in:
                 raise ValueError(error)
-            if args.save:
+            if args.session:
+                interactive_session(client)
+            elif args.save:
                 choose_team(client, save=True)
             elif args.score:
                 season, round_number = args.score
@@ -215,3 +243,13 @@ if __name__ == "__main__":
             choose_team(client)
     except (OSError, ValueError, EOFError) as error:
         raise SystemExit(f"Client error: {error}") from None
+    finally:
+        if client is not None and client._token is not None:
+            try:
+                response = client.logout()
+                if response["ok"] and args.session:
+                    print("Logged out.")
+                elif not response["ok"]:
+                    print("Could not confirm logout with the server.")
+            except (OSError, ValueError):
+                print("Could not confirm logout with the server.")
