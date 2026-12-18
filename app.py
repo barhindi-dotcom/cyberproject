@@ -1,0 +1,253 @@
+"""Desktop sign-in and registration screen for Fantasy XI."""
+
+from queue import Empty, Queue
+from threading import Thread
+
+import customtkinter as ctk
+
+from client import Client
+
+
+class App(ctk.CTk):
+    BACKGROUND = "#101B1A"
+    PANEL = "#182825"
+    FIELD = "#20332E"
+    ACCENT = "#B7F56A"
+    TEXT = "#F2F7F3"
+    MUTED = "#ACBDB6"
+    ERROR = "#FFB0A8"
+
+    def __init__(self, client=None):
+        super().__init__()
+        self.title("Fantasy XI")
+        self.geometry("940x640")
+        self.minsize(820, 580)
+        self.configure(fg_color=self.BACKGROUND)
+        self.client = client
+        self._busy = False
+        self._closing = False
+        self._logged_in = False
+        self._login_name = ""
+        self._results = Queue()
+        self.protocol("WM_DELETE_WINDOW", self._close_window)
+        self.bind("<Return>", lambda event: self._submit())
+        self._build()
+
+    def _build(self):
+        self.grid_columnconfigure(0, weight=1, uniform="columns")
+        self.grid_columnconfigure(1, weight=1, uniform="columns")
+        self.grid_rowconfigure(0, weight=1)
+
+        brand = ctk.CTkFrame(self, fg_color="#1B4232", corner_radius=26)
+        brand.grid(row=0, column=0, sticky="nsew", padx=(24, 12), pady=24)
+        brand.grid_columnconfigure(0, weight=1)
+        brand.grid_rowconfigure(1, weight=1)
+        ctk.CTkLabel(
+            brand, text="FANTASY XI", font=("Segoe UI", 19, "bold"),
+            text_color=self.ACCENT, anchor="w",
+        ).grid(row=0, column=0, sticky="ew", padx=35, pady=(34, 0))
+        brand_center = ctk.CTkFrame(brand, fg_color="transparent")
+        brand_center.grid(row=1, column=0, sticky="ew", padx=35)
+        ctk.CTkLabel(
+            brand_center, text="Build your\nstarting XI.", justify="left",
+            font=("Segoe UI", 48, "bold"), text_color=self.TEXT, anchor="w",
+        ).pack(fill="x")
+        ctk.CTkLabel(
+            brand_center, text="Pick your squad, earn points and compete with friends.",
+            font=("Segoe UI", 16), text_color="#D2E8D9", justify="left",
+            wraplength=290, anchor="w",
+        ).pack(fill="x", pady=(20, 0))
+        ctk.CTkLabel(
+            brand, text="ISRAELI PREMIER LEAGUE", font=("Segoe UI", 13, "bold"),
+            text_color="#D2E8D9", anchor="w",
+        ).grid(row=2, column=0, sticky="ew", padx=35, pady=(0, 34))
+
+        card = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=26)
+        card.grid(row=0, column=1, sticky="nsew", padx=(12, 24), pady=24)
+        card.grid_columnconfigure(0, weight=1)
+        card.grid_rowconfigure(0, weight=1)
+
+        content = ctk.CTkFrame(card, fg_color="transparent")
+        content.grid(row=0, column=0, sticky="ew", padx=30)
+        self.form = ctk.CTkFrame(content, fg_color="transparent")
+        self.form.pack(fill="x")
+
+        self.mode = ctk.CTkSegmentedButton(
+            self.form, values=["Sign in", "Create account"], command=self._change_mode,
+            height=40, corner_radius=10, font=("Segoe UI", 13, "bold"),
+            fg_color=self.FIELD, selected_color="#3C6951",
+            selected_hover_color="#467960", unselected_color=self.FIELD,
+            unselected_hover_color="#32483F", text_color=self.TEXT,
+        )
+        self.mode.pack(fill="x", pady=(0, 23))
+        self.mode.set("Sign in")
+        self.heading = ctk.CTkLabel(
+            self.form, text="", font=("Segoe UI", 28, "bold"),
+            text_color=self.TEXT, anchor="w",
+        )
+        self.heading.pack(fill="x")
+        self.subtitle = ctk.CTkLabel(
+            self.form, text="", font=("Segoe UI", 14), text_color=self.MUTED,
+            anchor="w", justify="left", wraplength=310,
+        )
+        self.subtitle.pack(fill="x", pady=(4, 22))
+
+        self.username = self._entry(self.form, "Username", "Enter username")
+        self.password = self._entry(self.form, "Password", "Enter password", show="•")
+        self.show_password = ctk.CTkCheckBox(
+            self.form, text="Show password", command=self._toggle_password,
+            font=("Segoe UI", 12), text_color=self.MUTED, fg_color=self.ACCENT,
+            checkmark_color=self.BACKGROUND, hover_color="#9CDB58", checkbox_width=19,
+            checkbox_height=19,
+        )
+        self.show_password.pack(anchor="w", pady=(0, 16))
+        self.submit_button = ctk.CTkButton(
+            self.form, text="", command=self._submit, height=46, corner_radius=11,
+            font=("Segoe UI", 15, "bold"), fg_color=self.ACCENT,
+            hover_color="#9CDB58", text_color=self.BACKGROUND,
+        )
+        self.submit_button.pack(fill="x")
+
+        self.welcome = ctk.CTkFrame(content, fg_color="transparent")
+        self.welcome_name = ctk.CTkLabel(
+            self.welcome, text="", font=("Segoe UI", 30, "bold"),
+            text_color=self.TEXT, anchor="w", wraplength=310, justify="left",
+        )
+        self.welcome_name.pack(fill="x", pady=(0, 8))
+        ctk.CTkLabel(
+            self.welcome, text="You are signed in to your fantasy account.",
+            font=("Segoe UI", 15), text_color=self.MUTED, wraplength=300,
+            anchor="w", justify="left",
+        ).pack(fill="x", pady=(0, 30))
+        self.logout_button = ctk.CTkButton(
+            self.welcome, text="Log out", command=self._logout, height=45,
+            fg_color=self.ACCENT, hover_color="#9CDB58", text_color=self.BACKGROUND,
+            font=("Segoe UI", 15, "bold"), corner_radius=11,
+        )
+        self.logout_button.pack(fill="x")
+
+        self.status = ctk.CTkLabel(
+            content, text="", font=("Segoe UI", 13), text_color=self.MUTED,
+            anchor="w", justify="left", wraplength=310, height=44,
+        )
+        self.status.pack(fill="x", pady=(12, 0))
+        self._change_mode("Sign in")
+
+    def _entry(self, parent, label, placeholder, show=None):
+        ctk.CTkLabel(
+            parent, text=label, font=("Segoe UI", 13, "bold"),
+            text_color=self.TEXT, anchor="w",
+        ).pack(fill="x", pady=(0, 5))
+        entry = ctk.CTkEntry(
+            parent, placeholder_text=placeholder, show=show or "", height=44,
+            font=("Segoe UI", 15), corner_radius=10, fg_color=self.FIELD,
+            border_color="#385047", text_color=self.TEXT,
+            placeholder_text_color="#99ACA4",
+        )
+        entry.pack(fill="x", pady=(0, 15))
+        return entry
+
+    def _change_mode(self, mode):
+        if self._busy:
+            return
+        registering = mode == "Create account"
+        self.heading.configure(text="Create your account" if registering else "Welcome back")
+        self.subtitle.configure(
+            text="3–32 character username. Password: 8–12 characters, with a letter and digit."
+            if registering else "Sign in to manage your fantasy team."
+        )
+        self.submit_button.configure(text="Create account" if registering else "Sign in")
+        self.password.delete(0, "end")
+        self.status.configure(text="")
+
+    def _toggle_password(self):
+        self.password.configure(show="" if self.show_password.get() else "•")
+
+    def _submit(self):
+        if self._busy or self._logged_in:
+            return
+        username = self.username.get().strip()
+        password = self.password.get()
+        if not username or not password:
+            self.status.configure(text="Enter your username and password.", text_color=self.ERROR)
+            return
+        self._login_name = username.lower()
+        kind = "register" if self.mode.get() == "Create account" else "login"
+        self._start_request(kind, username, password)
+
+    def _logout(self):
+        if not self._busy and self._logged_in:
+            self._start_request("logout")
+
+    def _start_request(self, kind, *args):
+        self._busy = True
+        for widget in (self.mode, self.username, self.password, self.show_password,
+                       self.submit_button, self.logout_button):
+            widget.configure(state="disabled")
+        self.status.configure(text="Contacting server…", text_color=self.MUTED)
+        Thread(target=self._request, args=(kind, *args), daemon=True).start()
+        self.after(50, self._poll_result)
+
+    def _request(self, kind, *args):
+        try:
+            if self.client is None:
+                self.client = Client()
+            if kind == "login":
+                ok, error = self.client.login(*args)
+                response = {"ok": ok, "error": error}
+            elif kind == "register":
+                response = self.client.register(*args)
+            else:
+                response = self.client.logout()
+        except (OSError, ValueError, KeyError, TypeError):
+            response = {"ok": False, "error": "Unable to reach the server. Check that it is running and TLS is configured."}
+        self._results.put((kind, response))
+
+    def _poll_result(self):
+        try:
+            kind, response = self._results.get_nowait()
+        except Empty:
+            self.after(50, self._poll_result)
+            return
+        self._busy = False
+        for widget in (self.mode, self.username, self.password, self.show_password,
+                       self.submit_button, self.logout_button):
+            widget.configure(state="normal")
+        if response["ok"] and kind == "login":
+            self._logged_in = True
+            self.form.pack_forget()
+            self.welcome.pack(fill="x", before=self.status)
+            self.welcome_name.configure(text=f"Welcome, {self._login_name}")
+            self.password.delete(0, "end")
+            self.status.configure(text="Signed in successfully.", text_color=self.ACCENT)
+        elif response["ok"] and kind == "register":
+            self.mode.set("Sign in")
+            self._change_mode("Sign in")
+            self.status.configure(text="Account created. You can sign in now.", text_color=self.ACCENT)
+        elif response["ok"] and kind == "logout":
+            self._logged_in = False
+            self.welcome.pack_forget()
+            self.form.pack(fill="x", before=self.status)
+            self.status.configure(text="You have been logged out.", text_color=self.ACCENT)
+        else:
+            self.password.delete(0, "end")
+            self.status.configure(text=response.get("error") or "Request failed.", text_color=self.ERROR)
+
+        if self._closing:
+            if self._logged_in and kind != "logout":
+                self._logout()
+            else:
+                self.destroy()
+
+    def _close_window(self):
+        self._closing = True
+        if not self._busy:
+            if self._logged_in:
+                self._logout()
+            else:
+                self.destroy()
+
+
+if __name__ == "__main__":
+    ctk.set_appearance_mode("dark")
+    App().mainloop()

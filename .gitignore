@@ -3,3 +3,4 @@ __pycache__/
 /fantasy.sqlite3-*
 /certs/
 /security.log*
+/.venv/
