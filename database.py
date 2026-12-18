@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import json
 import re
 import secrets
@@ -6,6 +8,10 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 from time import time
+
+
+def hash_password(password_bytes, salt):
+    return hashlib.pbkdf2_hmac("sha256", password_bytes, salt, 600_000)
 
 
 def validate_round(season, round_number):
@@ -85,6 +91,11 @@ class Database:
                     user_id INTEGER NOT NULL REFERENCES users(id),
                     PRIMARY KEY (league_id, user_id)
                 );
+                CREATE TABLE IF NOT EXISTS login_attempts (
+                    username TEXT PRIMARY KEY,
+                    failures INTEGER NOT NULL,
+                    expires_at REAL NOT NULL
+                );
             """)
 
     def create_user(self, username, salt, password_hash):
@@ -101,6 +112,37 @@ class Database:
             return connection.execute(
                 "SELECT id, salt, password_hash FROM users WHERE username = ?", (username,)
             ).fetchone()
+
+    def authenticate_user(self, username, password_bytes, *, now=None):
+        """Check credentials and update the account's attempt counter atomically."""
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            current = time() if now is None else now
+            connection.execute("DELETE FROM login_attempts WHERE expires_at <= ?", (current,))
+            attempt = connection.execute(
+                "SELECT failures FROM login_attempts WHERE username = ?", (username,)
+            ).fetchone()
+            failures = attempt[0] if attempt else 0
+            if failures >= 5:
+                return None, True
+
+            user = connection.execute(
+                "SELECT id, salt, password_hash FROM users WHERE username = ?", (username,)
+            ).fetchone()
+            salt = user[1] if user else secrets.token_bytes(16)
+            candidate = hash_password(password_bytes if password_bytes is not None else b"", salt)
+            if user is not None and password_bytes is not None and hmac.compare_digest(candidate, user[2]):
+                connection.execute("DELETE FROM login_attempts WHERE username = ?", (username,))
+                return user[0], False
+
+            failures += 1
+            current = time() if now is None else now
+            connection.execute("""
+                INSERT INTO login_attempts VALUES (?, ?, ?)
+                ON CONFLICT(username) DO UPDATE SET
+                    failures = excluded.failures, expires_at = excluded.expires_at
+            """, (username, failures, current + 300))
+            return None, failures >= 5
 
     def create_league(self, user_id, name, season):
         with closing(sqlite3.connect(self.path)) as connection, connection:

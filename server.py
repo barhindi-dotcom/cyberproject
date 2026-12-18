@@ -1,5 +1,3 @@
-import hashlib
-import hmac
 import json
 import re
 import secrets
@@ -10,7 +8,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
-from database import Database
+from database import Database, hash_password
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from round_schedule import RoundSchedule
@@ -39,26 +37,30 @@ class Server:
         password = message.get("password")
         if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username):
             raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
-        if not isinstance(password, str) or not 8 <= len(password) <= 12:
-            raise ValueError("Use a password of 8 to 12 characters.")
-        if not any(character.isalpha() for character in password) or not any(
-            character.isdecimal() for character in password
-        ):
-            raise ValueError("Password must contain at least one letter and one digit.")
         username = username.lower()
-        user = self.database.find_user(username) if action == "login" else None
-        salt = user[1] if user else secrets.token_bytes(16)
-        try:
-            password_bytes = password.encode("utf-8")
-        except UnicodeError:
-            raise ValueError("Password contains invalid characters.") from None
-        password_hash = hashlib.pbkdf2_hmac("sha256", password_bytes, salt, 600_000)
+        password_bytes = None
+        if isinstance(password, str) and 8 <= len(password) <= 12:
+            try:
+                password_bytes = password.encode("utf-8")
+            except UnicodeError:
+                pass
         if action == "register":
+            if password_bytes is None:
+                raise ValueError("Use a password of 8 to 12 valid characters.")
+            if not any(character.isalpha() for character in password) or not any(
+                character.isdecimal() for character in password
+            ):
+                raise ValueError("Password must contain at least one letter and one digit.")
+            salt = secrets.token_bytes(16)
+            password_hash = hash_password(password_bytes, salt)
             if not self.database.create_user(username, salt, password_hash):
                 raise ValueError("Username already exists.")
             return {"ok": True}
 
-        if user is None or not hmac.compare_digest(password_hash, user[2]):
+        user_id, blocked = self.database.authenticate_user(username, password_bytes)
+        if blocked:
+            raise ValueError("Too many failed login attempts. Try again in 5 minutes.")
+        if user_id is None:
             raise ValueError("Incorrect username or password.")
         token = secrets.token_urlsafe(32)
         with self._sessions_lock:
@@ -66,7 +68,7 @@ class Server:
             self.sessions = {
                 key: session for key, session in self.sessions.items() if session[1] > now
             }
-            self.sessions[token] = (user[0], now + 900)
+            self.sessions[token] = (user_id, now + 900)
         return {"ok": True, "token": token}
 
     def _handle_team_request(self, message):
