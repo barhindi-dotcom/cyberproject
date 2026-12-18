@@ -141,7 +141,7 @@ if __name__ == "__main__":
         if args.ping:
             print(client.ping())
         elif args.register:
-            response = client.register(input("Username: "), getpass("Password: "))
+            response = client.register(input("Username: "), getpass("Password (8-12 characters, letter and digit): "))
             print("Account created." if response["ok"] else response["error"])
         elif args.save or args.load or args.score:
             logged_in, error = client.login(input("Username: "), getpass("Password: "))

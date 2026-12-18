@@ -34,8 +34,12 @@ class Server:
         password = message.get("password")
         if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username):
             raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
-        if not isinstance(password, str) or not 12 <= len(password) <= 128:
-            raise ValueError("Use a password of 12 to 128 characters.")
+        if not isinstance(password, str) or not 8 <= len(password) <= 12:
+            raise ValueError("Use a password of 8 to 12 characters.")
+        if not any(character.isalpha() for character in password) or not any(
+            character.isdecimal() for character in password
+        ):
+            raise ValueError("Password must contain at least one letter and one digit.")
         username = username.lower()
         user = self.database.find_user(username) if action == "login" else None
         salt = user[1] if user else secrets.token_bytes(16)
