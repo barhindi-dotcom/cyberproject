@@ -2,3 +2,4 @@ __pycache__/
 /fantasy.sqlite3
 /fantasy.sqlite3-*
 /certs/
+/security.log*

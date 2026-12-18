@@ -16,6 +16,7 @@ class ProtocolTests(unittest.TestCase):
     def setUp(self):
         self.server = Server.__new__(Server)
         self.server.database = Mock()
+        self.server.security_log = Mock()
 
     def test_malformed_frames_are_rejected(self):
         for request in (

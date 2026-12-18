@@ -14,12 +14,14 @@ from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
+from security_log import SecurityLog
 
 
 class Server:
     MAX_CONNECTIONS = 16
 
-    def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None):
+    def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None,
+                 security_log_path=None):
         self.address = (host, port)
         cert_directory = Path(cert_directory) if cert_directory is not None else Path(__file__).with_name("certs")
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -27,6 +29,8 @@ class Server:
         self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
+        log_path = security_log_path or Path(self.database.path).with_name("security.log")
+        self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
         self.season = catalog["season"]
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
@@ -36,10 +40,11 @@ class Server:
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
 
-    def _authenticate(self, action, message):
+    def _authenticate(self, action, message, source_ip=None):
         username = message.get("username")
         password = message.get("password")
         if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username):
+            self.security_log.record("invalid_username", source_ip=source_ip)
             raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
         username = username.lower()
         password_bytes = None
@@ -58,13 +63,17 @@ class Server:
             salt = secrets.token_bytes(16)
             password_hash = hash_password(password_bytes, salt)
             if not self.database.create_user(username, salt, password_hash):
+                self.security_log.record("duplicate_registration", source_ip=source_ip, username=username)
                 raise ValueError("Username already exists.")
+            self.security_log.record("registration_succeeded", source_ip=source_ip, username=username)
             return {"ok": True}
 
         user_id, blocked = self.database.authenticate_user(username, password_bytes)
         if blocked:
+            self.security_log.record("login_blocked", source_ip=source_ip, username=username)
             raise ValueError("Too many failed login attempts. Try again in 5 minutes.")
         if user_id is None:
+            self.security_log.record("login_failed", source_ip=source_ip, username=username)
             raise ValueError("Incorrect username or password.")
         token = secrets.token_urlsafe(32)
         with self._sessions_lock:
@@ -73,18 +82,25 @@ class Server:
                 key: session for key, session in self.sessions.items() if session[1] > now
             }
             self.sessions[token] = (user_id, now + 900)
+        self.security_log.record("login_succeeded", source_ip=source_ip, username=username)
         return {"ok": True, "token": token}
 
-    def _handle_team_request(self, message):
-        validate_request(message)
+    def _handle_team_request(self, message, source_ip=None):
+        try:
+            validate_request(message)
+        except ValueError:
+            self.security_log.record("invalid_request", source_ip=source_ip)
+            raise
         action = message["action"]
         if action in ("register", "login"):
-            return self._authenticate(action, message)
+            return self._authenticate(action, message, source_ip)
         if action == "logout":
             token = message.get("token")
             if isinstance(token, str):
                 with self._sessions_lock:
-                    self.sessions.pop(token, None)
+                    session = self.sessions.pop(token, None)
+                if session is not None:
+                    self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score",
                       "create_league", "join_league", "list_leagues", "league_table"):
@@ -92,9 +108,11 @@ class Server:
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
             if session is None or session[1] <= monotonic():
+                self.security_log.record("unauthorized_request", source_ip=source_ip)
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
             if not self._account_limits.allow(user_id):
+                self.security_log.record("account_request_limit", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Too many requests. Please wait a moment and try again.")
         if action == "create_league":
             name = message.get("name")
@@ -105,17 +123,26 @@ class Server:
         if action in ("join_league", "league_table"):
             code = message.get("code")
             if not isinstance(code, str) or not re.fullmatch(r"[0-9A-Fa-f]{12}", code.strip()):
+                self.security_log.record("invalid_invitation_code", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Invalid invitation code.")
             code = code.strip().upper()
             if action == "join_league":
-                return {"ok": True, "league": self.database.join_league(user_id, code)}
+                try:
+                    return {"ok": True, "league": self.database.join_league(user_id, code)}
+                except ValueError:
+                    self.security_log.record("invalid_invitation_code", source_ip=source_ip, user_id=user_id)
+                    raise
         if action in ("list_leagues", "league_table"):
             offset = message.get("offset", 0)
             if type(offset) is not int or not 0 <= offset <= 1_000_000:
                 raise ValueError("Invalid page offset.")
             if action == "list_leagues":
                 return {"ok": True, **self.database.list_leagues(user_id, offset)}
-            return {"ok": True, **self.database.league_table(user_id, code, offset)}
+            try:
+                return {"ok": True, **self.database.league_table(user_id, code, offset)}
+            except ValueError:
+                self.security_log.record("league_access_denied", source_ip=source_ip, user_id=user_id)
+                raise
         if action == "load_team":
             return {"ok": True, "team": self.database.load_team(user_id)}
         if action == "round_score":
@@ -133,16 +160,18 @@ class Server:
                 raise ValueError(error)
         return {"ok": True, "total_millions": total}
 
-    def _reply(self, request):
+    def _reply(self, request, source_ip=None):
         if request == b"PING\n":
             return b"PONG\n"
         try:
             message = decode_request(request)
         except (ValueError, RecursionError):
+            event = "oversized_message" if len(request) > MAX_MESSAGE_BYTES else "malformed_message"
+            self.security_log.record(event, source_ip=source_ip)
             return b"ERROR\n"
 
         try:
-            response = self._handle_team_request(message)
+            response = self._handle_team_request(message, source_ip)
         except ValueError as error:
             response = {"ok": False, "error": str(error)}
         except sqlite3.Error:
@@ -174,8 +203,13 @@ class Server:
                     request = self._read_request(secure_connection)
                     secure_connection.settimeout(5)
                     if request:
-                        secure_connection.sendall(self._reply(request))
+                        secure_connection.sendall(self._reply(request, source_ip))
+        except TimeoutError:
+            self.security_log.record("connection_timeout", source_ip=source_ip)
+        except ssl.SSLError:
+            self.security_log.record("tls_error", source_ip=source_ip)
         except OSError:
+            self.security_log.record("connection_interrupted", source_ip=source_ip)
             print("Client connection interrupted.", flush=True)
         finally:
             self._source_limits.release(source_ip)
@@ -203,13 +237,15 @@ class Server:
 
             while True:
                 connection, address = listener.accept()
+                source_ip = address[0]
                 if not self._connection_slots.acquire(blocking=False):
                     connection.close()
+                    self.security_log.record("server_connection_limit", source_ip=source_ip)
                     continue
-                source_ip = address[0]
                 if not self._source_limits.acquire(source_ip):
                     self._connection_slots.release()
                     connection.close()
+                    self.security_log.record("source_connection_limit", source_ip=source_ip)
                     continue
                 try:
                     Thread(target=self._serve_connection, args=(connection, source_ip), daemon=True).start()

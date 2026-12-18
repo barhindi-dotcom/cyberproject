@@ -15,6 +15,7 @@ class LogoutTests(unittest.TestCase):
         server._sessions_lock = Lock()
         server._account_limits = RateLimiter(12, 2)
         server.database = Mock()
+        server.security_log = Mock()
         server.database.load_team.return_value = None
         expiry = monotonic() + 900
         server.sessions = {"first": (1, expiry), "second": (2, expiry)}
