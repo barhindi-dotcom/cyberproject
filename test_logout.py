@@ -5,6 +5,7 @@ from time import monotonic
 from unittest.mock import Mock
 
 from client import Client
+from load_limits import RateLimiter
 from server import Server
 
 
@@ -12,6 +13,7 @@ class LogoutTests(unittest.TestCase):
     def test_revokes_only_the_presented_token(self):
         server = Server.__new__(Server)
         server._sessions_lock = Lock()
+        server._account_limits = RateLimiter(12, 2)
         server.database = Mock()
         server.database.load_team.return_value = None
         expiry = monotonic() + 900

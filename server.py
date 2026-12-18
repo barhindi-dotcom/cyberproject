@@ -11,6 +11,7 @@ from time import monotonic, sleep, time
 from database import Database, hash_password
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
+from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
 
@@ -32,6 +33,8 @@ class Server:
         self.sessions = {}
         self._sessions_lock = Lock()
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
+        self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
+        self._account_limits = RateLimiter(burst=12, per_second=2)
 
     def _authenticate(self, action, message):
         username = message.get("username")
@@ -91,6 +94,8 @@ class Server:
             if session is None or session[1] <= monotonic():
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
+            if not self._account_limits.allow(user_id):
+                raise ValueError("Too many requests. Please wait a moment and try again.")
         if action == "create_league":
             name = message.get("name")
             if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40 or not name.strip().isprintable():
@@ -161,7 +166,7 @@ class Server:
                 return bytes(data[:end + 1])
         return bytes(data)
 
-    def _serve_connection(self, connection):
+    def _serve_connection(self, connection, source_ip):
         try:
             with connection:
                 connection.settimeout(5)
@@ -173,6 +178,7 @@ class Server:
         except OSError:
             print("Client connection interrupted.", flush=True)
         finally:
+            self._source_limits.release(source_ip)
             self._connection_slots.release()
 
     def _schedule_loop(self):
@@ -196,14 +202,20 @@ class Server:
             Thread(target=self._schedule_loop, daemon=True).start()
 
             while True:
-                connection, _ = listener.accept()
+                connection, address = listener.accept()
                 if not self._connection_slots.acquire(blocking=False):
                     connection.close()
                     continue
+                source_ip = address[0]
+                if not self._source_limits.acquire(source_ip):
+                    self._connection_slots.release()
+                    connection.close()
+                    continue
                 try:
-                    Thread(target=self._serve_connection, args=(connection,), daemon=True).start()
+                    Thread(target=self._serve_connection, args=(connection, source_ip), daemon=True).start()
                 except RuntimeError:
                     connection.close()
+                    self._source_limits.release(source_ip)
                     self._connection_slots.release()
                     print("Could not start a client thread.", flush=True)
 
