@@ -5,6 +5,8 @@ import ssl
 from getpass import getpass
 from pathlib import Path
 
+from protocol import MAX_MESSAGE_BYTES
+
 
 class Client:
     def __init__(self, host="127.0.0.1", port=5000, trusted_certificate=None):
@@ -16,12 +18,14 @@ class Client:
         self._token = None
 
     def _exchange(self, request):
+        if len(request) > MAX_MESSAGE_BYTES:
+            raise ValueError("Request is too large.")
         with socket.create_connection(self.address, timeout=5) as connection:
             with self.tls.wrap_socket(connection, server_hostname=self.address[0]) as secure_connection:
                 secure_connection.sendall(request)
                 with secure_connection.makefile("rb") as messages:
-                    response = messages.readline(4097)
-        if len(response) > 4096 or not response.endswith(b"\n"):
+                    response = messages.readline(MAX_MESSAGE_BYTES + 1)
+        if len(response) > MAX_MESSAGE_BYTES or not response.endswith(b"\n"):
             raise ValueError("Incomplete or oversized server response.")
         return response
 

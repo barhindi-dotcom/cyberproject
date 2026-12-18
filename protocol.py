@@ -1,0 +1,70 @@
+"""Validate the JSON messages accepted by the fantasy server."""
+
+import json
+
+
+MAX_MESSAGE_BYTES = 4096
+
+# Each operation defines the required and optional JSON fields.
+REQUEST_FIELDS = {
+    "register": ({"username": str, "password": str}, {}),
+    "login": ({"username": str, "password": str}, {}),
+    "logout": ({"token": str}, {}),
+    "validate_team": ({"player_ids": list, "captain_id": str}, {}),
+    "save_team": ({"token": str, "player_ids": list, "captain_id": str}, {}),
+    "load_team": ({"token": str}, {}),
+    "round_score": ({"token": str, "season": str, "round": int}, {}),
+    "create_league": ({"token": str, "name": str}, {}),
+    "join_league": ({"token": str, "code": str}, {}),
+    "list_leagues": ({"token": str}, {"offset": int}),
+    "league_table": ({"token": str, "code": str}, {"offset": int}),
+}
+
+
+def unique_fields(pairs):
+    message = {}
+    for key, value in pairs:
+        if key in message:
+            raise ValueError("Duplicate JSON field.")
+        message[key] = value
+    return message
+
+
+def reject_constant(value):
+    raise ValueError("Unsupported JSON number.")
+
+
+def decode_request(request):
+    if len(request) > MAX_MESSAGE_BYTES or not request.endswith(b"\n"):
+        raise ValueError("Incomplete or oversized message.")
+    return json.loads(
+        request.decode("utf-8"),
+        object_pairs_hook=unique_fields,
+        parse_constant=reject_constant,
+    )
+
+
+def validate_request(message):
+    if not isinstance(message, dict):
+        raise ValueError("Request must be a JSON object.")
+    action = message.get("action")
+    if not isinstance(action, str) or action not in REQUEST_FIELDS:
+        raise ValueError("Unknown request.")
+    required, optional = REQUEST_FIELDS[action]
+    if required.keys() - message.keys():
+        raise ValueError("Missing required request fields.")
+    if message.keys() - (required.keys() | optional.keys() | {"action"}):
+        raise ValueError("Unexpected request fields.")
+    for field, expected_type in {**required, **optional}.items():
+        if field in message and type(message[field]) is not expected_type:
+            raise ValueError(f"Invalid type for {field}.")
+    if "token" in message and not 1 <= len(message["token"]) <= 128:
+        raise ValueError("Invalid session token.")
+    if "player_ids" in message:
+        if len(message["player_ids"]) != 11:
+            raise ValueError("Choose exactly 11 players.")
+        if any(
+            not isinstance(player_id, str) or not 1 <= len(player_id) <= 128
+            for player_id in message["player_ids"]
+        ) or not 1 <= len(message["captain_id"]) <= 128:
+            raise ValueError("Invalid player or captain ID.")

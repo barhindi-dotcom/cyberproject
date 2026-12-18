@@ -11,6 +11,7 @@ from time import monotonic, sleep, time
 from database import Database, hash_password
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
+from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
 
 
@@ -72,9 +73,8 @@ class Server:
         return {"ok": True, "token": token}
 
     def _handle_team_request(self, message):
-        if not isinstance(message, dict):
-            raise ValueError("Unknown request.")
-        action = message.get("action")
+        validate_request(message)
+        action = message["action"]
         if action in ("register", "login"):
             return self._authenticate(action, message)
         if action == "logout":
@@ -131,11 +131,8 @@ class Server:
     def _reply(self, request):
         if request == b"PING\n":
             return b"PONG\n"
-        if not request.endswith(b"\n"):
-            return b"ERROR\n"
-
         try:
-            message = json.loads(request.decode("utf-8"))
+            message = decode_request(request)
         except (ValueError, RecursionError):
             return b"ERROR\n"
 
@@ -147,16 +144,31 @@ class Server:
             response = {"ok": False, "error": "Could not access the team database."}
         return (json.dumps(response) + "\n").encode("utf-8")
 
+    def _read_request(self, connection):
+        data = bytearray()
+        deadline = monotonic() + 5
+        while len(data) <= MAX_MESSAGE_BYTES:
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Request deadline exceeded.")
+            connection.settimeout(remaining)
+            chunk = connection.recv(MAX_MESSAGE_BYTES + 1 - len(data))
+            if not chunk:
+                break
+            data.extend(chunk)
+            end = data.find(b"\n")
+            if end != -1:
+                return bytes(data[:end + 1])
+        return bytes(data)
+
     def _serve_connection(self, connection):
         try:
             with connection:
                 connection.settimeout(5)
                 with self.tls.wrap_socket(connection, server_side=True) as secure_connection:
-                    with secure_connection.makefile("rb") as messages:
-                        request = messages.readline(4097)
-                    if len(request) > 4096:
-                        secure_connection.sendall(b"ERROR\n")
-                    elif request:
+                    request = self._read_request(secure_connection)
+                    secure_connection.settimeout(5)
+                    if request:
                         secure_connection.sendall(self._reply(request))
         except OSError:
             print("Client connection interrupted.", flush=True)
