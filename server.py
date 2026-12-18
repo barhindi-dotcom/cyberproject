@@ -28,6 +28,7 @@ class Server:
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
+        self.season = catalog["season"]
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
         self.sessions = {}
         self._sessions_lock = Lock()
@@ -74,13 +75,34 @@ class Server:
         action = message.get("action")
         if action in ("register", "login"):
             return self._authenticate(action, message)
-        if action in ("load_team", "save_team", "round_score"):
+        if action in ("load_team", "save_team", "round_score",
+                      "create_league", "join_league", "list_leagues", "league_table"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
             if session is None or session[1] <= monotonic():
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
+        if action == "create_league":
+            name = message.get("name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40 or not name.strip().isprintable():
+                raise ValueError("Use a league name with 1 to 40 printable characters.")
+            league = self.database.create_league(user_id, name.strip(), self.season)
+            return {"ok": True, "league": league}
+        if action in ("join_league", "league_table"):
+            code = message.get("code")
+            if not isinstance(code, str) or not re.fullmatch(r"[0-9A-Fa-f]{12}", code.strip()):
+                raise ValueError("Invalid invitation code.")
+            code = code.strip().upper()
+            if action == "join_league":
+                return {"ok": True, "league": self.database.join_league(user_id, code)}
+        if action in ("list_leagues", "league_table"):
+            offset = message.get("offset", 0)
+            if type(offset) is not int or not 0 <= offset <= 1_000_000:
+                raise ValueError("Invalid page offset.")
+            if action == "list_leagues":
+                return {"ok": True, **self.database.list_leagues(user_id, offset)}
+            return {"ok": True, **self.database.league_table(user_id, code, offset)}
         if action == "load_team":
             return {"ok": True, "team": self.database.load_team(user_id)}
         if action == "round_score":

@@ -61,6 +61,18 @@ class Client:
             "round_score", season=season, round=round_number, token=self._token
         )
 
+    def create_league(self, name):
+        return self._team_request("create_league", name=name, token=self._token)
+
+    def join_league(self, code):
+        return self._team_request("join_league", code=code, token=self._token)
+
+    def list_leagues(self, offset=0):
+        return self._team_request("list_leagues", offset=offset, token=self._token)
+
+    def league_table(self, code, offset=0):
+        return self._team_request("league_table", code=code, offset=offset, token=self._token)
+
 
 def read_players():
     catalog_path = Path(__file__).with_name("players.json")
@@ -127,6 +139,36 @@ def show_round_score(client, season, round_number):
     print(f"Total: {score['total_points']} points from {score['matches_imported']} imported matches.")
 
 
+def show_league(league):
+    print(f"{league['name']} ({league['season']}) | Invite code: {league['invite_code']}")
+
+
+def show_leagues(client):
+    offset = 0
+    while offset is not None:
+        response = client.list_leagues(offset)
+        if not response["ok"]:
+            raise ValueError(response["error"])
+        if offset == 0 and not response["leagues"]:
+            print("You have not joined any private leagues yet.")
+        for league in response["leagues"]:
+            show_league(league)
+        offset = response["next_offset"]
+
+
+def show_league_table(client, code):
+    offset = 0
+    while offset is not None:
+        response = client.league_table(code, offset)
+        if not response["ok"]:
+            raise ValueError(response["error"])
+        if offset == 0:
+            print(f"{response['name']} ({response['season']}) - standings")
+        for row in response["standings"]:
+            print(f"{row['rank']}. {row['username']}: {row['points']} points")
+        offset = response["next_offset"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fantasy football client")
     actions = parser.add_mutually_exclusive_group()
@@ -135,6 +177,10 @@ if __name__ == "__main__":
     actions.add_argument("--save", action="store_true", help="Choose and save a lineup")
     actions.add_argument("--load", action="store_true", help="Show the saved lineup")
     actions.add_argument("--score", nargs=2, metavar=("SEASON", "ROUND"), help="Show points for a round")
+    actions.add_argument("--create-league", metavar="NAME", help="Create a private league")
+    actions.add_argument("--join-league", metavar="CODE", help="Join a private league")
+    actions.add_argument("--leagues", action="store_true", help="List your private leagues")
+    actions.add_argument("--league-table", metavar="CODE", help="Show a private league's standings")
     args = parser.parse_args()
     try:
         client = Client()
@@ -143,7 +189,8 @@ if __name__ == "__main__":
         elif args.register:
             response = client.register(input("Username: "), getpass("Password (8-12 characters, letter and digit): "))
             print("Account created." if response["ok"] else response["error"])
-        elif args.save or args.load or args.score:
+        elif args.save or args.load or args.score or args.create_league is not None \
+                or args.join_league is not None or args.leagues or args.league_table is not None:
             logged_in, error = client.login(input("Username: "), getpass("Password: "))
             if not logged_in:
                 raise ValueError(error)
@@ -152,6 +199,16 @@ if __name__ == "__main__":
             elif args.score:
                 season, round_number = args.score
                 show_round_score(client, season, int(round_number))
+            elif args.create_league is not None or args.join_league is not None:
+                response = (client.create_league(args.create_league) if args.create_league is not None
+                            else client.join_league(args.join_league))
+                if not response["ok"]:
+                    raise ValueError(response["error"])
+                show_league(response["league"])
+            elif args.leagues:
+                show_leagues(client)
+            elif args.league_table is not None:
+                show_league_table(client, args.league_table)
             else:
                 show_saved_team(client)
         else:

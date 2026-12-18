@@ -1,6 +1,8 @@
 import json
 import re
+import secrets
 import sqlite3
+from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 from time import time
@@ -71,6 +73,18 @@ class Database:
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     refreshed_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS private_leagues (
+                    id INTEGER PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    season TEXT NOT NULL,
+                    invite_code TEXT NOT NULL UNIQUE,
+                    owner_id INTEGER NOT NULL REFERENCES users(id)
+                );
+                CREATE TABLE IF NOT EXISTS league_members (
+                    league_id INTEGER NOT NULL REFERENCES private_leagues(id),
+                    user_id INTEGER NOT NULL REFERENCES users(id),
+                    PRIMARY KEY (league_id, user_id)
+                );
             """)
 
     def create_user(self, username, salt, password_hash):
@@ -87,6 +101,98 @@ class Database:
             return connection.execute(
                 "SELECT id, salt, password_hash FROM users WHERE username = ?", (username,)
             ).fetchone()
+
+    def create_league(self, user_id, name, season):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            for _ in range(5):
+                code = secrets.token_hex(6).upper()
+                result = connection.execute("""
+                    INSERT INTO private_leagues (name, season, invite_code, owner_id)
+                    VALUES (?, ?, ?, ?) ON CONFLICT(invite_code) DO NOTHING
+                """, (name, season, code, user_id))
+                if result.rowcount:
+                    connection.execute(
+                        "INSERT INTO league_members VALUES (?, ?)", (result.lastrowid, user_id)
+                    )
+                    return {"name": name, "season": season, "invite_code": code}
+            raise ValueError("Could not generate a unique invitation code. Try again.")
+
+    def join_league(self, user_id, code):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            league = connection.execute("""
+                SELECT id, name, season FROM private_leagues WHERE invite_code = ?
+            """, (code,)).fetchone()
+            if league is None:
+                raise ValueError("Invalid invitation code.")
+            league_id, name, season = league
+            connection.execute("""
+                INSERT INTO league_members VALUES (?, ?) ON CONFLICT DO NOTHING
+            """, (league_id, user_id))
+            return {"name": name, "season": season, "invite_code": code}
+
+    def list_leagues(self, user_id, offset=0):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT name, season, invite_code FROM private_leagues AS league
+                JOIN league_members AS member ON league.id = member.league_id
+                WHERE member.user_id = ? ORDER BY league.id LIMIT 6 OFFSET ?
+            """, (user_id, offset)).fetchall()
+        return {
+            "leagues": [{"name": name, "season": season, "invite_code": code} for name, season, code in rows[:5]],
+            "next_offset": offset + 5 if len(rows) > 5 else None,
+        }
+
+    def league_table(self, user_id, code, offset=0):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            league = connection.execute("""
+                SELECT league.id, league.name, league.season FROM private_leagues AS league
+                JOIN league_members AS member ON league.id = member.league_id
+                WHERE league.invite_code = ? AND member.user_id = ?
+            """, (code, user_id)).fetchone()
+            if league is None:
+                raise ValueError("Join this private league before viewing its standings.")
+            league_id, name, season = league
+            members = connection.execute("""
+                SELECT users.id, users.username FROM league_members AS member
+                JOIN users ON users.id = member.user_id WHERE member.league_id = ?
+            """, (league_id,)).fetchall()
+            teams = connection.execute("""
+                SELECT team.user_id, team.round_number, team.player_ids, team.captain_id
+                FROM round_teams AS team
+                JOIN league_members AS member ON member.user_id = team.user_id
+                WHERE member.league_id = ? AND team.season = ?
+            """, (league_id, season)).fetchall()
+            fixtures = connection.execute("""
+                SELECT round_number, player_points FROM scored_fixtures WHERE season = ?
+            """, (season,)).fetchall()
+
+        round_fixtures = defaultdict(list)
+        for round_number, player_points in fixtures:
+            round_fixtures[round_number].append(player_points)
+        totals = dict.fromkeys((member_id for member_id, _ in members), 0)
+        for member_id, round_number, player_ids, captain_id in teams:
+            points = self._lineup_points(player_ids, captain_id, round_fixtures[round_number])
+            totals[member_id] += sum(points.values())
+
+        standings = []
+        previous_points = None
+        rank = 0
+        for index, (member_id, username) in enumerate(
+            sorted(members, key=lambda member: (-totals[member[0]], member[1])), start=1
+        ):
+            points = totals[member_id]
+            if points != previous_points:
+                rank = index
+            standings.append({"rank": rank, "username": username, "points": points})
+            previous_points = points
+        return {
+            "name": name, "season": season, "standings": standings[offset:offset + 25],
+            "next_offset": offset + 25 if len(standings) > offset + 25 else None,
+        }
 
     def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -221,15 +327,20 @@ class Database:
             """, (season, round_number)).fetchall()
 
         player_ids, captain_id = team
-        points = dict.fromkeys(json.loads(player_ids), 0)
-        for (fixture_points,) in fixtures:
-            match = json.loads(fixture_points)
-            for player in points:
-                points[player] += match.get(player, 0)
-        points[captain_id] *= 2
+        points = self._lineup_points(player_ids, captain_id, [row[0] for row in fixtures])
         return {
             "captain_id": captain_id,
             "player_points": points,
             "matches_imported": len(fixtures),
             "total_points": sum(points.values()),
         }
+
+    @staticmethod
+    def _lineup_points(player_ids, captain_id, fixtures):
+        points = dict.fromkeys(json.loads(player_ids), 0)
+        for fixture_points in fixtures:
+            match = json.loads(fixture_points)
+            for player in points:
+                points[player] += match.get(player, 0)
+        points[captain_id] *= 2
+        return points
