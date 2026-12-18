@@ -79,6 +79,15 @@ class Database:
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     refreshed_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS scheduled_fixtures (
+                    fixture_id TEXT PRIMARY KEY,
+                    season TEXT NOT NULL,
+                    round_number INTEGER NOT NULL,
+                    kickoff REAL,
+                    home TEXT NOT NULL,
+                    away TEXT NOT NULL,
+                    status TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS private_leagues (
                     id INTEGER PRIMARY KEY,
                     name TEXT NOT NULL,
@@ -221,6 +230,7 @@ class Database:
             totals[member_id] += sum(points.values())
 
         standings = []
+        viewer = None
         previous_points = None
         rank = 0
         for index, (member_id, username) in enumerate(
@@ -229,11 +239,77 @@ class Database:
             points = totals[member_id]
             if points != previous_points:
                 rank = index
-            standings.append({"rank": rank, "username": username, "points": points})
+            row = {"rank": rank, "username": username, "points": points}
+            standings.append(row)
+            if member_id == user_id:
+                viewer = row
             previous_points = points
         return {
             "name": name, "season": season, "standings": standings[offset:offset + 25],
             "next_offset": offset + 25 if len(standings) > offset + 25 else None,
+            "viewer": viewer,
+        }
+
+    def home_overview(self, user_id, season, now=None):
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            current_team = connection.execute(
+                "SELECT player_ids, captain_id FROM user_teams WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            teams = connection.execute("""
+                SELECT round_number, player_ids, captain_id FROM round_teams
+                WHERE user_id = ? AND season = ?
+            """, (user_id, season)).fetchall()
+            fixtures = connection.execute("""
+                SELECT round_number, player_points FROM scored_fixtures WHERE season = ?
+            """, (season,)).fetchall()
+            refresh = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id = 1").fetchone()
+            window = connection.execute("""
+                SELECT round_number, lock_at, reopen_at FROM transfer_windows
+                WHERE season = ? AND (reopen_at IS NULL OR reopen_at > ?)
+                ORDER BY lock_at LIMIT 1
+            """, (season, now)).fetchone()
+            upcoming = connection.execute("""
+                SELECT round_number, kickoff, home, away FROM scheduled_fixtures
+                WHERE season = ? AND kickoff >= ? AND status = 'SCHEDULED'
+                ORDER BY kickoff LIMIT 3
+            """, (season, now)).fetchall()
+
+        round_fixtures = defaultdict(list)
+        for round_number, points in fixtures:
+            round_fixtures[round_number].append(points)
+        latest_round = max(round_fixtures, default=None)
+        season_points = 0
+        latest_points = None
+        top_players = []
+        for round_number, player_ids, captain_id in teams:
+            if round_number not in round_fixtures:
+                continue
+            points = self._lineup_points(player_ids, captain_id, round_fixtures[round_number])
+            season_points += sum(points.values())
+            if round_number == latest_round:
+                latest_points = sum(points.values())
+                top_players = [
+                    {"player_id": player, "points": score}
+                    for player, score in sorted(points.items(), key=lambda item: (-item[1], item[0]))[:3]
+                ]
+        team = {"player_ids": json.loads(current_team[0]), "captain_id": current_team[1]} if current_team else None
+        return {
+            "team": team,
+            "latest_round": latest_round,
+            "round_points": latest_points,
+            "season_points": season_points,
+            "matches_imported": len(round_fixtures.get(latest_round, [])),
+            "top_players": top_players,
+            "schedule_fresh": refresh is not None and now - refresh[0] <= 1200,
+            "next_round": window[0] if window else None,
+            "lock_at": window[1] if window else None,
+            "transfers_locked": bool(window and window[1] <= now),
+            "upcoming": [
+                {"round": number, "kickoff": kickoff, "home": home, "away": away}
+                for number, kickoff, home, away in upcoming
+            ],
         }
 
     def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None):
@@ -303,7 +379,7 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             self._lock_due_rounds(connection, now)
 
-    def update_transfer_windows(self, season, rounds, now):
+    def update_transfer_windows(self, season, rounds, now, fixtures=None):
         """Atomically refresh deadlines and freeze any due round."""
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
@@ -331,6 +407,15 @@ class Database:
                         lock_at = excluded.lock_at, reopen_at = excluded.reopen_at
                 """, (season, number, deadline, reopen_at))
             self._lock_due_rounds(connection, now)
+            if fixtures is not None:
+                connection.execute("DELETE FROM scheduled_fixtures WHERE season = ?", (season,))
+                connection.executemany("""
+                    INSERT INTO scheduled_fixtures (fixture_id, season, round_number, kickoff, home, away, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(fixture_id) DO UPDATE SET season=excluded.season,
+                        round_number=excluded.round_number, kickoff=excluded.kickoff,
+                        home=excluded.home, away=excluded.away, status=excluded.status
+                """, fixtures)
             connection.execute("""
                 INSERT INTO transfer_sync VALUES (1, ?)
                 ON CONFLICT(id) DO UPDATE SET refreshed_at = excluded.refreshed_at

@@ -102,7 +102,7 @@ class Server:
                 if session is not None:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
-        if action in ("load_team", "save_team", "round_score",
+        if action in ("load_team", "save_team", "round_score", "home_overview",
                       "create_league", "join_league", "list_leagues", "league_table"):
             token = message.get("token")
             with self._sessions_lock:
@@ -145,6 +145,24 @@ class Server:
                 raise
         if action == "load_team":
             return {"ok": True, "team": self.database.load_team(user_id)}
+        if action == "home_overview":
+            overview = self.database.home_overview(user_id, self.season)
+            team = overview.pop("team")
+            overview["player_count"] = len(team["player_ids"]) if team else 0
+            overview["budget_remaining"] = self.fantasy_team.BUDGET_MILLIONS
+            if team:
+                try:
+                    overview["budget_remaining"] -= self.fantasy_team.validate(team["player_ids"], team["captain_id"])
+                except ValueError:
+                    overview["budget_remaining"] = None
+            overview["leagues"] = []
+            for league in self.database.list_leagues(user_id)["leagues"][:3]:
+                table = self.database.league_table(user_id, league["invite_code"])
+                overview["leagues"].append({
+                    "name": table["name"], "rank": table["viewer"]["rank"],
+                    "points": table["viewer"]["points"],
+                })
+            return {"ok": True, "overview": overview}
         if action == "round_score":
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}

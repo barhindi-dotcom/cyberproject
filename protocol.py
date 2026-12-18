@@ -13,6 +13,7 @@ REQUEST_FIELDS = {
     "validate_team": ({"player_ids": list, "captain_id": str}, {}),
     "save_team": ({"token": str, "player_ids": list, "captain_id": str}, {}),
     "load_team": ({"token": str}, {}),
+    "home_overview": ({"token": str}, {}),
     "round_score": ({"token": str, "season": str, "round": int}, {}),
     "create_league": ({"token": str, "name": str}, {}),
     "join_league": ({"token": str, "code": str}, {}),

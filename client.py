@@ -69,6 +69,9 @@ class Client:
     def load_team(self):
         return self._team_request("load_team", token=self._token)
 
+    def home_overview(self):
+        return self._team_request("home_overview", token=self._token)
+
     def round_score(self, season, round_number):
         return self._team_request(
             "round_score", season=season, round=round_number, token=self._token

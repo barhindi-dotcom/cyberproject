@@ -87,4 +87,12 @@ class RoundSchedule:
         else:
             raise ValueError("Season fixture pagination limit reached.")
         now = time()
-        self.database.update_transfer_windows(self.season, round_windows(fixtures, self.season, now), now)
+        windows = round_windows(fixtures, self.season, now)
+        schedule = [
+            (row["id"], self.season, int(row["matchRound"]),
+             utc_timestamp(row["kickoffUtc"]) if row.get("kickoffUtc") else None,
+             str(row.get("homeTeamName") or "Unknown")[:64],
+             str(row.get("awayTeamName") or "Unknown")[:64], row["matchStatus"])
+            for row in fixtures if row.get("leagueYear") == self.season
+        ]
+        self.database.update_transfer_windows(self.season, windows, now, fixtures=schedule)
