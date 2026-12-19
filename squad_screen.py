@@ -233,6 +233,7 @@ class SquadScreen(ctk.CTkFrame):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
+        self._load = load_team
         self._busy = False
         self._dialog = None
         self.grid_columnconfigure(0, weight=1)
@@ -254,7 +255,7 @@ class SquadScreen(ctk.CTkFrame):
         )
         self.save_button.pack(side="left", padx=(8, 5), pady=7)
         self.load_button = ctk.CTkButton(
-            footer, text="טעינת הרכב", command=load_team, width=110, height=40,
+            footer, text="ביטול שינויים", command=self._confirm_discard, width=125, height=40,
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
@@ -374,6 +375,41 @@ class SquadScreen(ctk.CTkFrame):
         if self._dialog is not None:
             self._dialog.destroy()
             self._dialog = None
+
+    def _confirm_discard(self):
+        if self._busy:
+            return
+        self._close_dialog()
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("ביטול שינויים בהרכב")
+        dialog.geometry("430x235")
+        dialog.resizable(False, False)
+        dialog.configure(fg_color=self.INK)
+        dialog.transient(self.winfo_toplevel())
+        dialog.protocol("WM_DELETE_WINDOW", self._close_dialog)
+        self._label(dialog, "לבטל את השינויים?", 24, self.WHITE, True).pack(pady=(24, 6))
+        message = self._label(dialog, "השינויים שלא נשמרו יימחקו, וההרכב האחרון ששמרת ייטען מחדש.",
+                              14, self.MUTED)
+        message.configure(wraplength=345, justify="center")
+        message.pack(padx=20, pady=(0, 18))
+        buttons = ctk.CTkFrame(dialog, fg_color="transparent")
+        buttons.pack(fill="x", padx=24)
+
+        def discard():
+            self._close_dialog()
+            self._load()
+
+        dialog.confirm_button = ctk.CTkButton(
+            buttons, text="כן, בטל שינויים", command=discard,
+            fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK, height=39,
+        )
+        dialog.confirm_button.pack(side="left", expand=True, fill="x", padx=(0, 5))
+        dialog.cancel_button = ctk.CTkButton(
+            buttons, text="המשך עריכה", command=self._close_dialog,
+            fg_color=self.PANEL, hover_color=self.LINE, height=39,
+        )
+        dialog.cancel_button.pack(side="right", expand=True, fill="x", padx=(5, 0))
+        self._show_dialog(dialog)
 
     def _show_dialog(self, dialog):
         self._dialog = dialog
