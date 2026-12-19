@@ -88,7 +88,10 @@ class GoogleOAuth:
             if response.status_code != 200:
                 raise ValueError("Google rejected authorization.")
             token = response.json()["id_token"]
-            claims = id_token.verify_oauth2_token(token, partial(Request(), timeout=8), client_id)
+            # Allow a small difference between the desktop/server clock and Google's clock.
+            claims = id_token.verify_oauth2_token(
+                token, partial(Request(), timeout=8), client_id, clock_skew_in_seconds=30
+            )
             if claims.get("nonce") != nonce or claims.get("email_verified") is not True:
                 raise ValueError("Google identity could not be verified.")
             subject, email = claims["sub"], claims["email"]

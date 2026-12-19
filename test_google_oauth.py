@@ -46,6 +46,7 @@ class GoogleOAuthTests(unittest.TestCase):
             challenge = base64.urlsafe_b64encode(hashlib.sha256(form["code_verifier"].encode()).digest()).rstrip(b"=").decode()
             self.assertEqual(params["code_challenge"], challenge)
             self.assertEqual(verify.call_args.args[2], self.client_id)
+            self.assertEqual(verify.call_args.kwargs['clock_skew_in_seconds'], 30)
             self.assertFalse(post.call_args.kwargs["allow_redirects"])
             with self.assertRaisesRegex(ValueError, "expired"):
                 self.oauth.finish(flow["state"], "code")
