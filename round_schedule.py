@@ -59,6 +59,13 @@ def round_windows(fixtures, season, now):
     return windows
 
 
+def final_score(row, side):
+    value = row.get(side + "TeamFtScore")
+    if value is None or row.get("matchStatus") != "FINISHED":
+        return None
+    return int(value) if str(value).isdecimal() else None
+
+
 class RoundSchedule:
     def __init__(self, database, season, league_id):
         self.database = database
@@ -92,7 +99,8 @@ class RoundSchedule:
             (row["id"], self.season, int(row["matchRound"]),
              utc_timestamp(row["kickoffUtc"]) if row.get("kickoffUtc") else None,
              str(row.get("homeTeamName") or "Unknown")[:64],
-             str(row.get("awayTeamName") or "Unknown")[:64], row["matchStatus"])
+             str(row.get("awayTeamName") or "Unknown")[:64], row["matchStatus"],
+             final_score(row, "home"), final_score(row, "away"))
             for row in fixtures if row.get("leagueYear") == self.season
         ]
         self.database.update_transfer_windows(self.season, windows, now, fixtures=schedule)

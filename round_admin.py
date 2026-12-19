@@ -18,7 +18,7 @@ def import_fixture(database, api, fixture_id, league_id):
         raise ValueError("The provider did not return a fixture ID and a numeric round.")
     season, round_number = details.get("leagueYear"), int(round_label)
     points = {player_id: row["total_points"] for player_id, row in scores.items()}
-    database.record_fixture(canonical_id, season, round_number, points)
+    database.record_fixture(canonical_id, season, round_number, points, scores)
     return season, round_number, len(points)
 
 

@@ -61,7 +61,7 @@ def _side_minutes(starters, bench, changes):
         minutes[key] = 90 - entered
     if any(value < 0 for value in minutes.values()):
         raise MatchMinutesError("Events imply negative playing time.")
-    return {player_ids[key]: value for key, value in minutes.items()}
+    return {player_ids[key]: value for key, value in minutes.items()}, {player_ids[key] for key in played}
 
 
 def _abbreviated_name(value):
@@ -102,6 +102,12 @@ def card_events(cards, lineups):
 
 def reconstruct_minutes(lineups, substitutions, cards):
     """Return minutes by catalog player ID, including zero for unused substitutes."""
+    minutes, _ = reconstruct_participation(lineups, substitutions, cards)
+    return minutes
+
+
+def reconstruct_participation(lineups, substitutions, cards):
+    """Return regulation minutes and the IDs of players who entered the pitch."""
     if not isinstance(lineups, dict) or lineups.get("hasLineups") is False:
         raise MatchMinutesError("Match lineups are unavailable.")
     changes = {"home": [], "away": []}
@@ -119,17 +125,19 @@ def reconstruct_minutes(lineups, substitutions, cards):
             changes[side].append((clock, key, None))
 
     minutes = {}
+    appeared = set()
     for side, side_changes in changes.items():
         lineup = lineups.get(side)
         if not isinstance(lineup, dict):
             raise MatchMinutesError(f"Missing {side} lineup.")
         starters = _rows(lineup.get("startingLineups"), f"{side} starters")
         bench = _rows(lineup.get("substitutes"), f"{side} bench")
-        side_minutes = _side_minutes(starters, bench, side_changes)
+        side_minutes, side_appeared = _side_minutes(starters, bench, side_changes)
+        appeared.update(side_appeared)
         if minutes.keys() & side_minutes.keys():
             raise MatchMinutesError("The same player appears for both teams.")
         minutes.update(side_minutes)
-    return minutes
+    return minutes, appeared
 
 
 def minutes_bonus(minutes):

@@ -9,6 +9,7 @@ from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
 from league_screen import LeagueScreen
+from results_screen import ResultsScreen
 
 
 class App(ctk.CTk):
@@ -30,6 +31,7 @@ class App(ctk.CTk):
         self.home = None
         self.squad = None
         self.leagues = None
+        self.results = None
         self.team_name_dialog = None
         self._page = "login"
         self._busy = False
@@ -218,7 +220,7 @@ class App(ctk.CTk):
         height = min(780, int((self.winfo_screenheight() - 100) / scaling))
         self.minsize(min(880, width), min(580, height))
         self.geometry(f"{width}x{height}")
-        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad, self._show_leagues)
+        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad, self._show_leagues, self._show_results)
         self.home.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._page = "home"
 
@@ -228,10 +230,12 @@ class App(ctk.CTk):
         self.home.grid_remove()
         if self.leagues is not None:
             self.leagues.grid_remove()
+        if self.results is not None:
+            self.results.grid_remove()
         self._page = "squad"
         if self.squad is None:
             self.squad = SquadScreen(self, self._login_name, self._return_home,
-                                     self._load_squad, self._save_squad, self._logout, self._show_leagues)
+                                     self._load_squad, self._save_squad, self._logout, self._show_leagues, self._show_results)
             self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
             self._load_squad()
         else:
@@ -243,11 +247,26 @@ class App(ctk.CTk):
         self.home.grid_remove()
         if self.squad is not None:
             self.squad.grid_remove()
+        if self.results is not None:
+            self.results.grid_remove()
         self._page = "leagues"
         if self.leagues is None:
-            self.leagues = LeagueScreen(self, self._login_name, self._return_home, self._show_squad, self._logout, self._start_request)
+            self.leagues = LeagueScreen(self, self._login_name, self._return_home, self._show_squad, self._logout, self._start_request, self._show_results)
         self.leagues.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self.leagues.select(None)
+
+    def _show_results(self):
+        if self._busy or not self._logged_in:
+            return
+        for page in (self.home, self.squad, self.leagues):
+            if page is not None:
+                page.grid_remove()
+        self._page = "results"
+        if self.results is None:
+            self.results = ResultsScreen(self, self._login_name, self._return_home, self._show_squad,
+                                         self._show_leagues, self._logout, self._start_request)
+        self.results.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self.results.refresh()
 
     def _return_home(self):
         if not self._busy and self._logged_in:
@@ -255,6 +274,8 @@ class App(ctk.CTk):
                 self.squad.grid_remove()
             if self.leagues is not None:
                 self.leagues.grid_remove()
+            if self.results is not None:
+                self.results.grid_remove()
             self.home.grid()
             self._page = "home"
             self._refresh_home()
@@ -269,6 +290,9 @@ class App(ctk.CTk):
 
     def _show_login(self):
         self._close_team_name()
+        if self.results is not None:
+            self.results.destroy()
+            self.results = None
         if self.leagues is not None:
             self.leagues.destroy()
             self.leagues = None
@@ -295,6 +319,8 @@ class App(ctk.CTk):
             self.squad.set_busy(True)
         elif self._page == "leagues":
             self.leagues.set_busy(True)
+        elif self._page == "results":
+            self.results.set_busy(True)
         self.status.configure(text="Contacting server…", text_color=self.MUTED)
         Thread(target=self._request, args=(kind, *args), daemon=True).start()
         self.after(50, self._poll_result)
@@ -310,6 +336,8 @@ class App(ctk.CTk):
                 response = self.client.register(*args)
             elif kind == "set_team_name":
                 response = self.client.set_team_name(*args)
+            elif kind == "round_results":
+                response = self.client.round_results(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
             elif kind == "load_squad":
@@ -340,6 +368,8 @@ class App(ctk.CTk):
             self.squad.set_busy(False)
         elif self._page == "leagues":
             self.leagues.set_busy(False)
+        elif self._page == "results":
+            self.results.set_busy(False)
         if response["ok"] and kind == "login":
             self._logged_in = True
             self.password.delete(0, "end")
@@ -372,6 +402,10 @@ class App(ctk.CTk):
             self.squad.render_team(response["team"])
         elif response["ok"] and kind == "save_squad":
             self.squad.saved(response["total_millions"])
+        elif kind == "round_results":
+            self.results.receive(response)
+        elif self._page == "results":
+            self.results.receive(response)
         elif self._page == "leagues":
             self.leagues.receive(kind, response)
         else:

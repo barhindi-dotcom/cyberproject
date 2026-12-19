@@ -14,6 +14,7 @@ from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
+from round_admin import import_fixture
 from security_log import SecurityLog
 
 
@@ -102,7 +103,7 @@ class Server:
                 if session is not None:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
-        if action in ("load_team", "save_team", "round_score", "home_overview",
+        if action in ("load_team", "save_team", "round_score", "round_results", "home_overview",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name"):
             token = message.get("token")
             with self._sessions_lock:
@@ -167,6 +168,8 @@ class Server:
                     "points": table["viewer"]["points"],
                 })
             return {"ok": True, "overview": overview}
+        if action == "round_results":
+            return {"ok": True, "results": self.database.round_results(user_id, self.season, message.get("round"))}
         if action == "round_score":
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}
@@ -250,12 +253,37 @@ class Server:
                 print("Transfer schedule update failed; existing deadlines are retained.", flush=True)
             sleep(5)
 
+    def _score_loop(self):
+        """Import up to four newly finished matches per minute independently of scheduling."""
+        retry_at = {}
+        while True:
+            try:
+                pending = self.database.pending_score_fixtures(self.season)
+                ready = [fixture for fixture in pending if retry_at.get(fixture, 0) <= monotonic()]
+                if ready:
+                    api = FootballAPI()
+                    for fixture_id in ready[:4]:
+                        try:
+                            import_fixture(self.database, api, fixture_id, self.round_schedule.league_id)
+                            retry_at.pop(fixture_id, None)
+                            print("Finished fixture scoring imported.", flush=True)
+                        except FootballAPIError:
+                            retry_at[fixture_id] = monotonic() + 600
+                            break
+                        except (ValueError, KeyError, TypeError):
+                            retry_at[fixture_id] = monotonic() + 600
+                            print("Fixture scoring unavailable; will retry.", flush=True)
+            except (FootballAPIError, sqlite3.Error):
+                pass
+            sleep(60)
+
     def serve_forever(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(self.address)
             listener.listen()
             print(f"Listening on {listener.getsockname()}", flush=True)
             Thread(target=self._schedule_loop, daemon=True).start()
+            Thread(target=self._score_loop, daemon=True).start()
 
             while True:
                 connection, address = listener.accept()

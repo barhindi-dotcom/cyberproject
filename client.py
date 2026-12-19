@@ -5,7 +5,7 @@ import ssl
 from getpass import getpass
 from pathlib import Path
 
-from protocol import MAX_MESSAGE_BYTES
+from protocol import MAX_MESSAGE_BYTES, MAX_RESPONSE_BYTES
 
 
 class Client:
@@ -25,8 +25,8 @@ class Client:
             with self.tls.wrap_socket(connection, server_hostname=self.address[0]) as secure_connection:
                 secure_connection.sendall(request)
                 with secure_connection.makefile("rb") as messages:
-                    response = messages.readline(MAX_MESSAGE_BYTES + 1)
-        if len(response) > MAX_MESSAGE_BYTES or not response.endswith(b"\n"):
+                    response = messages.readline(MAX_RESPONSE_BYTES + 1)
+        if len(response) > MAX_RESPONSE_BYTES or not response.endswith(b"\n"):
             raise ValueError("Incomplete or oversized server response.")
         return response
 
@@ -80,6 +80,10 @@ class Client:
 
     def home_overview(self):
         return self._team_request("home_overview", token=self._token)
+
+    def round_results(self, round_number=None):
+        fields = {} if round_number is None else {"round": round_number}
+        return self._team_request("round_results", token=self._token, **fields)
 
     def round_score(self, season, round_number):
         return self._team_request(

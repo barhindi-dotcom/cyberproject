@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from match_minutes import card_events, minutes_bonus, reconstruct_minutes
+from match_minutes import card_events, minutes_bonus, reconstruct_participation
 
 
 CLEAN_SHEET_POINTS = {"Goalkeepers": 5, "Defenders": 3, "Midfielders": 0, "Forwards": 0}
@@ -15,7 +15,7 @@ class MatchScoringError(ValueError):
 def score_match(details, lineups, substitutions, cards, events):
     if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
         raise MatchScoringError("Scoring requires a finished match.")
-    minutes = reconstruct_minutes(lineups, substitutions, cards)
+    minutes, appeared = reconstruct_participation(lineups, substitutions, cards)
     sides = ("home", "away")
     player_ids = {
         (side, str(row["playerKey"])): row["playerId"]
@@ -100,6 +100,10 @@ def score_match(details, lineups, substitutions, cards, events):
         clean_sheet_bonus = clean_sheet_points.get(player, 0)
         totals[player] = {
             "minutes": played,
+            "appeared": player in appeared,
+            "yellow_cards": 0 if second_yellow else len(yellows),
+            "red_cards": int(bool(reds)),
+            "second_yellow": second_yellow,
             "minutes_bonus": bonus,
             "goals": goals[player],
             "assists": assists[player],

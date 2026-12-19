@@ -229,7 +229,7 @@ class SquadScreen(ctk.CTkFrame):
         "Maccabi Petah Tikva": "#285FCA", "Maccabi Tel Aviv": "#F6D137",
     }
 
-    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_leagues=None):
+    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_leagues=None, open_results=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
@@ -238,7 +238,7 @@ class SquadScreen(ctk.CTkFrame):
         self._dialog = None
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
-        self._build_header(username, go_home, logout, open_leagues)
+        self._build_header(username, go_home, logout, open_leagues, open_results)
 
         body = ctk.CTkFrame(self, fg_color=self.INK, corner_radius=0)
         body.grid(row=1, column=0, sticky="nsew", padx=14, pady=(8, 0))
@@ -267,7 +267,7 @@ class SquadScreen(ctk.CTkFrame):
         return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"))
 
-    def _build_header(self, username, go_home, logout, open_leagues):
+    def _build_header(self, username, go_home, logout, open_leagues, open_results):
         header = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
         header.grid(row=0, column=0, sticky="ew")
         self._label(header, "FANTASY XI", 29, self.ACID, True).pack(side="right", padx=24, pady=14)
@@ -280,7 +280,11 @@ class SquadScreen(ctk.CTkFrame):
         active.configure(fg_color=self.ACID, width=76, height=36, corner_radius=2)
         active.pack(side="right", padx=8)
         for title in ("ליגות", "תוצאות"):
-            if title == "ליגות" and open_leagues is not None:
+            if title == "תוצאות" and open_results is not None:
+                ctk.CTkButton(header, text=title, command=open_results, width=76, height=36,
+                              fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE,
+                              font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=8)
+            elif title == "ליגות" and open_leagues is not None:
                 ctk.CTkButton(header, text=title, command=open_leagues, width=76, height=36, fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE, font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=8)
             else:
                 self._label(header, title, 17, self.MUTED, True).pack(side="right", padx=10)

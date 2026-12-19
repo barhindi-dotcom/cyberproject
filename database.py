@@ -71,6 +71,7 @@ class Database:
                     season TEXT NOT NULL,
                     round_number INTEGER NOT NULL,
                     player_points TEXT NOT NULL,
+                    player_details TEXT,
                     FOREIGN KEY (season, round_number) REFERENCES scoring_rounds(season, round_number)
                 );
                 CREATE TABLE IF NOT EXISTS transfer_windows (
@@ -91,7 +92,9 @@ class Database:
                     kickoff REAL,
                     home TEXT NOT NULL,
                     away TEXT NOT NULL,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    home_score INTEGER,
+                    away_score INTEGER
                 );
                 CREATE TABLE IF NOT EXISTS private_leagues (
                     id INTEGER PRIMARY KEY,
@@ -111,6 +114,14 @@ class Database:
                     expires_at REAL NOT NULL
                 );
             """)
+            for table, columns in (
+                ("scored_fixtures", {"player_details": "TEXT"}),
+                ("scheduled_fixtures", {"home_score": "INTEGER", "away_score": "INTEGER"}),
+            ):
+                existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+                for column, definition in columns.items():
+                    if column not in existing:
+                        connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
     def create_user(self, username, salt, password_hash):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -450,18 +461,20 @@ class Database:
             if fixtures is not None:
                 connection.execute("DELETE FROM scheduled_fixtures WHERE season = ?", (season,))
                 connection.executemany("""
-                    INSERT INTO scheduled_fixtures (fixture_id, season, round_number, kickoff, home, away, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO scheduled_fixtures (fixture_id, season, round_number, kickoff, home, away, status,
+                                                    home_score, away_score)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(fixture_id) DO UPDATE SET season=excluded.season,
                         round_number=excluded.round_number, kickoff=excluded.kickoff,
-                        home=excluded.home, away=excluded.away, status=excluded.status
-                """, fixtures)
+                        home=excluded.home, away=excluded.away, status=excluded.status,
+                        home_score=excluded.home_score, away_score=excluded.away_score
+                """, [row if len(row) == 9 else (*row, None, None) for row in fixtures])
             connection.execute("""
                 INSERT INTO transfer_sync VALUES (1, ?)
                 ON CONFLICT(id) DO UPDATE SET refreshed_at = excluded.refreshed_at
             """, (now,))
 
-    def record_fixture(self, fixture_id, season, round_number, player_points):
+    def record_fixture(self, fixture_id, season, round_number, player_points, player_details=None):
         validate_round(season, round_number)
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
@@ -472,11 +485,111 @@ class Database:
             ).fetchone() is None:
                 raise ValueError("Lock the round before importing its matches.")
             connection.execute("""
-                INSERT INTO scored_fixtures (fixture_id, season, round_number, player_points)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO scored_fixtures (fixture_id, season, round_number, player_points, player_details)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(fixture_id) DO UPDATE SET season = excluded.season,
-                    round_number = excluded.round_number, player_points = excluded.player_points
-            """, (fixture_id, season, round_number, json.dumps(player_points)))
+                    round_number = excluded.round_number, player_points = excluded.player_points,
+                    player_details = excluded.player_details
+            """, (fixture_id, season, round_number, json.dumps(player_points),
+                  json.dumps(player_details) if player_details is not None else None))
+
+    def pending_score_fixtures(self, season):
+        """List finished games requiring a scoring import for an existing frozen lineup."""
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [row[0] for row in connection.execute("""
+                SELECT fixture.fixture_id FROM scheduled_fixtures AS fixture
+                LEFT JOIN scored_fixtures AS score ON score.fixture_id = fixture.fixture_id
+                WHERE fixture.season = ? AND fixture.status = 'FINISHED'
+                  AND score.player_details IS NULL
+                  AND EXISTS (SELECT 1 FROM round_teams AS team
+                              WHERE team.season = fixture.season AND team.round_number = fixture.round_number)
+                ORDER BY fixture.round_number DESC, fixture.kickoff
+            """, (season,))]
+
+    def round_results(self, user_id, season, round_number=None, now=None):
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.execute("BEGIN")
+            rounds = [row[0] for row in connection.execute("""
+                SELECT DISTINCT round_number FROM scheduled_fixtures WHERE season = ? ORDER BY round_number
+            """, (season,))]
+            if round_number is None:
+                round_number = connection.execute("""
+                    SELECT MAX(round_number) FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
+                """, (season, now)).fetchone()[0] or (rounds[0] if rounds else 1)
+            validate_round(season, round_number)
+            fixtures = connection.execute("""
+                SELECT schedule.fixture_id, schedule.kickoff, schedule.home, schedule.away,
+                       schedule.status, schedule.home_score, schedule.away_score,
+                       scored.player_points, scored.player_details
+                FROM scheduled_fixtures AS schedule
+                LEFT JOIN scored_fixtures AS scored ON scored.fixture_id = schedule.fixture_id
+                 AND scored.season = schedule.season AND scored.round_number = schedule.round_number
+                WHERE schedule.season = ? AND schedule.round_number = ?
+                ORDER BY schedule.kickoff IS NULL, schedule.kickoff, schedule.fixture_id
+            """, (season, round_number)).fetchall()
+            team = connection.execute("""
+                SELECT player_ids, captain_id FROM round_teams
+                WHERE season = ? AND round_number = ? AND user_id = ?
+            """, (season, round_number, user_id)).fetchone()
+            frozen = team is not None
+            # A future round can preview the current saved squad until it is locked.
+            already_locked = connection.execute("""
+                SELECT 1 FROM scoring_rounds WHERE season = ? AND round_number = ?
+                UNION ALL
+                SELECT 1 FROM transfer_windows WHERE season = ? AND round_number = ? AND lock_at <= ?
+            """, (season, round_number, season, round_number, now)).fetchone() is not None
+            if not frozen and not already_locked and fixtures and all(row[4] == "SCHEDULED" and row[1] is not None
+                                                       and row[1] - 86400 > now for row in fixtures):
+                team = connection.execute(
+                    "SELECT player_ids, captain_id FROM user_teams WHERE user_id = ?", (user_id,)
+                ).fetchone()
+
+        player_ids = json.loads(team[0]) if team else []
+        captain_id = team[1] if team else None
+        player_events = {player: defaultdict(int) for player in player_ids}
+        matches = []
+        imported_points = []
+        details_count = 0
+        for fixture_id, kickoff, home, away, status, home_score, away_score, points, details in fixtures:
+            active_count = None
+            if status == "FINISHED" and frozen:
+                if points is not None:
+                    imported_points.append(points)
+                if details is not None:
+                    details_count += 1
+                    breakdown = json.loads(details)
+                    active_count = 0
+                    for player in player_ids:
+                        event = breakdown.get(player)
+                        if event is None:
+                            continue
+                        stats = player_events[player]
+                        if event.get("appeared", event.get("minutes", 0) > 0):
+                            active_count += 1
+                            stats["appearances"] += 1
+                            stats["minutes"] += event.get("minutes", 0)
+                        bonus = event.get("minutes_bonus", 0)
+                        if bonus == 1:
+                            stats["bonus_60"] += 1
+                        elif bonus == 2:
+                            stats["bonus_90"] += 1
+                        for field in ("goals", "assists", "own_goals", "yellow_cards", "red_cards",
+                                      "second_yellow", "hat_trick_bonus", "clean_sheet_bonus"):
+                            if event.get(field):
+                                stats[field] += event[field]
+            matches.append({
+                "home": home, "away": away, "kickoff": kickoff, "status": status,
+                "score": [home_score, away_score], "active": active_count,
+            })
+        points = self._lineup_points(team[0], captain_id, imported_points) if frozen and imported_points else {}
+        return {
+            "round": round_number, "rounds": rounds, "matches": matches,
+            "players": [{"id": player, "points": points.get(player), "stats": dict(player_events[player])}
+                        for player in player_ids],
+            "captain_id": captain_id, "frozen": frozen, "details_count": details_count,
+            "total_points": sum(points.values()) if points else None,
+        }
 
     def round_score(self, user_id, season, round_number):
         validate_round(season, round_number)

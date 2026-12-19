@@ -13,7 +13,7 @@ class LeagueScreen(ctk.CTkFrame):
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
 
-    def __init__(self, parent, username, home, squad, logout, request):
+    def __init__(self, parent, username, home, squad, logout, request, open_results=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.request = request
         self.code = None
@@ -29,7 +29,10 @@ class LeagueScreen(ctk.CTkFrame):
         for title, command in (("בית", home), ("הרכב", squad)):
             self.button(header, title, command).pack(side="right", padx=5)
         self.label(header, "ליגות", 17, self.INK, True, fg_color=self.ACID).pack(side="right", ipadx=20, ipady=7)
-        self.label(header, "תוצאות", 16, self.MUTED).pack(side="right", padx=15)
+        if open_results is not None:
+            self.button(header, "תוצאות", open_results).pack(side="right", padx=5)
+        else:
+            self.label(header, "תוצאות", 16, self.MUTED).pack(side="right", padx=15)
         self.button(header, "התנתקות", logout).pack(side="left", padx=12)
         self.label(header, username, 14).pack(side="left", padx=8)
         self.button(header, "רענון", self.refresh).pack(side="left", padx=5)
