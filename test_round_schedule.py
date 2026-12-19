@@ -51,6 +51,15 @@ class TransferWindowTests(unittest.TestCase):
         self.assertIsNone(self.db.round_score(self.user_id, self.season, 15))
         self.assertIsNotNone(self.save(11201, self.changed, "p1"))
 
+    def test_initial_completed_round_without_finish_timestamp_never_gets_current_team(self):
+        self.db.save_team(self.user_id, self.first, "p0")
+        self.sync(10000, 100, complete=True)
+        self.assertIsNone(self.db.round_score(self.user_id, self.season, 15))
+        self.assertIsNotNone(self.save(10001, self.changed, "p1"))
+        self.sync(17200, 100, complete=True)
+        self.assertIsNone(self.save(17200, self.changed, "p1"))
+        self.assertIsNone(self.db.round_score(self.user_id, self.season, 15))
+
     def test_round_with_postponed_fixture_stays_incomplete(self):
         fixtures = [
             {

@@ -508,8 +508,11 @@ class Database:
                     if complete:
                         reopen_at = old_reopen if old_reopen is not None else now + 7200
                 elif complete:
-                    # On initial synchronization, old completed rounds must not
-                    # receive a new historical lineup.
+                    # A round first discovered after all matches finished cannot
+                    # acquire today's lineup, even if its transfer window remains closed.
+                    connection.execute("""
+                        INSERT INTO scoring_rounds VALUES (?, ?) ON CONFLICT DO NOTHING
+                    """, (season, number))
                     reopen_at = (reported_finish if reported_finish is not None else now) + 7200
                 connection.execute("""
                     INSERT INTO transfer_windows VALUES (?, ?, ?, ?)
@@ -570,28 +573,35 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection:
             connection.execute("BEGIN")
             rounds = [row[0] for row in connection.execute("""
-                SELECT DISTINCT round_number FROM scheduled_fixtures WHERE season = ? ORDER BY round_number
-            """, (season,))]
+                SELECT round_number FROM scheduled_fixtures WHERE season = ?
+                UNION SELECT round_number FROM scored_fixtures WHERE season = ?
+                ORDER BY round_number
+            """, (season, season))]
             if round_number is None:
                 round_number = connection.execute("""
-                    SELECT MAX(round_number) FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
-                """, (season, now)).fetchone()[0] or (rounds[0] if rounds else 1)
+                    SELECT MAX(round_number) FROM (
+                        SELECT round_number FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
+                        UNION SELECT round_number FROM scored_fixtures WHERE season = ?
+                    )
+                """, (season, now, season)).fetchone()[0] or (rounds[0] if rounds else 1)
             validate_round(season, round_number)
             fixtures = connection.execute("""
-                SELECT schedule.fixture_id, schedule.kickoff, schedule.home, schedule.away,
-                       schedule.status, schedule.home_score, schedule.away_score,
-                       scored.player_points, scored.player_details
-                FROM scheduled_fixtures AS schedule
-                LEFT JOIN scored_fixtures AS scored ON scored.fixture_id = schedule.fixture_id
-                 AND scored.season = schedule.season AND scored.round_number = schedule.round_number
-                WHERE schedule.season = ? AND schedule.round_number = ?
-                ORDER BY schedule.kickoff IS NULL, schedule.kickoff, schedule.fixture_id
+                SELECT fixture_id, kickoff, home, away, status, home_score, away_score
+                FROM scheduled_fixtures
+                WHERE season = ? AND round_number = ?
+                ORDER BY kickoff IS NULL, kickoff, fixture_id
             """, (season, round_number)).fetchall()
             team = connection.execute("""
                 SELECT player_ids, captain_id FROM round_teams
                 WHERE season = ? AND round_number = ? AND user_id = ?
             """, (season, round_number, user_id)).fetchone()
             frozen = team is not None
+            # Use the same imported fixtures as round_score and league_table, even
+            # when the separate provider schedule has not yet synchronized.
+            scored = connection.execute("""
+                SELECT fixture_id, player_points, player_details FROM scored_fixtures
+                WHERE season = ? AND round_number = ?
+            """, (season, round_number)).fetchall() if frozen else []
             # A future round can preview the current saved squad until it is locked.
             already_locked = connection.execute("""
                 SELECT 1 FROM scoring_rounds WHERE season = ? AND round_number = ?
@@ -607,46 +617,45 @@ class Database:
         player_ids = json.loads(team[0]) if team else []
         captain_id = team[1] if team else None
         player_events = {player: defaultdict(int) for player in player_ids}
-        matches = []
-        imported_points = []
-        details_count = 0
-        for fixture_id, kickoff, home, away, status, home_score, away_score, points, details in fixtures:
-            active_count = None
-            if status == "FINISHED" and frozen:
-                if points is not None:
-                    imported_points.append(points)
-                if details is not None:
-                    details_count += 1
-                    breakdown = json.loads(details)
-                    active_count = 0
-                    for player in player_ids:
-                        event = breakdown.get(player)
-                        if event is None:
-                            continue
-                        stats = player_events[player]
-                        if event.get("appeared", event.get("minutes", 0) > 0):
-                            active_count += 1
-                            stats["appearances"] += 1
-                            stats["minutes"] += event.get("minutes", 0)
-                        bonus = event.get("minutes_bonus", 0)
-                        if bonus == 1:
-                            stats["bonus_60"] += 1
-                        elif bonus == 2:
-                            stats["bonus_90"] += 1
-                        for field in ("goals", "assists", "own_goals", "yellow_cards", "red_cards",
-                                      "second_yellow", "hat_trick_bonus", "clean_sheet_bonus"):
-                            if event.get(field):
-                                stats[field] += event[field]
-            matches.append({
-                "home": home, "away": away, "kickoff": kickoff, "status": status,
-                "score": [home_score, away_score], "active": active_count,
-            })
-        points = self._lineup_points(team[0], captain_id, imported_points) if frozen and imported_points else {}
+        active_counts = {}
+        for fixture_id, _, details in scored:
+            if details is None:
+                continue
+            breakdown = json.loads(details)
+            active_count = 0
+            for player in player_ids:
+                event = breakdown.get(player)
+                if event is None:
+                    continue
+                stats = player_events[player]
+                if event.get("appeared", event.get("minutes", 0) > 0):
+                    active_count += 1
+                    stats["appearances"] += 1
+                    stats["minutes"] += event.get("minutes", 0)
+                bonus = event.get("minutes_bonus", 0)
+                if bonus == 1:
+                    stats["bonus_60"] += 1
+                elif bonus == 2:
+                    stats["bonus_90"] += 1
+                for field in ("goals", "assists", "own_goals", "yellow_cards", "red_cards",
+                              "second_yellow", "hat_trick_bonus", "clean_sheet_bonus"):
+                    if event.get(field):
+                        stats[field] += event[field]
+            active_counts[fixture_id] = active_count
+        matches = [
+            {"home": home, "away": away, "kickoff": kickoff, "status": status,
+             "score": [home_score, away_score],
+             "active": active_counts.get(fixture_id) if status == "FINISHED" else None}
+            for fixture_id, kickoff, home, away, status, home_score, away_score in fixtures
+        ]
+        scheduled_details_count = sum(match["active"] is not None for match in matches)
+        points = self._lineup_points(team[0], captain_id, [row[1] for row in scored]) if scored else {}
         return {
             "round": round_number, "rounds": rounds, "matches": matches,
             "players": [{"id": player, "points": points.get(player), "stats": dict(player_events[player])}
                         for player in player_ids],
-            "captain_id": captain_id, "frozen": frozen, "details_count": details_count,
+            "captain_id": captain_id, "frozen": frozen, "details_count": len(active_counts),
+            "scheduled_details_count": scheduled_details_count,
             "total_points": sum(points.values()) if points else None,
         }
 

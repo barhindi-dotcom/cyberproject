@@ -39,6 +39,7 @@ class ProtocolTests(unittest.TestCase):
             {"action": "register", "username": "alpha", "password": "Good1234", "email": "old@example.com"},
             {"action": "google_begin", "port": True},
             {"action": "google_create", "ticket": {}, "username": "alpha"},
+            {"action": "validate_team", "player_ids": ["\ud800"] + [f"p{i}" for i in range(10)], "captain_id": "\ud800"},
             {"action": "load_team", "token": {}},
             {"action": "load_team", "token": "abc", "user_id": 2},
             {"action": "list_leagues", "token": "abc", "offset": True},

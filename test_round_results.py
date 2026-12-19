@@ -69,6 +69,21 @@ class RoundResultsTests(unittest.TestCase):
         self.assertEqual(other["matches"][0]["active"], 0)
         self.assertNotIn("home-player-0", {row["id"] for row in other["players"]})
 
+    def test_imported_round_before_schedule_sync_is_visible_and_consistent(self):
+        self.db.lock_round(self.season, 16)
+        self.db.record_fixture("missing-schedule", self.season, 16, {self.players[0]: 5}, {
+            self.players[0]: {"appeared": True, "minutes": 90, "minutes_bonus": 2, "goals": 1}
+        })
+        data = self.db.round_results(self.alpha, self.season, now=200000)
+        self.assertEqual(data["round"], 16)
+        self.assertIn(16, data["rounds"])
+        self.assertEqual(data["total_points"], self.db.round_score(self.alpha, self.season, 16)["total_points"])
+        self.assertEqual(data["total_points"], 10)
+        self.assertEqual(data["players"][0]["stats"]["goals"], 1)
+        self.assertEqual(data["details_count"], 1)
+        self.assertEqual(data["scheduled_details_count"], 0)
+        self.assertEqual(data["matches"], [])
+
     def test_future_preview_and_legacy_results(self):
         future = self.db.round_results(self.alpha, self.season, 15, now=200000)
         self.assertFalse(future["frozen"])

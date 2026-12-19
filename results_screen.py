@@ -137,8 +137,8 @@ class ResultsScreen(ctk.CTkFrame):
             self.label(self.squad_rows, "אין הרכב שמור עבור המחזור הזה", 15, self.MUTED,
                        wraplength=250).pack(pady=30)
         note = ""
-        if data["frozen"] and completed > data["details_count"]:
-            note = f"נתוני שחקנים נקלטו עבור {data['details_count']} מתוך {completed} משחקים שהסתיימו"
+        if data["frozen"] and completed > data["scheduled_details_count"]:
+            note = f"נתוני שחקנים נקלטו עבור {data['scheduled_details_count']} מתוך {completed} משחקים שהסתיימו"
         self.status.configure(text=note, text_color=self.MUTED)
 
     def render_match(self, match, frozen):

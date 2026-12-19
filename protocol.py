@@ -68,6 +68,16 @@ def validate_request(message):
     for field, expected_type in {**required, **optional}.items():
         if field in message and type(message[field]) is not expected_type:
             raise ValueError(f"Invalid type for {field}.")
+    # JSON escapes can produce unpaired Unicode surrogates that are not valid UTF-8.
+    # Reject them before an error response or a database operation can echo them.
+    strings = [value for value in message.values() if isinstance(value, str)]
+    if isinstance(message.get("player_ids"), list):
+        strings.extend(value for value in message["player_ids"] if isinstance(value, str))
+    try:
+        for value in strings:
+            value.encode("utf-8")
+    except UnicodeError:
+        raise ValueError("Invalid Unicode text in request.") from None
     if "ticket" in message and not 1 <= len(message["ticket"]) <= 128:
         raise ValueError("Invalid Google account-setup ticket.")
     if "token" in message and not 1 <= len(message["token"]) <= 128:
