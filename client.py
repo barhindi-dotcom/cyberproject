@@ -17,11 +17,13 @@ class Client:
         self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
         self._token = None
         self.team_name = None
+        self.username = None
+        self.verification_required = False
 
-    def _exchange(self, request):
+    def _exchange(self, request, timeout=5):
         if len(request) > MAX_MESSAGE_BYTES:
             raise ValueError("Request is too large.")
-        with socket.create_connection(self.address, timeout=5) as connection:
+        with socket.create_connection(self.address, timeout=timeout) as connection:
             with self.tls.wrap_socket(connection, server_hostname=self.address[0]) as secure_connection:
                 secure_connection.sendall(request)
                 with secure_connection.makefile("rb") as messages:
@@ -37,20 +39,35 @@ class Client:
 
     def _team_request(self, action, **fields):
         request = {"action": action, **fields}
-        response = self._exchange((json.dumps(request) + "\n").encode("utf-8"))
+        payload = (json.dumps(request) + "\n").encode("utf-8")
+        if action in ("register", "request_email", "resend_email"):
+            response = self._exchange(payload, timeout=20)
+        else:
+            response = self._exchange(payload)
         return json.loads(response.decode("utf-8"))
 
     def validate_team(self, player_ids, captain_id):
         return self._team_request("validate_team", player_ids=player_ids, captain_id=captain_id)
 
-    def register(self, username, password):
-        return self._team_request("register", username=username, password=password)
+    def register(self, username, password, email):
+        return self._team_request("register", username=username, password=password, email=email)
+
+    def request_email(self, username, password, email):
+        return self._team_request("request_email", username=username, password=password, email=email)
+
+    def resend_email(self, username, password):
+        return self._team_request("resend_email", username=username, password=password)
+
+    def verify_email(self, username, password, code):
+        return self._team_request("verify_email", username=username, password=password, code=code)
 
     def login(self, username, password):
         if self._token is not None:
             self.logout()
         response = self._team_request("login", username=username, password=password)
+        self.verification_required = response.get("verification_required", False)
         if response["ok"]:
+            self.username = response.get("username", username.lower())
             self._token = response["token"]
             self.team_name = response.get("team_name")
         return response["ok"], response.get("error")
@@ -62,6 +79,8 @@ class Client:
         if response["ok"]:
             self._token = None
             self.team_name = None
+            self.username = None
+            self.verification_required = False
         return response
 
     def set_team_name(self, name):
@@ -224,11 +243,29 @@ def interactive_session(client):
             print("Unknown action.")
 
 
+def verify_email_interactive(client, username, password):
+    while True:
+        code = input("Six-digit code (or type resend/cancel): ").strip()
+        if code.lower() == "cancel":
+            return False
+        if code.lower() == "resend":
+            response = client.resend_email(username, password)
+            print("New code sent." if response["ok"] and response["email_sent"]
+                  else response.get("error") or "Delivery failed.")
+            continue
+        response = client.verify_email(username, password, code)
+        if response["ok"]:
+            print("Email verified. You can sign in now.")
+            return True
+        print(response["error"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fantasy football client")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--ping", action="store_true", help="Check the server connection")
     actions.add_argument("--register", action="store_true", help="Create an account")
+    actions.add_argument("--link-email", action="store_true", help="Verify an email for an existing account")
     actions.add_argument("--save", action="store_true", help="Choose and save a lineup")
     actions.add_argument("--load", action="store_true", help="Show the saved lineup")
     actions.add_argument("--score", nargs=2, metavar=("SEASON", "ROUND"), help="Show points for a round")
@@ -243,12 +280,24 @@ if __name__ == "__main__":
         client = Client()
         if args.ping:
             print(client.ping())
-        elif args.register:
-            response = client.register(input("Username: "), getpass("Password (8-12 characters, letter and digit): "))
-            print("Account created." if response["ok"] else response["error"])
+        elif args.register or args.link_email:
+            username = input("Username: ")
+            email = input("Email: ")
+            password = getpass("Password (8-12 characters, letter and digit): ")
+            response = (client.register(username, password, email) if args.register
+                        else client.request_email(username, password, email))
+            if not response["ok"]:
+                raise ValueError(response["error"])
+            print("Verification code sent." if response["email_sent"] else "Delivery failed. Request a new code in one minute.")
+            verify_email_interactive(client, username, password)
         elif args.save or args.load or args.score or args.create_league is not None \
                 or args.join_league is not None or args.leagues or args.league_table is not None or args.session:
-            logged_in, error = client.login(input("Username: "), getpass("Password: "))
+            username = input("Username or email: ")
+            password = getpass("Password: ")
+            logged_in, error = client.login(username, password)
+            if not logged_in and client.verification_required:
+                if verify_email_interactive(client, username, password):
+                    logged_in, error = client.login(username, password)
             if not logged_in:
                 raise ValueError(error)
             if args.session:

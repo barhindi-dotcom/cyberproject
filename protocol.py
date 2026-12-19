@@ -9,7 +9,10 @@ LEAGUE_PAGE_SIZE = 10
 
 # Each operation defines the required and optional JSON fields.
 REQUEST_FIELDS = {
-    "register": ({"username": str, "password": str}, {}),
+    "register": ({"username": str, "password": str, "email": str}, {}),
+    "request_email": ({"username": str, "password": str, "email": str}, {}),
+    "resend_email": ({"username": str, "password": str}, {}),
+    "verify_email": ({"username": str, "password": str, "code": str}, {}),
     "login": ({"username": str, "password": str}, {}),
     "logout": ({"token": str}, {}),
     "validate_team": ({"player_ids": list, "captain_id": str}, {}),

@@ -33,6 +33,7 @@ class App(ctk.CTk):
         self.leagues = None
         self.results = None
         self.team_name_dialog = None
+        self.verification_dialog = None
         self._page = "login"
         self._busy = False
         self._closing = False
@@ -85,7 +86,7 @@ class App(ctk.CTk):
         self.form.pack(fill="x")
 
         self.mode = ctk.CTkSegmentedButton(
-            self.form, values=["Sign in", "Create account"], command=self._change_mode,
+            self.form, values=["Sign in", "Create account", "Link email"], command=self._change_mode,
             height=40, corner_radius=10, font=("Segoe UI", 13, "bold"),
             fg_color=self.FIELD, selected_color="#40536A",
             selected_hover_color="#4B6079", unselected_color=self.FIELD,
@@ -104,8 +105,10 @@ class App(ctk.CTk):
         )
         self.subtitle.pack(fill="x", pady=(4, 22))
 
-        self.username = self._entry(self.form, "Username", "Enter username")
-        self.password = self._entry(self.form, "Password", "Enter password", show="•")
+        self.username_caption, self.username = self._entry(self.form, "Username or email", "Enter username or email")
+        self.email_group = ctk.CTkFrame(self.form, fg_color="transparent")
+        _, self.email = self._entry(self.email_group, "Email address", "Enter email address")
+        _, self.password = self._entry(self.form, "Password", "Enter password", show="•")
         self.show_password = ctk.CTkCheckBox(
             self.form, text="Show password", command=self._toggle_password,
             font=("Segoe UI", 12), text_color=self.MUTED, fg_color=self.ACCENT,
@@ -128,10 +131,11 @@ class App(ctk.CTk):
         self._change_mode("Sign in")
 
     def _entry(self, parent, label, placeholder, show=None):
-        ctk.CTkLabel(
+        caption = ctk.CTkLabel(
             parent, text=label, font=("Segoe UI", 13, "bold"),
             text_color=self.TEXT, anchor="w",
-        ).pack(fill="x", pady=(0, 5))
+        )
+        caption.pack(fill="x", pady=(0, 5))
         entry = ctk.CTkEntry(
             parent, placeholder_text=placeholder, show=show or "", height=44,
             font=("Segoe UI", 15), corner_radius=10, fg_color=self.FIELD,
@@ -139,18 +143,31 @@ class App(ctk.CTk):
             placeholder_text_color=self.MUTED,
         )
         entry.pack(fill="x", pady=(0, 15))
-        return entry
+        return caption, entry
 
     def _change_mode(self, mode):
         if self._busy:
             return
-        registering = mode == "Create account"
-        self.heading.configure(text="Create your account" if registering else "Welcome back")
-        self.subtitle.configure(
-            text="3–32 character username. Password: 8–12 characters, with a letter and digit."
-            if registering else "Sign in to manage your fantasy team."
-        )
-        self.submit_button.configure(text="Create account" if registering else "Sign in")
+        if mode == "Create account":
+            self.heading.configure(text="Create your account")
+            self.subtitle.configure(text="Choose a username, email and an 8–12 character password with a letter and digit.")
+            self.submit_button.configure(text="Create account")
+        elif mode == "Link email":
+            self.heading.configure(text="Link your email")
+            self.subtitle.configure(text="Enter your existing username, password and the email you want to verify.")
+            self.submit_button.configure(text="Send verification code")
+        else:
+            self.heading.configure(text="Welcome back")
+            self.subtitle.configure(text="Sign in with your username or verified email.")
+            self.submit_button.configure(text="Sign in")
+        if mode == "Sign in":
+            self.username_caption.configure(text="Username or email")
+            self.username.configure(placeholder_text="Enter username or email")
+            self.email_group.pack_forget()
+        else:
+            self.username_caption.configure(text="Username")
+            self.username.configure(placeholder_text="Enter username")
+            self.email_group.pack(fill="x", after=self.username)
         self.password.delete(0, "end")
         self.status.configure(text="")
 
@@ -158,16 +175,74 @@ class App(ctk.CTk):
         self.password.configure(show="" if self.show_password.get() else "•")
 
     def _submit(self):
-        if self._busy or self._logged_in:
+        if self._busy or self._logged_in or self.verification_dialog is not None:
             return
         username = self.username.get().strip()
         password = self.password.get()
         if not username or not password:
             self.status.configure(text="Enter your username and password.", text_color=self.ERROR)
             return
-        self._login_name = username.lower()
-        kind = "register" if self.mode.get() == "Create account" else "login"
-        self._start_request(kind, username, password)
+        mode = self.mode.get()
+        if mode == "Sign in":
+            self._start_request("login", username, password)
+        else:
+            email = self.email.get().strip()
+            if not email:
+                self.status.configure(text="Enter your email address.", text_color=self.ERROR)
+                return
+            kind = "register" if mode == "Create account" else "request_email"
+            self._start_request(kind, username, password, email)
+
+    def _show_email_verification(self, sent):
+        if self.verification_dialog is not None:
+            return
+        dialog = ctk.CTkToplevel(self)
+        self.verification_dialog = dialog
+        dialog.title("Verify your email")
+        dialog.geometry("430x310")
+        dialog.resizable(False, False)
+        dialog.configure(fg_color=self.PANEL)
+        dialog.transient(self)
+        dialog.grab_set()
+        ctk.CTkLabel(dialog, text="Verify your email", font=("Segoe UI", 24, "bold"),
+                     text_color=self.ACCENT).pack(pady=(20, 8))
+        ctk.CTkLabel(dialog, text="Enter the six-digit code sent to your email. It expires after 10 minutes.",
+                     wraplength=345, text_color=self.MUTED).pack()
+        self.verification_code = ctk.CTkEntry(dialog, width=200, height=42, justify="center",
+                                               placeholder_text="000000", font=("Segoe UI", 21, "bold"))
+        self.verification_code.pack(pady=12)
+        self.verification_status = ctk.CTkLabel(dialog, text="", wraplength=350, text_color=self.MUTED)
+        self.verification_status.pack(pady=(0, 5))
+        if sent is False:
+            self.verification_status.configure(text="Delivery failed. You can request a new code in one minute.",
+                                               text_color=self.ERROR)
+        elif sent is None:
+            self.verification_status.configure(text="Enter your previous code or request a new one.")
+        def verify(_event=None):
+            if not self._busy:
+                self._start_request("verify_email", self.username.get().strip(), self.password.get(),
+                                    self.verification_code.get().strip())
+            return "break"
+        def resend():
+            if not self._busy:
+                self._start_request("resend_email", self.username.get().strip(), self.password.get())
+        ctk.CTkButton(dialog, text="Verify", command=verify, fg_color=self.ACCENT,
+                      text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=4)
+        ctk.CTkButton(dialog, text="Send another code", command=resend, fg_color="transparent",
+                      text_color=self.MUTED, hover_color=self.FIELD).pack(pady=3)
+        def close():
+            if not self._busy:
+                self._close_email_verification()
+                self.mode.set("Sign in")
+                self._change_mode("Sign in")
+        dialog.protocol("WM_DELETE_WINDOW", close)
+        self.verification_code.bind("<Return>", verify)
+        self.verification_code.focus_set()
+
+    def _close_email_verification(self):
+        if self.verification_dialog is not None:
+            self.verification_dialog.destroy()
+            self.verification_dialog = None
 
     def _logout(self):
         if not self._busy and self._logged_in:
@@ -310,7 +385,7 @@ class App(ctk.CTk):
 
     def _start_request(self, kind, *args):
         self._busy = True
-        for widget in (self.mode, self.username, self.password, self.show_password,
+        for widget in (self.mode, self.username, self.email, self.password, self.show_password,
                        self.submit_button):
             widget.configure(state="disabled")
         if self._page == "home" and self.home is not None:
@@ -331,9 +406,10 @@ class App(ctk.CTk):
                 self.client = Client()
             if kind == "login":
                 ok, error = self.client.login(*args)
-                response = {"ok": ok, "error": error, "team_name": self.client.team_name}
-            elif kind == "register":
-                response = self.client.register(*args)
+                response = {"ok": ok, "error": error, "team_name": self.client.team_name,
+                            "username": self.client.username, "verification_required": self.client.verification_required}
+            elif kind in ("register", "request_email", "verify_email", "resend_email"):
+                response = getattr(self.client, kind)(*args)
             elif kind == "set_team_name":
                 response = self.client.set_team_name(*args)
             elif kind == "round_results":
@@ -359,7 +435,7 @@ class App(ctk.CTk):
             self.after(50, self._poll_result)
             return
         self._busy = False
-        for widget in (self.mode, self.username, self.password, self.show_password,
+        for widget in (self.mode, self.username, self.email, self.password, self.show_password,
                        self.submit_button):
             widget.configure(state="normal")
         if self._page == "home" and self.home is not None:
@@ -372,6 +448,7 @@ class App(ctk.CTk):
             self.results.set_busy(False)
         if response["ok"] and kind == "login":
             self._logged_in = True
+            self._login_name = response["username"]
             self.password.delete(0, "end")
             if not self._closing:
                 if response["team_name"]:
@@ -387,10 +464,26 @@ class App(ctk.CTk):
                     self._refresh_home()
             elif self.team_name_dialog is not None:
                 self.team_name_status.configure(text=response.get("error", "שמירת השם נכשלה"))
-        elif response["ok"] and kind == "register":
-            self.mode.set("Sign in")
-            self._change_mode("Sign in")
-            self.status.configure(text="Account created. You can sign in now.", text_color=self.ACCENT)
+        elif kind == "login" and response.get("verification_required"):
+            self._show_email_verification(None)
+        elif kind in ("register", "request_email") and response["ok"]:
+            self._show_email_verification(response["email_sent"])
+        elif kind == "verify_email":
+            if response["ok"]:
+                self._close_email_verification()
+                self.mode.set("Sign in")
+                self._change_mode("Sign in")
+                self.email.delete(0, "end")
+                self.status.configure(text="Email verified. Sign in with your username or email.", text_color=self.ACCENT)
+            elif self.verification_dialog is not None:
+                self.verification_status.configure(text=response.get("error"), text_color=self.ERROR)
+        elif kind == "resend_email" and self.verification_dialog is not None:
+            if response["ok"] and response["email_sent"]:
+                self.verification_code.delete(0, "end")
+                self.verification_status.configure(text="A new code was sent.", text_color=self.ACCENT)
+            else:
+                self.verification_status.configure(text=response.get("error") or "Email delivery failed. Try again shortly.",
+                                                   text_color=self.ERROR)
         elif response["ok"] and kind == "logout":
             self._logged_in = False
             if not self._closing:

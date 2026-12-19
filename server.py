@@ -9,6 +9,7 @@ from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from database import Database, hash_password
+from email_service import EmailDeliveryError, GmailSender, normalize_email
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
@@ -22,7 +23,7 @@ class Server:
     MAX_CONNECTIONS = 16
 
     def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None,
-                 security_log_path=None):
+                 security_log_path=None, mail_sender=None):
         self.address = (host, port)
         cert_directory = Path(cert_directory) if cert_directory is not None else Path(__file__).with_name("certs")
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -30,6 +31,7 @@ class Server:
         self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
+        self._mail_sender = mail_sender
         log_path = security_log_path or Path(self.database.path).with_name("security.log")
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
@@ -41,41 +43,92 @@ class Server:
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
 
+    def _email_sender(self):
+        sender = self._mail_sender or GmailSender.configured()
+        if sender is None:
+            raise ValueError("Email delivery is not configured. Set up the Gmail sender on the server.")
+        return sender
+
+    @staticmethod
+    def _verification_code():
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        salt = secrets.token_bytes(16)
+        return code, salt, hash_password(code.encode("ascii"), salt)
+
+    def _send_verification(self, sender, address, code, user_id, source_ip):
+        try:
+            sender.send_code(address, code)
+        except EmailDeliveryError:
+            self.security_log.record("email_delivery_failed", source_ip=source_ip, user_id=user_id)
+            return {"ok": True, "verification_required": True, "email_sent": False}
+        self.security_log.record("email_verification_sent", source_ip=source_ip, user_id=user_id)
+        return {"ok": True, "verification_required": True, "email_sent": True}
+
     def _authenticate(self, action, message, source_ip=None):
-        username = message.get("username")
-        password = message.get("password")
-        if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username):
-            self.security_log.record("invalid_username", source_ip=source_ip)
-            raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
+        username = message["username"].strip()
+        password = message["password"]
+        if action == "register" or "@" not in username:
+            if not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username):
+                self.security_log.record("invalid_username", source_ip=source_ip)
+                raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
+        else:
+            username = normalize_email(username)
         username = username.lower()
         password_bytes = None
-        if isinstance(password, str) and 8 <= len(password) <= 12:
+        if 8 <= len(password) <= 12:
             try:
                 password_bytes = password.encode("utf-8")
             except UnicodeError:
                 pass
+
         if action == "register":
+            address = normalize_email(message["email"])
             if password_bytes is None:
                 raise ValueError("Use a password of 8 to 12 valid characters.")
             if not any(character.isalpha() for character in password) or not any(
                 character.isdecimal() for character in password
             ):
                 raise ValueError("Password must contain at least one letter and one digit.")
+            sender = self._email_sender()
             salt = secrets.token_bytes(16)
             password_hash = hash_password(password_bytes, salt)
-            if not self.database.create_user(username, salt, password_hash):
-                self.security_log.record("duplicate_registration", source_ip=source_ip, username=username)
-                raise ValueError("Username already exists.")
-            self.security_log.record("registration_succeeded", source_ip=source_ip, username=username)
-            return {"ok": True}
+            code, code_salt, code_hash = self._verification_code()
+            try:
+                user_id = self.database.register_pending(username, address, salt, password_hash, code_salt, code_hash)
+            except ValueError:
+                self.security_log.record("duplicate_registration", source_ip=source_ip)
+                raise
+            return self._send_verification(sender, address, code, user_id, source_ip)
 
         user_id, blocked = self.database.authenticate_user(username, password_bytes)
+        log_identity = {"username": username} if "@" not in username else {}
         if blocked:
-            self.security_log.record("login_blocked", source_ip=source_ip, username=username)
+            self.security_log.record("login_blocked", source_ip=source_ip, **log_identity)
             raise ValueError("Too many failed login attempts. Try again in 5 minutes.")
         if user_id is None:
-            self.security_log.record("login_failed", source_ip=source_ip, username=username)
-            raise ValueError("Incorrect username or password.")
+            self.security_log.record("login_failed", source_ip=source_ip, **log_identity)
+            raise ValueError("Incorrect username/email or password.")
+        canonical_username, registration_pending = self.database.account_identity(user_id)
+
+        if action in ("request_email", "resend_email"):
+            sender = self._email_sender()
+            code, salt, digest = self._verification_code()
+            address = self.database.issue_email_code(user_id, salt, digest, message.get("email"))
+            return self._send_verification(sender, address, code, user_id, source_ip)
+        if action == "verify_email":
+            code = message["code"].strip()
+            if not re.fullmatch(r"[0-9]{6}", code):
+                raise ValueError("Enter the six-digit verification code.")
+            error = self.database.verify_email_code(user_id, code)
+            if error:
+                self.security_log.record("email_verification_failed", source_ip=source_ip, user_id=user_id)
+                raise ValueError(error)
+            self.security_log.record("email_verified", source_ip=source_ip, user_id=user_id)
+            return {"ok": True}
+        if registration_pending:
+            return {"ok": False, "verification_required": True, "username": canonical_username,
+                    "error": "Verify your email before signing in."}
+
         token = secrets.token_urlsafe(32)
         with self._sessions_lock:
             now = monotonic()
@@ -83,8 +136,9 @@ class Server:
                 key: session for key, session in self.sessions.items() if session[1] > now
             }
             self.sessions[token] = (user_id, now + 900)
-        self.security_log.record("login_succeeded", source_ip=source_ip, username=username)
-        return {"ok": True, "token": token, "team_name": self.database.get_team_name(user_id)}
+        self.security_log.record("login_succeeded", source_ip=source_ip, user_id=user_id)
+        return {"ok": True, "token": token, "username": canonical_username,
+                "team_name": self.database.get_team_name(user_id)}
 
     def _handle_team_request(self, message, source_ip=None):
         try:
@@ -93,7 +147,7 @@ class Server:
             self.security_log.record("invalid_request", source_ip=source_ip)
             raise
         action = message["action"]
-        if action in ("register", "login"):
+        if action in ("register", "login", "request_email", "resend_email", "verify_email"):
             return self._authenticate(action, message, source_ip)
         if action == "logout":
             token = message.get("token")
