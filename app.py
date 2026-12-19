@@ -8,6 +8,7 @@ import customtkinter as ctk
 from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
+from league_screen import LeagueScreen
 
 
 class App(ctk.CTk):
@@ -28,6 +29,7 @@ class App(ctk.CTk):
         self.client = client
         self.home = None
         self.squad = None
+        self.leagues = None
         self._page = "login"
         self._busy = False
         self._closing = False
@@ -180,7 +182,7 @@ class App(ctk.CTk):
         height = min(780, int((self.winfo_screenheight() - 100) / scaling))
         self.minsize(min(880, width), min(580, height))
         self.geometry(f"{width}x{height}")
-        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad)
+        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad, self._show_leagues)
         self.home.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._page = "home"
 
@@ -188,18 +190,35 @@ class App(ctk.CTk):
         if self._busy or not self._logged_in:
             return
         self.home.grid_remove()
+        if self.leagues is not None:
+            self.leagues.grid_remove()
         self._page = "squad"
         if self.squad is None:
             self.squad = SquadScreen(self, self._login_name, self._return_home,
-                                     self._load_squad, self._save_squad, self._logout)
+                                     self._load_squad, self._save_squad, self._logout, self._show_leagues)
             self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
             self._load_squad()
         else:
             self.squad.grid()
 
+    def _show_leagues(self):
+        if self._busy or not self._logged_in:
+            return
+        self.home.grid_remove()
+        if self.squad is not None:
+            self.squad.grid_remove()
+        self._page = "leagues"
+        if self.leagues is None:
+            self.leagues = LeagueScreen(self, self._login_name, self._return_home, self._show_squad, self._logout, self._start_request)
+        self.leagues.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self.leagues.select(None)
+
     def _return_home(self):
         if not self._busy and self._logged_in:
-            self.squad.grid_remove()
+            if self.squad is not None:
+                self.squad.grid_remove()
+            if self.leagues is not None:
+                self.leagues.grid_remove()
             self.home.grid()
             self._page = "home"
             self._refresh_home()
@@ -213,6 +232,9 @@ class App(ctk.CTk):
             self._start_request("save_squad", player_ids, captain_id)
 
     def _show_login(self):
+        if self.leagues is not None:
+            self.leagues.destroy()
+            self.leagues = None
         if self.squad is not None:
             self.squad.destroy()
             self.squad = None
@@ -234,6 +256,8 @@ class App(ctk.CTk):
             self.home.set_busy(True)
         elif self._page == "squad" and self.squad is not None:
             self.squad.set_busy(True)
+        elif self._page == "leagues":
+            self.leagues.set_busy(True)
         self.status.configure(text="Contacting server…", text_color=self.MUTED)
         Thread(target=self._request, args=(kind, *args), daemon=True).start()
         self.after(50, self._poll_result)
@@ -253,6 +277,8 @@ class App(ctk.CTk):
                 response = self.client.load_team()
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
+            elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league"):
+                response = getattr(self.client, kind)(*args)
             else:
                 response = self.client.logout()
         except (OSError, ValueError, KeyError, TypeError):
@@ -273,6 +299,8 @@ class App(ctk.CTk):
             self.home.set_busy(False)
         elif self._page == "squad" and self.squad is not None:
             self.squad.set_busy(False)
+        elif self._page == "leagues":
+            self.leagues.set_busy(False)
         if response["ok"] and kind == "login":
             self._logged_in = True
             self.password.delete(0, "end")
@@ -294,6 +322,8 @@ class App(ctk.CTk):
             self.squad.render_team(response["team"])
         elif response["ok"] and kind == "save_squad":
             self.squad.saved(response["total_millions"])
+        elif self._page == "leagues":
+            self.leagues.receive(kind, response)
         else:
             self.password.delete(0, "end")
             if self._page == "squad" and self.squad is not None:

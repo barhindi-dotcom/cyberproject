@@ -1,0 +1,218 @@
+"""General and private league standings for the desktop client."""
+
+import customtkinter as ctk
+
+
+class LeagueScreen(ctk.CTkFrame):
+    INK = "#101626"
+    PANEL = "#182435"
+    LINE = "#344359"
+    ACID = "#DFEF45"
+    WHITE = "#F7F2E4"
+    MUTED = "#ADB9C9"
+
+    def __init__(self, parent, username, home, squad, logout, request):
+        super().__init__(parent, fg_color=self.INK, corner_radius=0)
+        self.request = request
+        self.code = None
+        self.offset = 0
+        self.busy = False
+        self.menu = None
+        self.dialog = None
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(3, weight=1)
+        header = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
+        header.grid(row=0, column=0, sticky="ew")
+        self.label(header, "FANTASY XI", 28, self.ACID, True).pack(side="right", padx=20, pady=12)
+        for title, command in (("בית", home), ("הרכב", squad)):
+            self.button(header, title, command).pack(side="right", padx=5)
+        self.label(header, "ליגות", 17, self.INK, True, fg_color=self.ACID).pack(side="right", ipadx=20, ipady=7)
+        self.label(header, "תוצאות", 16, self.MUTED).pack(side="right", padx=15)
+        self.button(header, "התנתקות", logout).pack(side="left", padx=12)
+        self.label(header, username, 14).pack(side="left", padx=8)
+        self.button(header, "רענון", self.refresh).pack(side="left", padx=5)
+
+        title = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+        title.grid(row=1, column=0, sticky="ew", padx=16, pady=(14, 8))
+        self.heading = self.label(title, "הליגה הכללית", 29, self.WHITE, True)
+        self.heading.pack(side="right", padx=18, pady=12)
+        self.button(title, "הליגות שלי  ▾", self.open_menu, accent=True).pack(side="left", padx=14)
+        self.invite = self.label(title, "", 13, self.MUTED)
+        self.invite.pack(side="left", padx=8)
+        self.invite.bind("<Button-1>", self.copy_code)
+        self.summary = self.label(self, "", 15, self.ACID, True)
+        self.summary.grid(row=2, column=0, sticky="e", padx=22, pady=4)
+        self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0, scrollbar_button_color=self.LINE)
+        self.body.grid(row=3, column=0, sticky="nsew", padx=12)
+        footer = ctk.CTkFrame(self, fg_color=self.INK)
+        footer.grid(row=4, column=0, sticky="ew", padx=16, pady=8)
+        self.previous = self.button(footer, "הקודם", lambda: self.page(max(0, self.offset - 25)))
+        self.previous.pack(side="right", padx=4)
+        self.next = self.button(footer, "הבא", lambda: self.page(self.offset + 25))
+        self.next.pack(side="right", padx=4)
+        self.status = self.label(footer, "", 14, self.MUTED)
+        self.status.pack(side="left", padx=8)
+        self.has_next = False
+
+    def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
+        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+                            font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
+
+    def button(self, parent, text, command, accent=False):
+        return ctk.CTkButton(parent, text=text, command=command, width=86, height=34,
+                             corner_radius=2, font=("Segoe UI", 14, "bold"),
+                             fg_color=self.ACID if accent else self.PANEL,
+                             text_color=self.INK if accent else self.WHITE,
+                             hover_color="#BFCF36" if accent else self.LINE)
+
+    def copy_code(self, _event):
+        if self.code:
+            self.clipboard_clear()
+            self.clipboard_append(self.code)
+            self.status.configure(text="קוד ההזמנה הועתק")
+
+    def select(self, code):
+        if self.busy:
+            return
+        self.close_menu()
+        self.load_table(code, 0)
+
+    def page(self, offset):
+        if self.busy:
+            return
+        self.load_table(self.code, offset)
+
+    def load_table(self, code, offset):
+        self.pending_code = code
+        self.pending_offset = offset
+        if code is None:
+            self.request("global_table", offset)
+        else:
+            self.request("league_table", code, offset)
+
+    def refresh(self):
+        self.page(self.offset)
+
+    def set_busy(self, busy):
+        self.busy = busy
+        self.previous.configure(state="disabled" if busy or not self.offset else "normal")
+        self.next.configure(state="disabled" if busy or not self.has_next else "normal")
+        if busy:
+            self.status.configure(text="טוען נתונים…", text_color=self.MUTED)
+
+    def open_menu(self):
+        if self.busy:
+            return
+        if self.menu is not None:
+            self.close_menu()
+            return
+        self.menu = ctk.CTkToplevel(self)
+        self.menu.title("הליגות שלי")
+        self.menu.geometry(f"340x440+{self.winfo_rootx() + 16}+{self.winfo_rooty() + 100}")
+        self.menu.transient(self.winfo_toplevel())
+        self.menu.grab_set()
+        self.menu.protocol("WM_DELETE_WINDOW", self.close_menu)
+        self.button(self.menu, "+ יצירת ליגה", lambda: self.form("create_league"), True).pack(fill="x", padx=12, pady=(12, 5))
+        self.button(self.menu, "הצטרפות באמצעות קוד", lambda: self.form("join_league")).pack(fill="x", padx=12, pady=5)
+        self.button(self.menu, "הליגה הכללית", lambda: self.select(None)).pack(fill="x", padx=12, pady=5)
+        self.menu_rows = ctk.CTkScrollableFrame(self.menu, fg_color=self.INK)
+        self.menu_rows.pack(fill="both", expand=True, padx=12, pady=8)
+        self.request("list_leagues", 0)
+
+    def close_menu(self):
+        if self.menu is not None:
+            self.menu.destroy()
+            self.menu = None
+
+    def form(self, kind):
+        if self.busy:
+            return
+        self.close_menu()
+        self.dialog = ctk.CTkToplevel(self)
+        create = kind == "create_league"
+        self.dialog.title("יצירת ליגה" if create else "הצטרפות לליגה")
+        self.dialog.geometry("380x210")
+        self.dialog.transient(self.winfo_toplevel())
+        self.dialog.grab_set()
+        self.label(self.dialog, "שם הליגה" if create else "קוד הזמנה", 20, bold=True).pack(pady=(20, 8))
+        entry = ctk.CTkEntry(self.dialog, width=300, height=38, justify="right")
+        entry.pack(pady=5)
+        self.form_status = self.label(self.dialog, "", 13, "#FFB0A8")
+        self.form_status.pack()
+        def submit():
+            if not self.busy:
+                self.request(kind, entry.get().strip())
+        self.button(self.dialog, "יצירה" if create else "הצטרפות", submit, True).pack(pady=8)
+        entry.focus_set()
+
+    def receive(self, kind, response):
+        if not response["ok"]:
+            self.status.configure(text=response.get("error", "הבקשה נכשלה"), text_color="#FFB0A8")
+            if self.dialog is not None and self.dialog.winfo_exists():
+                self.form_status.configure(text=response.get("error", "הבקשה נכשלה"))
+            return
+        self.status.configure(text="")
+        if kind in ("create_league", "join_league"):
+            if self.dialog is not None and self.dialog.winfo_exists():
+                self.dialog.destroy()
+            self.dialog = None
+            self.select(response["league"]["invite_code"])
+        elif kind == "list_leagues":
+            if self.menu is None:
+                return
+            for league in response["leagues"]:
+                self.button(self.menu_rows, league["name"], lambda code=league["invite_code"]: self.select(code)).pack(fill="x", pady=4)
+            if response["next_offset"] is not None:
+                def more():
+                    if not self.busy:
+                        button.destroy()
+                        self.request("list_leagues", response["next_offset"])
+                button = self.button(self.menu_rows, "ליגות נוספות", more)
+                button.pack(fill="x", pady=4)
+        elif kind in ("league_table", "global_table"):
+            self.render(response)
+
+    def render(self, data):
+        self.code = self.pending_code
+        self.offset = self.pending_offset
+        self.has_next = data["next_offset"] is not None
+        self.set_busy(False)
+        self.heading.configure(text=data["name"])
+        self.invite.configure(text=f"קוד הזמנה: {self.code}  |  העתקה" if self.code else "")
+        viewer = data["viewer"]
+        self.summary.configure(text=f"הדירוג שלי  #{viewer['rank']}    |    {viewer['points']} נקודות" if viewer else "")
+        for widget in self.body.winfo_children():
+            widget.destroy()
+        rows = data["standings"]
+        if self.offset == 0:
+            podium = ctk.CTkFrame(self.body, fg_color="transparent")
+            podium.pack(fill="x", pady=(8, 18))
+            for index in (1, 0, 2):
+                podium.grid_columnconfigure({1: 2, 0: 1, 2: 0}[index], weight=1, uniform="podium")
+                if index >= len(rows):
+                    continue
+                row = rows[index]
+                color = (self.ACID, "#CBD5DE", "#F6A34A")[index]
+                card = ctk.CTkFrame(podium, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=color if index == 0 else self.LINE)
+                card.grid(row=0, column={1: 2, 0: 1, 2: 0}[index], sticky="nsew", padx=5)
+                self.label(card, f"#{row['rank']}   {row['username']}", 17, color, True).pack(anchor="e", padx=12, pady=(12, 0))
+                self.label(card, str(row["points"]), 32, color, True).pack(anchor="w", padx=14, pady=(0, 5))
+                self.label(card, "נקודות מצטברות", 12, self.MUTED).pack(anchor="w", padx=14, pady=(0, 10))
+        self.table_row(("פער מהמוביל", "סה״כ נקודות", "משתמש", "דירוג"), heading=True)
+        for row in rows:
+            gap = data["leader_points"] - row["points"]
+            self.table_row(("מוביל" if gap == 0 else f"-{gap}", str(row["points"]), row["username"], f"#{row['rank']}"),
+                           own=viewer is not None and row["username"] == viewer["username"])
+        if not rows:
+            self.label(self.body, "אין משתתפים להצגה", 16, self.MUTED).pack(pady=30)
+
+    def table_row(self, values, heading=False, own=False):
+        line = ctk.CTkFrame(self.body, fg_color=self.INK if heading else self.PANEL,
+                            corner_radius=0, border_width=0 if heading else 1,
+                            border_color=self.ACID if own else self.LINE)
+        line.pack(fill="x", pady=4, padx=4)
+        for index, value in enumerate(values):
+            line.grid_columnconfigure(index, weight=3 if index == 2 else 1, uniform="table")
+            self.label(line, value, 13 if heading else 19,
+                       self.MUTED if heading else self.ACID if index in (1, 3) else self.WHITE,
+                       not heading).grid(row=0, column=index, sticky="ew", padx=8, pady=8 if heading else 17)

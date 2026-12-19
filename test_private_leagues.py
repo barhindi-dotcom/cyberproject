@@ -55,3 +55,30 @@ class PrivateLeagueTests(unittest.TestCase):
         self.assertNotEqual(code, other["invite_code"])
         with self.assertRaises(ValueError):
             self.db.league_table(alpha, other["invite_code"])
+
+    def test_global_standings_include_all_accounts_and_only_current_season(self):
+        alpha, beta, gamma = self.users.values()
+        self.db.create_league(alpha, "Private", self.season)
+        players = [f"p{i}" for i in range(11)]
+        self.db.save_team(alpha, players, "p0")
+        self.db.save_team(beta, players, "p1")
+        self.db.lock_round(self.season, 1)
+        self.db.record_fixture("match1", self.season, 1, {"p0": 3, "p1": -2})
+        self.db.lock_round("2027/2028", 1)
+        self.db.record_fixture("future", "2027/2028", 1, {"p1": 100})
+        table = Database(self.path).league_table(gamma, None, season=self.season)
+        self.assertEqual(table["standings"], [
+            {"rank": 1, "username": "alpha", "points": 4},
+            {"rank": 2, "username": "gamma", "points": 0},
+            {"rank": 3, "username": "beta", "points": -1},
+        ])
+        self.assertEqual(table["viewer"]["username"], "gamma")
+        self.assertEqual(table["leader_points"], 4)
+        for i in range(25):
+            self.db.create_user(f"user{i:02}", b"salt", b"hash")
+        first = self.db.league_table(alpha, None, season=self.season)
+        second = self.db.league_table(alpha, None, first["next_offset"], self.season)
+        self.assertEqual(len(first["standings"]), 25)
+        self.assertEqual(len(second["standings"]), 3)
+        self.assertEqual(second["leader_points"], 4)
+        self.assertIsNone(second["next_offset"])

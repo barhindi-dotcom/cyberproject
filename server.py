@@ -103,7 +103,7 @@ class Server:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "home_overview",
-                      "create_league", "join_league", "list_leagues", "league_table"):
+                      "create_league", "join_league", "list_leagues", "league_table", "global_table"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -132,12 +132,14 @@ class Server:
                 except ValueError:
                     self.security_log.record("invalid_invitation_code", source_ip=source_ip, user_id=user_id)
                     raise
-        if action in ("list_leagues", "league_table"):
+        if action in ("list_leagues", "league_table", "global_table"):
             offset = message.get("offset", 0)
             if type(offset) is not int or not 0 <= offset <= 1_000_000:
                 raise ValueError("Invalid page offset.")
             if action == "list_leagues":
                 return {"ok": True, **self.database.list_leagues(user_id, offset)}
+            if action == "global_table":
+                return {"ok": True, **self.database.league_table(user_id, None, offset, self.season)}
             try:
                 return {"ok": True, **self.database.league_table(user_id, code, offset)}
             except ValueError:

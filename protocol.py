@@ -18,6 +18,7 @@ REQUEST_FIELDS = {
     "create_league": ({"token": str, "name": str}, {}),
     "join_league": ({"token": str, "code": str}, {}),
     "list_leagues": ({"token": str}, {"offset": int}),
+    "global_table": ({"token": str}, {"offset": int}),
     "league_table": ({"token": str, "code": str}, {"offset": int}),
 }
 

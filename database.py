@@ -196,27 +196,35 @@ class Database:
             "next_offset": offset + 5 if len(rows) > 5 else None,
         }
 
-    def league_table(self, user_id, code, offset=0):
+    def league_table(self, user_id, code, offset=0, season=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
-            league = connection.execute("""
-                SELECT league.id, league.name, league.season FROM private_leagues AS league
-                JOIN league_members AS member ON league.id = member.league_id
-                WHERE league.invite_code = ? AND member.user_id = ?
-            """, (code, user_id)).fetchone()
-            if league is None:
-                raise ValueError("Join this private league before viewing its standings.")
-            league_id, name, season = league
-            members = connection.execute("""
-                SELECT users.id, users.username FROM league_members AS member
-                JOIN users ON users.id = member.user_id WHERE member.league_id = ?
-            """, (league_id,)).fetchall()
-            teams = connection.execute("""
-                SELECT team.user_id, team.round_number, team.player_ids, team.captain_id
-                FROM round_teams AS team
-                JOIN league_members AS member ON member.user_id = team.user_id
-                WHERE member.league_id = ? AND team.season = ?
-            """, (league_id, season)).fetchall()
+            if code is None:
+                name = "הליגה הכללית"
+                members = connection.execute("SELECT id, username FROM users").fetchall()
+                teams = connection.execute("""
+                    SELECT user_id, round_number, player_ids, captain_id
+                    FROM round_teams WHERE season = ?
+                """, (season,)).fetchall()
+            else:
+                league = connection.execute("""
+                    SELECT league.id, league.name, league.season FROM private_leagues AS league
+                    JOIN league_members AS member ON league.id = member.league_id
+                    WHERE league.invite_code = ? AND member.user_id = ?
+                """, (code, user_id)).fetchone()
+                if league is None:
+                    raise ValueError("Join this private league before viewing its standings.")
+                league_id, name, season = league
+                members = connection.execute("""
+                    SELECT users.id, users.username FROM league_members AS member
+                    JOIN users ON users.id = member.user_id WHERE member.league_id = ?
+                """, (league_id,)).fetchall()
+                teams = connection.execute("""
+                    SELECT team.user_id, team.round_number, team.player_ids, team.captain_id
+                    FROM round_teams AS team
+                    JOIN league_members AS member ON member.user_id = team.user_id
+                    WHERE member.league_id = ? AND team.season = ?
+                """, (league_id, season)).fetchall()
             fixtures = connection.execute("""
                 SELECT round_number, player_points FROM scored_fixtures WHERE season = ?
             """, (season,)).fetchall()
@@ -247,7 +255,7 @@ class Database:
         return {
             "name": name, "season": season, "standings": standings[offset:offset + 25],
             "next_offset": offset + 25 if len(standings) > offset + 25 else None,
-            "viewer": viewer,
+            "viewer": viewer, "leader_points": standings[0]["points"] if standings else 0,
         }
 
     def home_overview(self, user_id, season, now=None):

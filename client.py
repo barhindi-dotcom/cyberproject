@@ -86,6 +86,9 @@ class Client:
     def list_leagues(self, offset=0):
         return self._team_request("list_leagues", offset=offset, token=self._token)
 
+    def global_table(self, offset=0):
+        return self._team_request("global_table", offset=offset, token=self._token)
+
     def league_table(self, code, offset=0):
         return self._team_request("league_table", code=code, offset=offset, token=self._token)
 
