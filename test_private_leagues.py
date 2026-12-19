@@ -1,8 +1,11 @@
 import unittest
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from database import Database
+from protocol import LEAGUE_PAGE_SIZE
 
 
 class PrivateLeagueTests(unittest.TestCase):
@@ -38,7 +41,7 @@ class PrivateLeagueTests(unittest.TestCase):
         self.db.lock_round(self.season, 2)
         self.db.record_fixture("match2", self.season, 2, {"p1": 4})
         reopened = Database(self.path)
-        self.assertEqual(reopened.league_table(alpha, code)["standings"], [
+        self.assertEqual(self.ranks(reopened.league_table(alpha, code)), [
             {"rank": 1, "username": "beta", "points": 9},
             {"rank": 2, "username": "alpha", "points": 1},
         ])
@@ -46,7 +49,7 @@ class PrivateLeagueTests(unittest.TestCase):
         self.db.join_league(gamma, code)
         self.db.lock_round("2027/2028", 1)
         self.db.record_fixture("future", "2027/2028", 1, {"p0": 100})
-        self.assertEqual(reopened.league_table(gamma, code)["standings"], [
+        self.assertEqual(self.ranks(reopened.league_table(gamma, code)), [
             {"rank": 1, "username": "alpha", "points": 17},
             {"rank": 1, "username": "beta", "points": 17},
             {"rank": 3, "username": "gamma", "points": 0},
@@ -67,7 +70,7 @@ class PrivateLeagueTests(unittest.TestCase):
         self.db.lock_round("2027/2028", 1)
         self.db.record_fixture("future", "2027/2028", 1, {"p1": 100})
         table = Database(self.path).league_table(gamma, None, season=self.season)
-        self.assertEqual(table["standings"], [
+        self.assertEqual(self.ranks(table), [
             {"rank": 1, "username": "alpha", "points": 4},
             {"rank": 2, "username": "gamma", "points": 0},
             {"rank": 3, "username": "beta", "points": -1},
@@ -78,7 +81,59 @@ class PrivateLeagueTests(unittest.TestCase):
             self.db.create_user(f"user{i:02}", b"salt", b"hash")
         first = self.db.league_table(alpha, None, season=self.season)
         second = self.db.league_table(alpha, None, first["next_offset"], self.season)
-        self.assertEqual(len(first["standings"]), 25)
-        self.assertEqual(len(second["standings"]), 3)
+        third = self.db.league_table(alpha, None, second["next_offset"], self.season)
+        self.assertEqual(len(first["standings"]), LEAGUE_PAGE_SIZE)
+        self.assertEqual(len(second["standings"]), LEAGUE_PAGE_SIZE)
+        self.assertEqual(len(third["standings"]), 8)
         self.assertEqual(second["leader_points"], 4)
-        self.assertIsNone(second["next_offset"])
+        self.assertIsNone(third["next_offset"])
+
+    @staticmethod
+    def ranks(table):
+        return [{key: row[key] for key in ("rank", "username", "points")} for row in table["standings"]]
+
+    def test_team_names_and_round_statistics(self):
+        alpha, beta, gamma = self.users.values()
+        self.assertIsNone(self.db.get_team_name(alpha))
+        with self.assertRaises(ValueError):
+            self.db.set_team_name(alpha, " ")
+        with self.assertRaises(ValueError):
+            self.db.set_team_name(alpha, "x" * 31)
+        self.assertEqual(self.db.set_team_name(alpha, "  מכבי אלופים  "), "מכבי אלופים")
+        self.assertEqual(self.db.set_team_name(alpha, "Other"), "מכבי אלופים")
+        self.assertIsNone(self.db.get_team_name(beta))
+        league = self.db.create_league(alpha, "Friends", self.season)
+        self.db.join_league(beta, league["invite_code"])
+        players = [f"p{i}" for i in range(11)]
+        self.db.save_team(alpha, players, "p0")
+        self.db.lock_round(self.season, 1)
+        self.db.record_fixture("match1", self.season, 1, {"p0": -2})
+        self.db.save_team(beta, players, "p1")
+        self.db.lock_round(self.season, 2)
+        self.db.record_fixture("match2", self.season, 2, {"p0": 3, "p1": 1})
+        self.db.lock_round(self.season, 3)
+        reopened = Database(self.path)
+        self.assertEqual(reopened.get_team_name(alpha), "מכבי אלופים")
+        table = reopened.league_table(alpha, league["invite_code"])
+        self.assertEqual(table["latest_round"], 2)
+        rows = {row["username"]: row for row in table["standings"]}
+        self.assertEqual(rows["alpha"]["team_name"], "מכבי אלופים")
+        self.assertEqual(rows["alpha"]["round_points"], 7)
+        self.assertEqual(rows["alpha"]["average_points"], 1.5)
+        self.assertEqual(rows["alpha"]["rounds_counted"], 2)
+        self.assertEqual(rows["beta"]["average_points"], 5)
+        self.assertEqual(rows["beta"]["rounds_counted"], 1)
+        global_rows = {row["username"]: row for row in reopened.league_table(alpha, None, season=self.season)["standings"]}
+        self.assertIsNone(global_rows["gamma"]["average_points"])
+        self.assertIsNone(global_rows["gamma"]["round_points"])
+
+    def test_existing_database_migration(self):
+        old_path = self.path.with_name("old.sqlite3")
+        with closing(sqlite3.connect(old_path)) as connection, connection:
+            connection.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, salt BLOB NOT NULL, password_hash BLOB NOT NULL)")
+            connection.execute("INSERT INTO users VALUES (1, 'legacy', ?, ?)", (b"salt", b"hash"))
+        old = Database(old_path)
+        self.assertEqual(old.find_user("legacy"), (1, b"salt", b"hash"))
+        self.assertIsNone(old.get_team_name(1))
+        self.assertEqual(old.set_team_name(1, "Legacy FC"), "Legacy FC")
+        self.assertEqual(Database(old_path).get_team_name(1), "Legacy FC")

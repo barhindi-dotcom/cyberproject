@@ -30,6 +30,7 @@ class App(ctk.CTk):
         self.home = None
         self.squad = None
         self.leagues = None
+        self.team_name_dialog = None
         self._page = "login"
         self._busy = False
         self._closing = False
@@ -174,6 +175,41 @@ class App(ctk.CTk):
         if not self._busy and self._logged_in:
             self._start_request("overview")
 
+    def _ask_team_name(self):
+        dialog = ctk.CTkToplevel(self)
+        self.team_name_dialog = dialog
+        dialog.title("שם הקבוצה שלי")
+        dialog.geometry("420x260")
+        dialog.resizable(False, False)
+        dialog.configure(fg_color=self.PANEL)
+        dialog.transient(self)
+        dialog.grab_set()
+        dialog.protocol("WM_DELETE_WINDOW", self._logout)
+        ctk.CTkLabel(dialog, text="איך נקרא לקבוצה שלך?", font=("Segoe UI", 24, "bold"),
+                     text_color=self.ACCENT).pack(pady=(24, 8))
+        ctk.CTkLabel(dialog, text="השם יופיע בטבלאות הדירוג (עד 30 תווים)", text_color=self.MUTED).pack()
+        entry = ctk.CTkEntry(dialog, width=330, height=42, justify="right",
+                             placeholder_text="שם הקבוצה", font=("Segoe UI", 16))
+        entry.pack(pady=15)
+        self.team_name_status = ctk.CTkLabel(dialog, text="", text_color=self.ERROR)
+        self.team_name_status.pack()
+        def submit():
+            if not self._busy:
+                name = entry.get().strip()
+                if not 1 <= len(name) <= 30:
+                    self.team_name_status.configure(text="יש להזין שם בין 1 ל־30 תווים")
+                    return
+                self._start_request("set_team_name", name)
+        ctk.CTkButton(dialog, text="המשך למשחק", command=submit, fg_color=self.ACCENT,
+                      text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=8)
+        entry.bind("<Return>", lambda event: submit())
+        entry.focus_set()
+
+    def _close_team_name(self):
+        if self.team_name_dialog is not None:
+            self.team_name_dialog.destroy()
+            self.team_name_dialog = None
+
     def _show_home(self):
         self.brand.grid_remove()
         self.card.grid_remove()
@@ -232,6 +268,7 @@ class App(ctk.CTk):
             self._start_request("save_squad", player_ids, captain_id)
 
     def _show_login(self):
+        self._close_team_name()
         if self.leagues is not None:
             self.leagues.destroy()
             self.leagues = None
@@ -268,9 +305,11 @@ class App(ctk.CTk):
                 self.client = Client()
             if kind == "login":
                 ok, error = self.client.login(*args)
-                response = {"ok": ok, "error": error}
+                response = {"ok": ok, "error": error, "team_name": self.client.team_name}
             elif kind == "register":
                 response = self.client.register(*args)
+            elif kind == "set_team_name":
+                response = self.client.set_team_name(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
             elif kind == "load_squad":
@@ -304,9 +343,20 @@ class App(ctk.CTk):
         if response["ok"] and kind == "login":
             self._logged_in = True
             self.password.delete(0, "end")
-            self._show_home()
             if not self._closing:
-                self._refresh_home()
+                if response["team_name"]:
+                    self._show_home()
+                    self._refresh_home()
+                else:
+                    self._ask_team_name()
+        elif kind == "set_team_name":
+            if response["ok"]:
+                self._close_team_name()
+                if not self._closing:
+                    self._show_home()
+                    self._refresh_home()
+            elif self.team_name_dialog is not None:
+                self.team_name_status.configure(text=response.get("error", "שמירת השם נכשלה"))
         elif response["ok"] and kind == "register":
             self.mode.set("Sign in")
             self._change_mode("Sign in")
@@ -328,6 +378,8 @@ class App(ctk.CTk):
             self.password.delete(0, "end")
             if self._page == "squad" and self.squad is not None:
                 self.squad.show_error(response.get("error") or "Request failed.")
+            elif self.team_name_dialog is not None:
+                self.team_name_status.configure(text=response.get("error") or "Request failed.")
             elif self.home is not None:
                 self.home.show_error(response.get("error") or "Request failed.")
             else:

@@ -2,6 +2,8 @@
 
 import customtkinter as ctk
 
+from protocol import LEAGUE_PAGE_SIZE
+
 
 class LeagueScreen(ctk.CTkFrame):
     INK = "#101626"
@@ -46,13 +48,14 @@ class LeagueScreen(ctk.CTkFrame):
         self.body.grid(row=3, column=0, sticky="nsew", padx=12)
         footer = ctk.CTkFrame(self, fg_color=self.INK)
         footer.grid(row=4, column=0, sticky="ew", padx=16, pady=8)
-        self.previous = self.button(footer, "הקודם", lambda: self.page(max(0, self.offset - 25)))
+        self.previous = self.button(footer, "הקודם", lambda: self.page(max(0, self.offset - LEAGUE_PAGE_SIZE)))
         self.previous.pack(side="right", padx=4)
-        self.next = self.button(footer, "הבא", lambda: self.page(self.offset + 25))
+        self.next = self.button(footer, "הבא", lambda: self.page(self.offset + LEAGUE_PAGE_SIZE))
         self.next.pack(side="right", padx=4)
         self.status = self.label(footer, "", 14, self.MUTED)
         self.status.pack(side="left", padx=8)
         self.has_next = False
+        self.expanded = None
 
     def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
         return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
@@ -183,10 +186,13 @@ class LeagueScreen(ctk.CTkFrame):
         self.summary.configure(text=f"הדירוג שלי  #{viewer['rank']}    |    {viewer['points']} נקודות" if viewer else "")
         for widget in self.body.winfo_children():
             widget.destroy()
+        self.expanded = None
+        self.latest_round = data["latest_round"]
         rows = data["standings"]
+        podium_cards = {}
         if self.offset == 0:
             podium = ctk.CTkFrame(self.body, fg_color="transparent")
-            podium.pack(fill="x", pady=(8, 18))
+            podium.pack(fill="x", pady=(6, 10))
             for index in (1, 0, 2):
                 podium.grid_columnconfigure({1: 2, 0: 1, 2: 0}[index], weight=1, uniform="podium")
                 if index >= len(rows):
@@ -195,24 +201,66 @@ class LeagueScreen(ctk.CTkFrame):
                 color = (self.ACID, "#CBD5DE", "#F6A34A")[index]
                 card = ctk.CTkFrame(podium, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=color if index == 0 else self.LINE)
                 card.grid(row=0, column={1: 2, 0: 1, 2: 0}[index], sticky="nsew", padx=5)
-                self.label(card, f"#{row['rank']}   {row['username']}", 17, color, True).pack(anchor="e", padx=12, pady=(12, 0))
-                self.label(card, str(row["points"]), 32, color, True).pack(anchor="w", padx=14, pady=(0, 5))
-                self.label(card, "נקודות מצטברות", 12, self.MUTED).pack(anchor="w", padx=14, pady=(0, 10))
-        self.table_row(("פער מהמוביל", "סה״כ נקודות", "משתמש", "דירוג"), heading=True)
+                podium_cards[row["username"]] = card
+                self.label(card, f"#{row['rank']}   {row['team_name']}", 17, color, True).pack(anchor="e", padx=12, pady=(8, 0))
+                self.label(card, row["username"], 13, self.MUTED).pack(anchor="e", padx=12)
+                self.label(card, str(row["points"]), 28, color, True).pack(anchor="w", padx=14)
+                self.label(card, "נקודות מצטברות", 12, self.MUTED).pack(anchor="w", padx=14, pady=(0, 6))
+        self.table_row(("פער מהמוביל", "סה״כ נקודות", "קבוצה ומאמן", "דירוג"), heading=True)
         for row in rows:
             gap = data["leader_points"] - row["points"]
-            self.table_row(("מוביל" if gap == 0 else f"-{gap}", str(row["points"]), row["username"], f"#{row['rank']}"),
-                           own=viewer is not None and row["username"] == viewer["username"])
+            line = self.table_row(("מוביל" if gap == 0 else f"-{gap}", str(row["points"]), row["team_name"], f"#{row['rank']}"),
+                           row=row, own=viewer is not None and row["username"] == viewer["username"])
+            if row["username"] in podium_cards:
+                self.bind_row(podium_cards[row["username"]], lambda event, line=line, row=row: self.toggle_details(line, row))
         if not rows:
             self.label(self.body, "אין משתתפים להצגה", 16, self.MUTED).pack(pady=30)
 
-    def table_row(self, values, heading=False, own=False):
+    def table_row(self, values, heading=False, own=False, row=None):
         line = ctk.CTkFrame(self.body, fg_color=self.INK if heading else self.PANEL,
                             corner_radius=0, border_width=0 if heading else 1,
                             border_color=self.ACID if own else self.LINE)
         line.pack(fill="x", pady=4, padx=4)
         for index, value in enumerate(values):
             line.grid_columnconfigure(index, weight=3 if index == 2 else 1, uniform="table")
-            self.label(line, value, 13 if heading else 19,
-                       self.MUTED if heading else self.ACID if index in (1, 3) else self.WHITE,
-                       not heading).grid(row=0, column=index, sticky="ew", padx=8, pady=8 if heading else 17)
+            if index == 2 and row is not None:
+                identity = ctk.CTkFrame(line, fg_color="transparent")
+                identity.grid(row=0, column=index, sticky="ew", padx=12, pady=10)
+                self.label(identity, value, 19, bold=True, anchor="e", wraplength=330).pack(fill="x")
+                self.label(identity, f"מאמן: {row['username']}   ▾", 13, self.MUTED, anchor="e").pack(fill="x")
+            else:
+                self.label(line, value, 13 if heading else 19,
+                           self.MUTED if heading else self.ACID if index in (1, 3) else self.WHITE,
+                           not heading, anchor="e" if heading and index == 2 else "center").grid(row=0, column=index, sticky="ew", padx=8, pady=6 if heading else 12)
+        if row is not None:
+            self.bind_row(line, lambda event: self.toggle_details(line, row))
+        return line
+
+    def bind_row(self, widget, callback):
+        widget.bind("<Button-1>", callback, add="+")
+        widget.configure(cursor="hand2")
+        for child in widget.winfo_children():
+            if isinstance(child, (ctk.CTkFrame, ctk.CTkLabel)):
+                self.bind_row(child, callback)
+
+    def toggle_details(self, line, row):
+        if self.expanded is not None:
+            previous, details = self.expanded
+            details.destroy()
+            self.expanded = None
+            if previous is line:
+                return
+        details = ctk.CTkFrame(self.body, fg_color="#121D2D", border_width=1,
+                               border_color=self.LINE, corner_radius=0)
+        details.pack(fill="x", padx=4, pady=(0, 8), after=line)
+        round_title = f"נקודות במחזור {self.latest_round}" if self.latest_round is not None else "נקודות במחזור"
+        for index, (title, value) in enumerate((
+            ("מחזורים עם ניקוד", row["rounds_counted"]),
+            ("ממוצע נקודות למחזור", row["average_points"]),
+            (round_title, row["round_points"]),
+        )):
+            details.grid_columnconfigure(index, weight=1, uniform="details")
+            self.label(details, title, 13, self.MUTED).grid(row=0, column=index, pady=(10, 0))
+            display = "—" if value is None else f"{value:g}"
+            self.label(details, display, 24, self.ACID, True).grid(row=1, column=index, pady=(0, 10))
+        self.expanded = (line, details)

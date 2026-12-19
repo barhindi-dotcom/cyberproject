@@ -4,6 +4,7 @@ import json
 
 
 MAX_MESSAGE_BYTES = 4096
+LEAGUE_PAGE_SIZE = 10
 
 # Each operation defines the required and optional JSON fields.
 REQUEST_FIELDS = {
@@ -12,6 +13,7 @@ REQUEST_FIELDS = {
     "logout": ({"token": str}, {}),
     "validate_team": ({"player_ids": list, "captain_id": str}, {}),
     "save_team": ({"token": str, "player_ids": list, "captain_id": str}, {}),
+    "set_team_name": ({"token": str, "name": str}, {}),
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),
     "round_score": ({"token": str, "season": str, "round": int}, {}),

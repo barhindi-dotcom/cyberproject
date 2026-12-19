@@ -16,6 +16,7 @@ class Client:
         self.tls = ssl.create_default_context(cafile=str(trusted_certificate))
         self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
         self._token = None
+        self.team_name = None
 
     def _exchange(self, request):
         if len(request) > MAX_MESSAGE_BYTES:
@@ -51,6 +52,7 @@ class Client:
         response = self._team_request("login", username=username, password=password)
         if response["ok"]:
             self._token = response["token"]
+            self.team_name = response.get("team_name")
         return response["ok"], response.get("error")
 
     def logout(self):
@@ -59,6 +61,13 @@ class Client:
         response = self._team_request("logout", token=self._token)
         if response["ok"]:
             self._token = None
+            self.team_name = None
+        return response
+
+    def set_team_name(self, name):
+        response = self._team_request("set_team_name", token=self._token, name=name)
+        if response["ok"]:
+            self.team_name = response["team_name"]
         return response
 
     def save_team(self, player_ids, captain_id):

@@ -83,7 +83,7 @@ class Server:
             }
             self.sessions[token] = (user_id, now + 900)
         self.security_log.record("login_succeeded", source_ip=source_ip, username=username)
-        return {"ok": True, "token": token}
+        return {"ok": True, "token": token, "team_name": self.database.get_team_name(user_id)}
 
     def _handle_team_request(self, message, source_ip=None):
         try:
@@ -103,7 +103,7 @@ class Server:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "home_overview",
-                      "create_league", "join_league", "list_leagues", "league_table", "global_table"):
+                      "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -114,6 +114,8 @@ class Server:
             if not self._account_limits.allow(user_id):
                 self.security_log.record("account_request_limit", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Too many requests. Please wait a moment and try again.")
+        if action == "set_team_name":
+            return {"ok": True, "team_name": self.database.set_team_name(user_id, message["name"])}
         if action == "create_league":
             name = message.get("name")
             if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40 or not name.strip().isprintable():
@@ -196,7 +198,7 @@ class Server:
             response = {"ok": False, "error": str(error)}
         except sqlite3.Error:
             response = {"ok": False, "error": "Could not access the team database."}
-        return (json.dumps(response) + "\n").encode("utf-8")
+        return (json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
     def _read_request(self, connection):
         data = bytearray()

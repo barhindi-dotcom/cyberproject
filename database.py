@@ -9,6 +9,8 @@ from contextlib import closing
 from pathlib import Path
 from time import time
 
+from protocol import LEAGUE_PAGE_SIZE
+
 
 def hash_password(password_bytes, salt):
     return hashlib.pbkdf2_hmac("sha256", password_bytes, salt, 600_000)
@@ -36,9 +38,12 @@ class Database:
                     id INTEGER PRIMARY KEY,
                     username TEXT NOT NULL UNIQUE,
                     salt BLOB NOT NULL,
-                    password_hash BLOB NOT NULL
+                    password_hash BLOB NOT NULL,
+                    team_name TEXT
                 )
             """)
+            if "team_name" not in {row[1] for row in connection.execute("PRAGMA table_info(users)")}:
+                connection.execute("ALTER TABLE users ADD COLUMN team_name TEXT")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS user_teams (
                     user_id INTEGER PRIMARY KEY REFERENCES users(id),
@@ -122,6 +127,23 @@ class Database:
                 "SELECT id, salt, password_hash FROM users WHERE username = ?", (username,)
             ).fetchone()
 
+    def get_team_name(self, user_id):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            row = connection.execute("SELECT team_name FROM users WHERE id = ?", (user_id,)).fetchone()
+        return row[0] if row else None
+
+    def set_team_name(self, user_id, name):
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 30 or not name.strip().isprintable():
+            raise ValueError("Use a team name with 1 to 30 printable characters.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                UPDATE users SET team_name = ? WHERE id = ? AND team_name IS NULL
+            """, (name.strip(), user_id))
+            row = connection.execute("SELECT team_name FROM users WHERE id = ?", (user_id,)).fetchone()
+        if row is None:
+            raise ValueError("Account not found.")
+        return row[0]
+
     def authenticate_user(self, username, password_bytes, *, now=None):
         """Check credentials and update the account's attempt counter atomically."""
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -201,7 +223,7 @@ class Database:
             connection.execute("BEGIN")
             if code is None:
                 name = "הליגה הכללית"
-                members = connection.execute("SELECT id, username FROM users").fetchall()
+                members = connection.execute("SELECT id, username, team_name FROM users").fetchall()
                 teams = connection.execute("""
                     SELECT user_id, round_number, player_ids, captain_id
                     FROM round_teams WHERE season = ?
@@ -216,7 +238,7 @@ class Database:
                     raise ValueError("Join this private league before viewing its standings.")
                 league_id, name, season = league
                 members = connection.execute("""
-                    SELECT users.id, users.username FROM league_members AS member
+                    SELECT users.id, users.username, users.team_name FROM league_members AS member
                     JOIN users ON users.id = member.user_id WHERE member.league_id = ?
                 """, (league_id,)).fetchall()
                 teams = connection.execute("""
@@ -232,29 +254,39 @@ class Database:
         round_fixtures = defaultdict(list)
         for round_number, player_points in fixtures:
             round_fixtures[round_number].append(player_points)
-        totals = dict.fromkeys((member_id for member_id, _ in members), 0)
+        latest_round = max(round_fixtures, default=None)
+        round_totals = defaultdict(dict)
         for member_id, round_number, player_ids, captain_id in teams:
-            points = self._lineup_points(player_ids, captain_id, round_fixtures[round_number])
-            totals[member_id] += sum(points.values())
+            if round_number in round_fixtures:
+                points = self._lineup_points(player_ids, captain_id, round_fixtures[round_number])
+                round_totals[member_id][round_number] = sum(points.values())
+        totals = {member_id: sum(round_totals[member_id].values()) for member_id, _, _ in members}
 
         standings = []
         viewer = None
         previous_points = None
         rank = 0
-        for index, (member_id, username) in enumerate(
+        for index, (member_id, username, team_name) in enumerate(
             sorted(members, key=lambda member: (-totals[member[0]], member[1])), start=1
         ):
             points = totals[member_id]
             if points != previous_points:
                 rank = index
-            row = {"rank": rank, "username": username, "points": points}
+            played_rounds = round_totals[member_id]
+            row = {
+                "rank": rank, "username": username, "team_name": team_name or username,
+                "points": points, "round_points": played_rounds.get(latest_round),
+                "average_points": round(points / len(played_rounds), 2) if played_rounds else None,
+                "rounds_counted": len(played_rounds),
+            }
             standings.append(row)
             if member_id == user_id:
                 viewer = row
             previous_points = points
         return {
-            "name": name, "season": season, "standings": standings[offset:offset + 25],
-            "next_offset": offset + 25 if len(standings) > offset + 25 else None,
+            "name": name, "season": season, "standings": standings[offset:offset + LEAGUE_PAGE_SIZE],
+            "latest_round": latest_round,
+            "next_offset": offset + LEAGUE_PAGE_SIZE if len(standings) > offset + LEAGUE_PAGE_SIZE else None,
             "viewer": viewer, "leader_points": standings[0]["points"] if standings else 0,
         }
 
