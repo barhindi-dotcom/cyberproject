@@ -42,18 +42,33 @@ class SquadDraft:
             raise ValueError("יש להסיר שחקנים לפני שינוי המערך")
         self.formation = formation
 
-    def add(self, player_id):
+    def available_budget(self, outgoing=None):
+        return self.remaining + (self.players[outgoing]["price_millions"] if outgoing else 0)
+
+    def validate_selection(self, player_id, outgoing=None):
         player = self.players[player_id]
         if player_id in self.player_ids:
             raise ValueError("השחקן כבר בהרכב")
-        chosen = [self.players[key] for key in self.player_ids]
+        if outgoing is not None:
+            if outgoing not in self.player_ids or self.players[outgoing]["position"] != player["position"]:
+                raise ValueError("יש לבחור שחקן באותה עמדה")
+        chosen = [self.players[key] for key in self.player_ids if key != outgoing]
         if sum(row["position"] == player["position"] for row in chosen) >= self.limits()[player["position"]]:
             raise ValueError("אין מקום פנוי בעמדה הזו במערך")
         if sum(row["club_id"] == player["club_id"] for row in chosen) >= FantasyTeam.MAX_PLAYERS_PER_CLUB:
             raise ValueError("מותר לבחור עד שני שחקנים מאותו מועדון")
-        if player["price_millions"] > self.remaining:
+        if player["price_millions"] > self.available_budget(outgoing):
             raise ValueError("אין מספיק תקציב")
+
+    def add(self, player_id):
+        self.validate_selection(player_id)
         self.player_ids.append(player_id)
+
+    def replace(self, outgoing, incoming):
+        self.validate_selection(incoming, outgoing)
+        self.player_ids[self.player_ids.index(outgoing)] = incoming
+        if self.captain_id == outgoing:
+            self.captain_id = None
 
     def remove(self, player_id):
         self.player_ids.remove(player_id)
@@ -83,6 +98,120 @@ class SquadDraft:
         self.formation = formation
 
 
+class TransferMarket(ctk.CTkToplevel):
+    PAGE_SIZE = 12
+
+    def __init__(self, screen, position, outgoing=None):
+        super().__init__(screen)
+        self.screen = screen
+        self.position = position
+        self.outgoing = outgoing
+        self.page = 0
+        self.title("שוק העברות")
+        self.geometry("690x510")
+        self.minsize(550, 460)
+        self.configure(fg_color=screen.INK)
+        self.transient(screen.winfo_toplevel())
+        self.protocol("WM_DELETE_WINDOW", screen._close_dialog)
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(3, weight=1)
+
+        header = ctk.CTkFrame(self, fg_color=screen.PANEL, corner_radius=3)
+        header.grid(row=0, column=0, sticky="ew", padx=16, pady=12)
+        mode = "החלפת שחקן" if outgoing else "בחירת שחקן"
+        screen._label(header, f"{mode} · {position}", 24, screen.WHITE, True).pack(
+            side="right", padx=14, pady=12
+        )
+        self.budget_label = screen._label(header, f"{screen.draft.available_budget(outgoing)}M", 26, screen.ACID, True)
+        self.budget_label.pack(side="left", padx=(14, 4))
+        screen._label(header, "כסף זמין", 14, screen.MUTED, True).pack(side="left")
+        details = ctk.CTkFrame(self, fg_color="transparent")
+        details.grid(row=1, column=0, sticky="ew", padx=20)
+        if outgoing:
+            player = screen.draft.players[outgoing]
+            screen._label(details, f"מכירה: {player_name(player)}", 15, screen.MUTED, True).pack(side="right")
+            screen._label(details, f"+{player['price_millions']}M", 15, screen.ACID, True).pack(side="left")
+            screen._label(details, "זיכוי מכירה", 13, screen.MUTED).pack(side="left", padx=6)
+        else:
+            screen._label(details, "בחר שחקן בעמדה זו מתוך המאגר", 15, screen.MUTED, True).pack(side="right")
+        self.search = ctk.CTkEntry(
+            self, placeholder_text="חיפוש שחקן או מועדון", height=40,
+            fg_color=screen.PANEL, border_color=screen.LINE, justify="right",
+        )
+        self.search.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
+        self.search.bind("<KeyRelease>", lambda _: self._reset())
+        self.rows = ctk.CTkScrollableFrame(self, fg_color=screen.PANEL, corner_radius=3)
+        self.rows.grid(row=3, column=0, sticky="nsew", padx=16)
+        footer = ctk.CTkFrame(self, fg_color="transparent")
+        footer.grid(row=4, column=0, sticky="ew", padx=16, pady=10)
+        self.previous = ctk.CTkButton(footer, text="‹", width=38, fg_color=screen.LINE,
+                                      command=lambda: self._change_page(-1))
+        self.previous.pack(side="left", padx=4)
+        self.next = ctk.CTkButton(footer, text="›", width=38, fg_color=screen.LINE,
+                                  command=lambda: self._change_page(1))
+        self.next.pack(side="left", padx=4)
+        self.page_label = screen._label(footer, "", 13, screen.MUTED)
+        self.page_label.pack(side="left", padx=10)
+        ctk.CTkButton(footer, text="ביטול", command=screen._close_dialog,
+                      fg_color=screen.LINE, width=90).pack(side="right")
+        self._render()
+
+    def matching_players(self):
+        query = self.search.get().strip().casefold()
+        return sorted(
+            (player for player in self.screen.draft.players.values()
+             if player["position"] == self.position and player["player_id"] != self.outgoing
+             and any(query in value.casefold() for value in
+                     (player_name(player), player_club(player), player["name"], player["club"]))),
+            key=lambda player: player_name(player).casefold(),
+        )
+
+    def _reset(self):
+        self.page = 0
+        self._render()
+
+    def _change_page(self, delta):
+        self.page += delta
+        self._render()
+
+    def _render(self):
+        screen = self.screen
+        players = self.matching_players()
+        pages = max(1, (len(players) + self.PAGE_SIZE - 1) // self.PAGE_SIZE)
+        self.page = max(0, min(self.page, pages - 1))
+        self.page_label.configure(text=f"{self.page + 1}/{pages}  ·  {len(players)}")
+        self.previous.configure(state="normal" if self.page else "disabled")
+        self.next.configure(state="normal" if self.page + 1 < pages else "disabled")
+        for child in self.rows.winfo_children():
+            child.destroy()
+        self.buttons = {}
+        for player in players[self.page*self.PAGE_SIZE:(self.page+1)*self.PAGE_SIZE]:
+            key = player["player_id"]
+            row = ctk.CTkFrame(self.rows, fg_color=screen.INK, corner_radius=3)
+            row.pack(fill="x", pady=3)
+            reason = None
+            try:
+                screen.draft.validate_selection(key, self.outgoing)
+            except ValueError as error:
+                reason = str(error)
+            button = ctk.CTkButton(
+                row, text="בחר" if reason is None else "לא זמין", width=80, height=34,
+                fg_color=screen.LINE if reason else screen.ACID, hover_color="#C9DA30",
+                text_color=screen.MUTED if reason else screen.INK,
+                state="disabled" if reason else "normal",
+                command=lambda pid=key: screen._apply_transfer(pid, self.outgoing),
+            )
+            button.pack(side="left", padx=10, pady=7)
+            self.buttons[key] = button
+            screen._label(row, f"{player['price_millions']}M", 17, screen.ACID, True).pack(side="left")
+            details = ctk.CTkFrame(row, fg_color="transparent")
+            details.pack(side="right", fill="x", expand=True, padx=10, pady=3)
+            screen._label(details, player_name(player), 16, screen.WHITE, True).pack(anchor="e")
+            screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
+        if not players:
+            screen._label(self.rows, "לא נמצאו שחקנים", 15, screen.MUTED).pack(pady=20)
+
+
 class SquadScreen(ctk.CTkFrame):
     INK = "#101626"
     PANEL = "#152033"
@@ -90,7 +219,6 @@ class SquadScreen(ctk.CTkFrame):
     ACID = "#DFEF45"
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
-    PAGE_SIZE = 18
     CLUB_COLORS = {
         "Beitar Jerusalem": "#F0D12C", "Bnei Sakhnin": "#D63840",
         "Hapoel Be'er Sheva": "#D83B45", "Hapoel Haifa": "#CA3540",
@@ -106,17 +234,15 @@ class SquadScreen(ctk.CTkFrame):
         self.draft = SquadDraft(read_players())
         self._save = save_team
         self._busy = False
-        self._page = 0
+        self._dialog = None
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
         self._build_header(username, go_home, logout)
 
         body = ctk.CTkFrame(self, fg_color=self.INK, corner_radius=0)
         body.grid(row=1, column=0, sticky="nsew", padx=14, pady=(8, 0))
-        body.grid_columnconfigure(0, weight=0, minsize=306)
-        body.grid_columnconfigure(1, weight=1)
+        body.grid_columnconfigure(0, weight=1)
         body.grid_rowconfigure(0, weight=1)
-        self._build_market(body)
         self._build_pitch(body)
 
         footer = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
@@ -132,7 +258,7 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
-        self.status = self._label(footer, "בחר שחקנים מתוך השוק", 13, self.MUTED)
+        self.status = self._label(footer, "לחץ על עמדה במגרש לבחירת שחקן", 13, self.MUTED)
         self.status.pack(side="right", padx=12)
         self._refresh()
 
@@ -161,44 +287,9 @@ class SquadScreen(ctk.CTkFrame):
         self.logout_button.pack(side="left", padx=(24, 8))
         self._label(header, username, 15, self.WHITE, True).pack(side="left", padx=12)
 
-    def _build_market(self, parent):
-        market = ctk.CTkFrame(parent, fg_color=self.PANEL, corner_radius=3, width=306)
-        market.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
-        market.grid_columnconfigure(0, weight=1)
-        market.grid_rowconfigure(4, weight=1)
-        market.grid_propagate(False)
-        self._label(market, "שוק השחקנים", 23, self.WHITE, True).grid(row=0, column=0, sticky="e", padx=12, pady=8)
-        self.search = ctk.CTkEntry(market, placeholder_text="חיפוש שם או מועדון", height=36,
-                                  fg_color=self.INK, border_color=self.LINE)
-        self.search.grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 8))
-        self.search.bind("<KeyRelease>", lambda event: self._reset_market())
-        self.filter = ctk.CTkSegmentedButton(
-            market, values=["ALL", *POSITIONS], command=lambda _: self._reset_market(),
-            fg_color=self.INK, selected_color="#526522", selected_hover_color="#63752B",
-            unselected_color=self.INK, unselected_hover_color=self.LINE, text_color=self.WHITE,
-            text_color_disabled=self.MUTED, font=("Segoe UI", 12, "bold"),
-        )
-        self.filter.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 8))
-        self.filter.set("ALL")
-        self._label(market, "שחקן / מועדון                         מחיר", 12, self.MUTED).grid(
-            row=3, column=0, sticky="ew", padx=10
-        )
-        self.market_rows = ctk.CTkScrollableFrame(market, fg_color=self.PANEL, corner_radius=0)
-        self.market_rows.grid(row=4, column=0, sticky="nsew", padx=5)
-        pages = ctk.CTkFrame(market, fg_color="transparent")
-        pages.grid(row=5, column=0, sticky="ew", padx=10, pady=7)
-        self.previous = ctk.CTkButton(pages, text="‹", width=35, fg_color=self.LINE,
-                                      hover_color="#53647A", command=lambda: self._change_page(-1))
-        self.previous.pack(side="left")
-        self.next = ctk.CTkButton(pages, text="›", width=35, fg_color=self.LINE,
-                                  hover_color="#53647A", command=lambda: self._change_page(1))
-        self.next.pack(side="right")
-        self.page_label = self._label(pages, "", 12, self.MUTED)
-        self.page_label.pack(expand=True)
-
     def _build_pitch(self, parent):
         pitch = ctk.CTkFrame(parent, fg_color=self.PANEL, corner_radius=3)
-        pitch.grid(row=0, column=1, sticky="nsew")
+        pitch.grid(row=0, column=0, sticky="nsew")
         pitch.grid_columnconfigure(0, weight=1)
         pitch.grid_rowconfigure(1, weight=1)
         stats = ctk.CTkFrame(pitch, fg_color=self.PANEL, corner_radius=0)
@@ -212,86 +303,30 @@ class SquadScreen(ctk.CTkFrame):
         self.formation.set(self.draft.formation)
         self.budget = self._label(stats, "", 17, self.ACID, True)
         self.budget.pack(side="left", padx=(10, 3))
-        self._label(stats, "תקציב נותר", 13, self.MUTED).pack(side="left", padx=(0, 10))
+        self._label(stats, "כסף בקופה", 15, self.MUTED, True).pack(side="left", padx=(0, 10))
         self.count = self._label(stats, "", 15, self.WHITE, True)
         self.count.pack(side="left", padx=10)
-        self.canvas = tk.Canvas(pitch, bg="#245126", highlightthickness=0)
+        self.canvas = tk.Canvas(pitch, bg=self.INK, highlightthickness=0)
         self.canvas.grid(row=1, column=0, sticky="nsew")
         with Image.open(Path(__file__).with_name("assets") / "squad-pitch.png") as image:
             self._pitch_source = image.copy()
         self.canvas.bind("<Configure>", lambda _: self._draw_pitch())
         self._pitch_size = None
-        self._label(pitch, "לחיצה על חולצה לבחירת קפטן   •   × להסרת שחקן", 13, self.MUTED).grid(
+        self._label(pitch, "לחץ על עמדה לבחירת שחקן, או על שחקן להחלפה ובחירת קפטן", 13, self.MUTED).grid(
             row=2, column=0, sticky="e", padx=10, pady=4
         )
-
-    def _matching_players(self):
-        query = self.search.get().strip().casefold()
-        position = self.filter.get()
-        return sorted(
-            (row for row in self.draft.players.values()
-             if (position == "ALL" or row["position"] == position)
-             and any(query in value.casefold() for value in
-                     (player_name(row), player_club(row), row["name"], row["club"]))),
-            key=lambda row: player_name(row).casefold(),
-        )
-
-    def _reset_market(self):
-        self._page = 0
-        self._render_market()
-
-    def _change_page(self, delta):
-        if not self._busy:
-            self._page += delta
-            self._render_market()
-
-    def _render_market(self):
-        rows = self._matching_players()
-        pages = max(1, (len(rows) + self.PAGE_SIZE - 1) // self.PAGE_SIZE)
-        self._page = max(0, min(self._page, pages - 1))
-        self.page_label.configure(text=f"{self._page + 1}/{pages}   ·   {len(rows)}")
-        self.previous.configure(state="normal" if self._page and not self._busy else "disabled")
-        self.next.configure(state="normal" if self._page + 1 < pages and not self._busy else "disabled")
-        for widget in self.market_rows.winfo_children():
-            widget.destroy()
-        self._market_buttons = {}
-        for player in rows[self._page * self.PAGE_SIZE:(self._page + 1) * self.PAGE_SIZE]:
-            row = ctk.CTkFrame(self.market_rows, fg_color=self.INK, corner_radius=2)
-            row.pack(fill="x", pady=2)
-            selected = player["player_id"] in self.draft.player_ids
-            button = ctk.CTkButton(
-                row, text="✓" if selected else "+", width=29, height=29, corner_radius=3,
-                fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK,
-                state="disabled" if selected or self._busy else "normal",
-                command=lambda key=player["player_id"]: self._add(key),
-            )
-            button.pack(side="left", padx=5)
-            self._market_buttons[player["player_id"]] = button
-            self._label(row, f"{player['price_millions']}M", 12, self.ACID, True).pack(side="left")
-            names = ctk.CTkFrame(row, fg_color="transparent")
-            names.pack(side="right", fill="x", expand=True, padx=5)
-            self._label(names, player_name(player), 13, self.WHITE, True).pack(anchor="e")
-            self._label(names, f"{player_club(player)} · {player['position']}", 10, self.MUTED).pack(anchor="e")
-        if not rows:
-            self._label(self.market_rows, "לא נמצאו שחקנים", 13, self.MUTED).pack(pady=18)
-
-    def _update_market_buttons(self):
-        if not hasattr(self, "_market_buttons"):
-            self._render_market()
-            return
-        for key, button in self._market_buttons.items():
-            selected = key in self.draft.player_ids
-            button.configure(text="✓" if selected else "+", state="disabled" if selected or self._busy else "normal")
 
     def _draw_pitch(self):
         width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
         if width < 10 or height < 10:
             return
         self.canvas.delete("all")
-        if self._pitch_size != (width, height):
-            self._pitch_image = ImageTk.PhotoImage(self._pitch_source.resize((width, height), Image.Resampling.LANCZOS))
-            self._pitch_size = (width, height)
-        self.canvas.create_image(0, 0, anchor="nw", image=self._pitch_image)
+        pitch_width = min(width, int(height * 2.45))
+        left = (width - pitch_width) / 2
+        if self._pitch_size != (pitch_width, height):
+            self._pitch_image = ImageTk.PhotoImage(self._pitch_source.resize((pitch_width, height), Image.Resampling.LANCZOS))
+            self._pitch_size = (pitch_width, height)
+        self.canvas.create_image(left, 0, anchor="nw", image=self._pitch_image)
         limits = self.draft.limits()
         for position, y_fraction, span in (("FWD", .20, .55), ("MID", .40, .69),
                                            ("DEF", .62, .82), ("GK", .83, .50)):
@@ -300,7 +335,7 @@ class SquadScreen(ctk.CTkFrame):
             for index in range(count):
                 fraction = .5 if count == 1 else .5 - span / 2 + span * index / (count - 1)
                 key = selected[index] if index < len(selected) else None
-                self._draw_slot(width * fraction, height * y_fraction, position, key, width, height, index)
+                self._draw_slot(left + pitch_width * fraction, height * y_fraction, position, key, pitch_width, height, index)
 
     def _draw_slot(self, x, y, position, key, width, height, index):
         canvas = self.canvas
@@ -310,7 +345,7 @@ class SquadScreen(ctk.CTkFrame):
             canvas.create_oval(x-size, y-size, x+size, y+size, fill="#153623", outline="#BDD768", width=2, tags=tag)
             canvas.create_text(x, y, text="+", fill=self.ACID, font=("Segoe UI", 18, "bold"), tags=tag)
             canvas.create_text(x, y+size+9, text=position, fill="white", font=("Segoe UI", 9, "bold"), tags=tag)
-            canvas.tag_bind(tag, "<Button-1>", lambda event, pos=position: self._filter_position(pos))
+            canvas.tag_bind(tag, "<Button-1>", lambda event, pos=position: self._open_market(pos))
             return
         player = self.draft.players[key]
         color = self.CLUB_COLORS.get(player["club"], "#4169AA")
@@ -333,22 +368,82 @@ class SquadScreen(ctk.CTkFrame):
         if key == self.draft.captain_id:
             canvas.create_oval(x-size-8, y-size-8, x-size+12, y-size+12, fill=self.ACID, outline=self.INK, tags=tag)
             canvas.create_text(x-size+2, y-size+2, text="C", fill=self.INK, font=("Segoe UI", 10, "bold"), tags=tag)
-        remove_tag = f"remove-{position}-{index}"
-        canvas.create_oval(x+size-8, y-size-8, x+size+12, y-size+12, fill="#C64448", outline="white", tags=remove_tag)
-        canvas.create_text(x+size+2, y-size+2, text="×", fill="white", font=("Segoe UI", 12, "bold"), tags=remove_tag)
-        canvas.tag_bind(tag, "<Button-1>", lambda event, pid=key: self._captain(pid))
-        canvas.tag_bind(remove_tag, "<Button-1>", lambda event, pid=key: self._remove(pid))
+        canvas.tag_bind(tag, "<Button-1>", lambda event, pid=key: self._open_player_actions(pid))
 
-    def _filter_position(self, position):
+    def _close_dialog(self):
+        if self._dialog is not None:
+            self._dialog.destroy()
+            self._dialog = None
+
+    def _show_dialog(self, dialog):
+        self._dialog = dialog
+        dialog.update_idletasks()
+        parent = self.winfo_toplevel()
+        x = parent.winfo_rootx() + max(0, (parent.winfo_width() - dialog.winfo_width()) // 2)
+        y = parent.winfo_rooty() + max(0, (parent.winfo_height() - dialog.winfo_height()) // 2)
+        x = min(x, max(0, parent.winfo_screenwidth() - dialog.winfo_width() - 20))
+        y = min(y, max(0, parent.winfo_screenheight() - dialog.winfo_height() - 90))
+        dialog.geometry(f"+{x}+{y}")
+        dialog.grab_set()
+        dialog.lift()
+
+    def _open_market(self, position, outgoing=None):
         if not self._busy:
-            self.filter.set(position)
-            self._reset_market()
+            self._close_dialog()
+            self._show_dialog(TransferMarket(self, position, outgoing))
+
+    def _open_player_actions(self, key):
+        if self._busy:
+            return
+        self._close_dialog()
+        player = self.draft.players[key]
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("פעולות שחקן")
+        dialog.geometry("390x320")
+        dialog.resizable(False, False)
+        dialog.configure(fg_color=self.INK)
+        dialog.transient(self.winfo_toplevel())
+        dialog.protocol("WM_DELETE_WINDOW", self._close_dialog)
+        self._label(dialog, player_name(player), 24, self.WHITE, True).pack(pady=(24, 2))
+        self._label(dialog, f"{player_club(player)} · {player['price_millions']}M", 14, self.MUTED).pack(pady=(0, 18))
+        dialog.replace_button = ctk.CTkButton(
+            dialog, text="החלפת שחקן", height=42, fg_color=self.ACID,
+            hover_color="#C9DA30", text_color=self.INK, font=("Segoe UI", 16, "bold"),
+            command=lambda: self._open_market(player["position"], key),
+        )
+        dialog.replace_button.pack(fill="x", padx=24, pady=5)
+        dialog.captain_button = ctk.CTkButton(
+            dialog, text="בחר כקפטן" if key != self.draft.captain_id else "הקפטן הנוכחי",
+            height=42, fg_color=self.PANEL, hover_color=self.LINE,
+            command=lambda: (self._captain(key), self._close_dialog()),
+        )
+        dialog.captain_button.pack(fill="x", padx=24, pady=5)
+        ctk.CTkButton(
+            dialog, text="הסר שחקן", height=36, fg_color="transparent",
+            border_width=1, border_color=self.LINE, hover_color=self.PANEL,
+            command=lambda: (self._remove(key), self._close_dialog()),
+        ).pack(fill="x", padx=24, pady=5)
+        self._show_dialog(dialog)
+
+    def _apply_transfer(self, incoming, outgoing=None):
+        if self._busy:
+            return
+        try:
+            if outgoing is None:
+                self.draft.add(incoming)
+            else:
+                self.draft.replace(outgoing, incoming)
+        except ValueError as error:
+            self.show_error(str(error))
+            return
+        self._close_dialog()
+        self._refresh()
+        self.status.configure(text="השחקן הוחלף" if outgoing else "השחקן נוסף להרכב", text_color=self.ACID)
 
     def _refresh(self):
         self.budget.configure(text=f"{self.draft.remaining}M")
         self.count.configure(text=f"{len(self.draft.player_ids)}/11")
         self._draw_pitch()
-        self._update_market_buttons()
 
     def _formation_changed(self, formation):
         if self._busy:
@@ -361,17 +456,6 @@ class SquadScreen(ctk.CTkFrame):
             return
         self._refresh()
         self.status.configure(text="המערך עודכן", text_color=self.MUTED)
-
-    def _add(self, key):
-        if self._busy:
-            return
-        try:
-            self.draft.add(key)
-        except ValueError as error:
-            self.show_error(str(error))
-            return
-        self._refresh()
-        self.status.configure(text="השחקן נוסף להרכב", text_color=self.MUTED)
 
     def _remove(self, key):
         if not self._busy:
@@ -405,16 +489,15 @@ class SquadScreen(ctk.CTkFrame):
                               text_color=self.ACID)
 
     def saved(self, total):
-        self.status.configure(text=f"ההרכב נשמר · עלות {total}M", text_color=self.ACID)
+        self.status.configure(text=f"ההרכב נשמר · עלות: {total} מיליון", text_color=self.ACID)
 
     def show_error(self, error):
         self.status.configure(text=error, text_color="#FFB0A8")
 
     def set_busy(self, busy):
         self._busy = busy
-        for widget in (self.search, self.filter, self.formation, self.home_button, self.logout_button,
+        for widget in (self.formation, self.home_button, self.logout_button,
                        self.load_button, self.save_button):
             widget.configure(state="disabled" if busy else "normal")
-        self._render_market()
         if busy:
             self.status.configure(text="מתחבר לשרת…", text_color=self.MUTED)

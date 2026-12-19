@@ -49,3 +49,29 @@ class SquadDraftTests(unittest.TestCase):
         self.assertEqual(draft.remaining, 0)
         with self.assertRaises(ValueError):
             draft.add("6")
+
+    def test_replacement_uses_sale_price_and_is_atomic(self):
+        players = [
+            {"player_id": "old", "position": "GK", "club_id": "a", "price_millions": 20},
+            {"player_id": "new", "position": "GK", "club_id": "b", "price_millions": 18},
+            {"player_id": "wrong", "position": "DEF", "club_id": "c", "price_millions": 5},
+        ] + [
+            {"player_id": str(i), "position": "MID", "club_id": str(i), "price_millions": 20}
+            for i in range(4)
+        ]
+        draft = SquadDraft(players)
+        draft.add("old")
+        for i in range(4):
+            draft.add(str(i))
+        draft.set_captain("old")
+        self.assertEqual(draft.remaining, 0)
+        self.assertEqual(draft.available_budget("old"), 20)
+        with self.assertRaises(ValueError):
+            draft.replace("old", "wrong")
+        self.assertIn("old", draft.player_ids)
+        self.assertEqual(draft.captain_id, "old")
+        draft.replace("old", "new")
+        self.assertNotIn("old", draft.player_ids)
+        self.assertIn("new", draft.player_ids)
+        self.assertEqual(draft.remaining, 2)
+        self.assertIsNone(draft.captain_id)
