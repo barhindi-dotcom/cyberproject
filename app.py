@@ -7,6 +7,7 @@ import customtkinter as ctk
 
 from client import Client
 from home_screen import HomeScreen
+from squad_screen import SquadScreen
 
 
 class App(ctk.CTk):
@@ -26,6 +27,8 @@ class App(ctk.CTk):
         self.configure(fg_color=self.BACKGROUND)
         self.client = client
         self.home = None
+        self.squad = None
+        self._page = "login"
         self._busy = False
         self._closing = False
         self._logged_in = False
@@ -177,10 +180,42 @@ class App(ctk.CTk):
         height = min(780, int((self.winfo_screenheight() - 100) / scaling))
         self.minsize(min(880, width), min(580, height))
         self.geometry(f"{width}x{height}")
-        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout)
+        self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad)
         self.home.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self._page = "home"
+
+    def _show_squad(self):
+        if self._busy or not self._logged_in:
+            return
+        self.home.grid_remove()
+        self._page = "squad"
+        if self.squad is None:
+            self.squad = SquadScreen(self, self._login_name, self._return_home,
+                                     self._load_squad, self._save_squad, self._logout)
+            self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
+            self._load_squad()
+        else:
+            self.squad.grid()
+
+    def _return_home(self):
+        if not self._busy and self._logged_in:
+            self.squad.grid_remove()
+            self.home.grid()
+            self._page = "home"
+            self._refresh_home()
+
+    def _load_squad(self):
+        if not self._busy and self._logged_in:
+            self._start_request("load_squad")
+
+    def _save_squad(self, player_ids, captain_id):
+        if not self._busy and self._logged_in:
+            self._start_request("save_squad", player_ids, captain_id)
 
     def _show_login(self):
+        if self.squad is not None:
+            self.squad.destroy()
+            self.squad = None
         if self.home is not None:
             self.home.destroy()
             self.home = None
@@ -188,14 +223,17 @@ class App(ctk.CTk):
         self.geometry("940x640")
         self.brand.grid()
         self.card.grid()
+        self._page = "login"
 
     def _start_request(self, kind, *args):
         self._busy = True
         for widget in (self.mode, self.username, self.password, self.show_password,
                        self.submit_button):
             widget.configure(state="disabled")
-        if self.home is not None:
+        if self._page == "home" and self.home is not None:
             self.home.set_busy(True)
+        elif self._page == "squad" and self.squad is not None:
+            self.squad.set_busy(True)
         self.status.configure(text="Contacting server…", text_color=self.MUTED)
         Thread(target=self._request, args=(kind, *args), daemon=True).start()
         self.after(50, self._poll_result)
@@ -211,6 +249,10 @@ class App(ctk.CTk):
                 response = self.client.register(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
+            elif kind == "load_squad":
+                response = self.client.load_team()
+            elif kind == "save_squad":
+                response = self.client.save_team(*args)
             else:
                 response = self.client.logout()
         except (OSError, ValueError, KeyError, TypeError):
@@ -227,8 +269,10 @@ class App(ctk.CTk):
         for widget in (self.mode, self.username, self.password, self.show_password,
                        self.submit_button):
             widget.configure(state="normal")
-        if self.home is not None:
+        if self._page == "home" and self.home is not None:
             self.home.set_busy(False)
+        elif self._page == "squad" and self.squad is not None:
+            self.squad.set_busy(False)
         if response["ok"] and kind == "login":
             self._logged_in = True
             self.password.delete(0, "end")
@@ -246,9 +290,15 @@ class App(ctk.CTk):
                 self.status.configure(text="You have been logged out.", text_color=self.ACCENT)
         elif response["ok"] and kind == "overview":
             self.home.render(response["overview"])
+        elif response["ok"] and kind == "load_squad":
+            self.squad.render_team(response["team"])
+        elif response["ok"] and kind == "save_squad":
+            self.squad.saved(response["total_millions"])
         else:
             self.password.delete(0, "end")
-            if self.home is not None:
+            if self._page == "squad" and self.squad is not None:
+                self.squad.show_error(response.get("error") or "Request failed.")
+            elif self.home is not None:
                 self.home.show_error(response.get("error") or "Request failed.")
             else:
                 self.status.configure(text=response.get("error") or "Request failed.", text_color=self.ERROR)

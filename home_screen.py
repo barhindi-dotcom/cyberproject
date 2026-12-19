@@ -18,7 +18,7 @@ class HomeScreen(ctk.CTkFrame):
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
 
-    def __init__(self, parent, username, refresh, logout):
+    def __init__(self, parent, username, refresh, logout, open_squad=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self._player_names = {player["player_id"]: player["name"] for player in read_players()}
         self.grid_columnconfigure(0, weight=1)
@@ -30,6 +30,14 @@ class HomeScreen(ctk.CTkFrame):
             side="right", padx=(16, 24), pady=14
         )
         for title in ("בית", "הרכב", "ליגות", "תוצאות"):
+            if title == "הרכב" and open_squad is not None:
+                self.squad_button = ctk.CTkButton(
+                    header, text=title, command=open_squad, width=76, height=36,
+                    fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE,
+                    font=("Segoe UI", 17, "bold"), corner_radius=2,
+                )
+                self.squad_button.pack(side="right", padx=10)
+                continue
             tab = self._label(header, title, 17, self.INK if title == "בית" else self.MUTED, bold=True)
             if title == "בית":
                 tab.configure(fg_color=self.ACID, corner_radius=2, width=76, anchor="center", height=36)
@@ -183,6 +191,8 @@ class HomeScreen(ctk.CTkFrame):
     def set_busy(self, busy):
         self.refresh_button.configure(state="disabled" if busy else "normal")
         self.logout_button.configure(state="disabled" if busy else "normal")
+        if hasattr(self, "squad_button"):
+            self.squad_button.configure(state="disabled" if busy else "normal")
         if busy:
             self.status.configure(text="טוען נתונים…", text_color=self.MUTED)
 
