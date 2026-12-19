@@ -7,7 +7,7 @@ from pathlib import Path
 import customtkinter as ctk
 from PIL import Image, ImageTk
 
-from client import read_players
+from client import player_club, player_name, read_players
 from fantasy_team import FantasyTeam
 
 
@@ -231,8 +231,9 @@ class SquadScreen(ctk.CTkFrame):
         return sorted(
             (row for row in self.draft.players.values()
              if (position == "ALL" or row["position"] == position)
-             and (query in row["name"].casefold() or query in row["club"].casefold())),
-            key=lambda row: row["name"].casefold(),
+             and any(query in value.casefold() for value in
+                     (player_name(row), player_club(row), row["name"], row["club"]))),
+            key=lambda row: player_name(row).casefold(),
         )
 
     def _reset_market(self):
@@ -269,8 +270,8 @@ class SquadScreen(ctk.CTkFrame):
             self._label(row, f"{player['price_millions']}M", 12, self.ACID, True).pack(side="left")
             names = ctk.CTkFrame(row, fg_color="transparent")
             names.pack(side="right", fill="x", expand=True, padx=5)
-            self._label(names, player["name"], 13, self.WHITE, True).pack(anchor="e")
-            self._label(names, f"{player['club']} · {player['position']}", 10, self.MUTED).pack(anchor="e")
+            self._label(names, player_name(player), 13, self.WHITE, True).pack(anchor="e")
+            self._label(names, f"{player_club(player)} · {player['position']}", 10, self.MUTED).pack(anchor="e")
         if not rows:
             self._label(self.market_rows, "לא נמצאו שחקנים", 13, self.MUTED).pack(pady=18)
 
@@ -322,7 +323,8 @@ class SquadScreen(ctk.CTkFrame):
         canvas.create_text(x, y-1, text=position, fill="#102027" if color.startswith("#F") or color.startswith("#E") else "white",
                            font=("Segoe UI", 9, "bold"), tags=tag)
         label_width = min(105, width * .16)
-        name = player["name"] if len(player["name"]) <= 17 else player["name"][:16] + "…"
+        display_name = player_name(player)
+        name = display_name if len(display_name) <= 17 else display_name[:16] + "…"
         canvas.create_rectangle(x-label_width/2, y+size*.8, x+label_width/2, y+size*.8+19,
                                 fill=self.INK, outline=self.LINE, tags=tag)
         canvas.create_text(x, y+size*.8+9, text=name, fill="white", font=("Segoe UI", 9, "bold"), tags=tag)
@@ -381,7 +383,7 @@ class SquadScreen(ctk.CTkFrame):
         if not self._busy:
             self.draft.set_captain(key)
             self._draw_pitch()
-            self.status.configure(text=f"קפטן: {self.draft.players[key]['name']}", text_color=self.ACID)
+            self.status.configure(text=f"קפטן: {player_name(self.draft.players[key])}", text_color=self.ACID)
 
     def _submit(self):
         if self._busy:

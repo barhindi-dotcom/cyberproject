@@ -96,12 +96,20 @@ def read_players():
         return json.load(catalog)["players"]
 
 
+def player_name(player):
+    return player.get("name_he") or player["name"]
+
+
+def player_club(player):
+    return player.get("club_he") or player["club"]
+
+
 def choose_team(client, save=False):
     by_number = dict(enumerate(read_players(), start=1))
 
     for number, player in by_number.items():
         print(
-            f"{number:2}. {player['name']} | {player['club']} | "
+            f"{number:2}. {player_name(player)} | {player_club(player)} | "
             f"{player['position']} | {player['price_millions']} million"
         )
 
@@ -132,7 +140,7 @@ def show_saved_team(client):
         print("No saved team yet.")
         return
 
-    names = {player["player_id"]: player["name"] for player in read_players()}
+    names = {player["player_id"]: player_name(player) for player in read_players()}
     print("Saved lineup:")
     for player_id in team["player_ids"]:
         print(f"- {names.get(player_id, player_id)}")
@@ -148,7 +156,7 @@ def show_round_score(client, season, round_number):
     if score is None:
         print("No locked lineup for this round.")
         return
-    names = {player["player_id"]: player["name"] for player in read_players()}
+    names = {player["player_id"]: player_name(player) for player in read_players()}
     for player_id, points in score["player_points"].items():
         captain = " (captain x2)" if player_id == score["captain_id"] else ""
         print(f"{names.get(player_id, player_id)}{captain}: {points}")

@@ -7,7 +7,7 @@ import tkinter as tk
 import customtkinter as ctk
 from PIL import Image, ImageOps, ImageTk
 
-from client import read_players
+from client import player_name, read_players
 
 
 class HomeScreen(ctk.CTkFrame):
@@ -20,7 +20,7 @@ class HomeScreen(ctk.CTkFrame):
 
     def __init__(self, parent, username, refresh, logout, open_squad=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
-        self._player_names = {player["player_id"]: player["name"] for player in read_players()}
+        self._player_names = {player["player_id"]: player_name(player) for player in read_players()}
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
