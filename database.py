@@ -10,7 +10,6 @@ from pathlib import Path
 from time import time
 
 from protocol import LEAGUE_PAGE_SIZE
-from email_service import normalize_email
 
 
 def hash_password(password_bytes, salt):
@@ -42,17 +41,23 @@ class Database:
                     password_hash BLOB NOT NULL,
                     team_name TEXT,
                     email TEXT COLLATE NOCASE,
-                    registration_pending INTEGER NOT NULL DEFAULT 0
+                    registration_pending INTEGER NOT NULL DEFAULT 0,
+                    google_sub TEXT,
+                    password_enabled INTEGER NOT NULL DEFAULT 1
                 )
             """)
             user_columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
             for column, definition in (
                 ("team_name", "TEXT"), ("email", "TEXT COLLATE NOCASE"),
                 ("registration_pending", "INTEGER NOT NULL DEFAULT 0"),
+                ("google_sub", "TEXT"), ("password_enabled", "INTEGER NOT NULL DEFAULT 1"),
             ):
                 if column not in user_columns:
                     connection.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
             connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS unique_user_email ON users(email COLLATE NOCASE)")
+            connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS unique_google_sub ON users(google_sub)")
+            # Previous email-code registrations now use the regular password flow.
+            connection.execute("UPDATE users SET registration_pending = 0 WHERE registration_pending = 1")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS user_teams (
                     user_id INTEGER PRIMARY KEY REFERENCES users(id),
@@ -117,15 +122,6 @@ class Database:
                     user_id INTEGER NOT NULL REFERENCES users(id),
                     PRIMARY KEY (league_id, user_id)
                 );
-                CREATE TABLE IF NOT EXISTS email_verifications (
-                    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-                    email TEXT NOT NULL COLLATE NOCASE UNIQUE,
-                    salt BLOB NOT NULL,
-                    code_hash BLOB NOT NULL,
-                    sent_at REAL NOT NULL,
-                    expires_at REAL NOT NULL,
-                    attempts INTEGER NOT NULL DEFAULT 0
-                );
                 CREATE TABLE IF NOT EXISTS login_attempts (
                     username TEXT PRIMARY KEY,
                     failures INTEGER NOT NULL,
@@ -150,102 +146,48 @@ class Database:
             )
             return result.rowcount == 1
 
-    def _expire_email_reservations(self, connection, now):
-        """Release email reservations after 24 hours without deleting accounts."""
-        connection.execute("DELETE FROM email_verifications WHERE sent_at <= ?", (now - 86400,))
-
-    @staticmethod
-    def _check_email_available(connection, email, user_id=None):
-        if connection.execute("SELECT 1 FROM users WHERE email = ? COLLATE NOCASE", (email,)).fetchone():
-            raise ValueError("Email is already registered.")
-        reserved = connection.execute("""
-            SELECT user_id FROM email_verifications WHERE email = ? COLLATE NOCASE
-        """, (email,)).fetchone()
-        if reserved is not None and reserved[0] != user_id:
-            raise ValueError("Email is already registered or awaiting verification.")
-
-    def register_pending(self, username, email, password_salt, password_hash, code_salt, code_hash, *, now=None):
-        email = normalize_email(email)
-        now = time() if now is None else now
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            connection.execute("PRAGMA foreign_keys = ON")
-            connection.execute("BEGIN IMMEDIATE")
-            self._expire_email_reservations(connection, now)
-            if connection.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
-                raise ValueError("Username already exists. Sign in to continue verification if needed.")
-            self._check_email_available(connection, email)
-            user_id = connection.execute("""
-                INSERT INTO users (username, salt, password_hash, registration_pending)
-                VALUES (?, ?, ?, 1)
-            """, (username, password_salt, password_hash)).lastrowid
-            connection.execute("""
-                INSERT INTO email_verifications (user_id, email, salt, code_hash, sent_at, expires_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (user_id, email, code_salt, code_hash, now, now + 600))
-            return user_id
-
-    def issue_email_code(self, user_id, code_salt, code_hash, email=None, *, now=None):
-        now = time() if now is None else now
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            connection.execute("PRAGMA foreign_keys = ON")
-            connection.execute("BEGIN IMMEDIATE")
-            self._expire_email_reservations(connection, now)
-            account = connection.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
-            if account is None:
-                raise ValueError("Account not found.")
-            if account[0] is not None:
-                raise ValueError("This account already has a verified email.")
-            previous = connection.execute("""
-                SELECT email, sent_at FROM email_verifications WHERE user_id = ?
-            """, (user_id,)).fetchone()
-            if previous and now < previous[1] + 60:
-                raise ValueError("Wait one minute before requesting another code.")
-            if email is None:
-                if previous is None:
-                    raise ValueError("No email is awaiting verification. Use Link email to request a new code.")
-                email = previous[0]
-            email = normalize_email(email)
-            self._check_email_available(connection, email, user_id)
-            connection.execute("""
-                INSERT INTO email_verifications (user_id, email, salt, code_hash, sent_at, expires_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, salt = excluded.salt,
-                    code_hash = excluded.code_hash, sent_at = excluded.sent_at,
-                    expires_at = excluded.expires_at, attempts = 0
-            """, (user_id, email, code_salt, code_hash, now, now + 600))
-            return email
-
-    def verify_email_code(self, user_id, code, *, now=None):
-        now = time() if now is None else now
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            connection.execute("BEGIN IMMEDIATE")
-            record = connection.execute("""
-                SELECT email, salt, code_hash, expires_at, attempts FROM email_verifications WHERE user_id = ?
-            """, (user_id,)).fetchone()
-            if record is None:
-                return "No email is awaiting verification."
-            email, salt, digest, expires_at, attempts = record
-            if now >= expires_at:
-                return "Verification code expired. Request a new code."
-            if attempts >= 5:
-                return "Too many incorrect codes. Request a new code."
-            if not hmac.compare_digest(hash_password(code.encode("ascii"), salt), digest):
-                connection.execute("UPDATE email_verifications SET attempts = attempts + 1 WHERE user_id = ?", (user_id,))
-                return "Incorrect verification code."
-            connection.execute("""
-                UPDATE users SET email = ?, registration_pending = 0 WHERE id = ?
-            """, (email, user_id))
-            connection.execute("DELETE FROM email_verifications WHERE user_id = ?", (user_id,))
-            return None
-
-    def account_identity(self, user_id):
+    def account_username(self, user_id):
         with closing(sqlite3.connect(self.path)) as connection:
-            row = connection.execute("""
-                SELECT username, registration_pending FROM users WHERE id = ?
-            """, (user_id,)).fetchone()
+            row = connection.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()
         if row is None:
             raise ValueError("Account not found.")
-        return row
+        return row[0]
+
+    def google_account(self, subject):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("SELECT id FROM users WHERE google_sub = ?", (subject,)).fetchone()
+        return row[0] if row else None
+
+    def google_email_in_use(self, email):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return connection.execute("SELECT 1 FROM users WHERE email = ? COLLATE NOCASE", (email,)).fetchone() is not None
+
+    def create_google_user(self, username, subject, email):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute("SELECT 1 FROM users WHERE google_sub = ?", (subject,)).fetchone():
+                raise ValueError("This Google account is already connected. Sign in again.")
+            if connection.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
+                raise ValueError("Username already exists. Choose another or link your existing account.")
+            if connection.execute("SELECT 1 FROM users WHERE email = ? COLLATE NOCASE", (email,)).fetchone():
+                raise ValueError("An account already uses this email. Link it with its username and password.")
+            result = connection.execute("""
+                INSERT INTO users (username, salt, password_hash, email, google_sub, password_enabled)
+                VALUES (?, ?, ?, ?, ?, 0)
+            """, (username, secrets.token_bytes(16), secrets.token_bytes(32), email, subject))
+            return result.lastrowid
+
+    def link_google_user(self, user_id, subject, email):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            account = connection.execute("SELECT google_sub FROM users WHERE id = ?", (user_id,)).fetchone()
+            if account is None or account[0] is not None:
+                raise ValueError("This fantasy account is already connected to Google.")
+            if connection.execute("SELECT 1 FROM users WHERE google_sub = ? OR (email = ? COLLATE NOCASE AND id != ?)",
+                                  (subject, email, user_id)).fetchone():
+                raise ValueError("This Google account or email is already connected to another fantasy account.")
+            connection.execute("UPDATE users SET google_sub = ?, email = ? WHERE id = ?", (subject, email, user_id))
+            return user_id
 
     def find_user(self, username):
         with closing(sqlite3.connect(self.path)) as connection:
@@ -277,10 +219,9 @@ class Database:
             current = time() if now is None else now
             connection.execute("DELETE FROM login_attempts WHERE expires_at <= ?", (current,))
             user = connection.execute("""
-                SELECT id, salt, password_hash, username FROM users
-                WHERE username = ? OR email = ? COLLATE NOCASE
-            """, (username, username)).fetchone()
-            # Email aliases and usernames share the same account lockout counter.
+                SELECT id, salt, password_hash, username, password_enabled FROM users
+                WHERE username = ?
+            """, (username,)).fetchone()
             username = user[3] if user else username.casefold()
             attempt = connection.execute(
                 "SELECT failures FROM login_attempts WHERE username = ?", (username,)
@@ -291,7 +232,7 @@ class Database:
 
             salt = user[1] if user else secrets.token_bytes(16)
             candidate = hash_password(password_bytes if password_bytes is not None else b"", salt)
-            if user is not None and password_bytes is not None and hmac.compare_digest(candidate, user[2]):
+            if user is not None and user[4] and password_bytes is not None and hmac.compare_digest(candidate, user[2]):
                 connection.execute("DELETE FROM login_attempts WHERE username = ?", (username,))
                 return user[0], False
 

@@ -4,3 +4,5 @@ __pycache__/
 /certs/
 /security.log*
 /.venv/
+
+/.google-oauth-client.json

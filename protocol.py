@@ -9,10 +9,11 @@ LEAGUE_PAGE_SIZE = 10
 
 # Each operation defines the required and optional JSON fields.
 REQUEST_FIELDS = {
-    "register": ({"username": str, "password": str, "email": str}, {}),
-    "request_email": ({"username": str, "password": str, "email": str}, {}),
-    "resend_email": ({"username": str, "password": str}, {}),
-    "verify_email": ({"username": str, "password": str, "code": str}, {}),
+    "register": ({"username": str, "password": str}, {}),
+    "google_begin": ({"port": int}, {}),
+    "google_finish": ({"state": str, "code": str}, {}),
+    "google_create": ({"ticket": str, "username": str}, {}),
+    "google_link": ({"ticket": str, "username": str, "password": str}, {}),
     "login": ({"username": str, "password": str}, {}),
     "logout": ({"token": str}, {}),
     "validate_team": ({"player_ids": list, "captain_id": str}, {}),
@@ -67,6 +68,8 @@ def validate_request(message):
     for field, expected_type in {**required, **optional}.items():
         if field in message and type(message[field]) is not expected_type:
             raise ValueError(f"Invalid type for {field}.")
+    if "ticket" in message and not 1 <= len(message["ticket"]) <= 128:
+        raise ValueError("Invalid Google account-setup ticket.")
     if "token" in message and not 1 <= len(message["token"]) <= 128:
         raise ValueError("Invalid session token.")
     if "player_ids" in message:

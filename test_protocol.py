@@ -16,7 +16,6 @@ class ProtocolTests(unittest.TestCase):
     def setUp(self):
         self.server = Server.__new__(Server)
         self.server.database = Mock()
-        self.server._mail_sender = Mock()
         self.server.security_log = Mock()
 
     def test_malformed_frames_are_rejected(self):
@@ -37,6 +36,9 @@ class ProtocolTests(unittest.TestCase):
             [], {"action": []}, {"action": "unknown"},
             {"action": "login", "username": "alpha"},
             {"action": "login", "username": "alpha", "password": []},
+            {"action": "register", "username": "alpha", "password": "Good1234", "email": "old@example.com"},
+            {"action": "google_begin", "port": True},
+            {"action": "google_create", "ticket": {}, "username": "alpha"},
             {"action": "load_team", "token": {}},
             {"action": "load_team", "token": "abc", "user_id": 2},
             {"action": "list_leagues", "token": "abc", "offset": True},
@@ -51,7 +53,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_normal_requests_validate(self):
         players = [f"p{i}" for i in range(11)]
-        validate_request({"action": "register", "username": "alpha", "password": "Good1234", "email": "alpha@example.com"})
+        validate_request({"action": "register", "username": "alpha", "password": "Good1234"})
         validate_request({"action": "save_team", "token": "abc", "player_ids": players, "captain_id": "p0"})
         validate_request({"action": "league_table", "token": "abc", "code": "ABCDEF123456", "offset": 0})
 
@@ -61,12 +63,12 @@ class ProtocolTests(unittest.TestCase):
             self.server.database = Database(path)
 
             def register(username):
-                request = {"action": "register", "username": username, "password": "Test1234", "email": "same@example.com"}
+                request = {"action": "register", "username": username, "password": "Test1234"}
                 return json.loads(self.server._reply((json.dumps(request) + "\n").encode()))
 
             with ThreadPoolExecutor(max_workers=2) as executor:
                 results = list(executor.map(register, ("Example", "example")))
             self.assertEqual(sum(result["ok"] for result in results), 1)
-            self.assertIn({"ok": False, "error": "Username already exists. Sign in to continue verification if needed."}, results)
+            self.assertIn({"ok": False, "error": "Username already exists."}, results)
             with closing(sqlite3.connect(path)) as connection:
                 self.assertEqual(connection.execute("SELECT username FROM users").fetchall(), [("example",)])

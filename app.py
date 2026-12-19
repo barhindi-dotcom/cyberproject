@@ -1,7 +1,7 @@
 """Desktop sign-in and registration screen for Fantasy XI."""
 
 from queue import Empty, Queue
-from threading import Thread
+from threading import Event, Thread
 
 import customtkinter as ctk
 
@@ -33,7 +33,8 @@ class App(ctk.CTk):
         self.leagues = None
         self.results = None
         self.team_name_dialog = None
-        self.verification_dialog = None
+        self.google_setup_dialog = None
+        self._google_cancel = Event()
         self._page = "login"
         self._busy = False
         self._closing = False
@@ -86,7 +87,7 @@ class App(ctk.CTk):
         self.form.pack(fill="x")
 
         self.mode = ctk.CTkSegmentedButton(
-            self.form, values=["Sign in", "Create account", "Link email"], command=self._change_mode,
+            self.form, values=["Sign in", "Create account"], command=self._change_mode,
             height=40, corner_radius=10, font=("Segoe UI", 13, "bold"),
             fg_color=self.FIELD, selected_color="#40536A",
             selected_hover_color="#4B6079", unselected_color=self.FIELD,
@@ -105,9 +106,7 @@ class App(ctk.CTk):
         )
         self.subtitle.pack(fill="x", pady=(4, 22))
 
-        self.username_caption, self.username = self._entry(self.form, "Username or email", "Enter username or email")
-        self.email_group = ctk.CTkFrame(self.form, fg_color="transparent")
-        _, self.email = self._entry(self.email_group, "Email address", "Enter email address")
+        self.username_caption, self.username = self._entry(self.form, "Username", "Enter username")
         _, self.password = self._entry(self.form, "Password", "Enter password", show="•")
         self.show_password = ctk.CTkCheckBox(
             self.form, text="Show password", command=self._toggle_password,
@@ -122,6 +121,16 @@ class App(ctk.CTk):
             hover_color="#C9DA30", text_color=self.BACKGROUND,
         )
         self.submit_button.pack(fill="x")
+        self.google_button = ctk.CTkButton(
+            self.form, text="Continue with Google", command=self._google_sign_in, height=44,
+            corner_radius=8, fg_color="#F5F7FA", hover_color="#DCE3ED", text_color="#202124",
+            font=("Segoe UI", 15, "bold"),
+        )
+        self.google_button.pack(fill="x", pady=(12, 0))
+        self.cancel_google_button = ctk.CTkButton(
+            self.form, text="Cancel Google sign-in", command=self._google_cancel.set,
+            fg_color="transparent", hover_color=self.FIELD, text_color=self.MUTED,
+        )
 
         self.status = ctk.CTkLabel(
             content, text="", font=("Segoe UI", 13), text_color=self.MUTED,
@@ -150,24 +159,12 @@ class App(ctk.CTk):
             return
         if mode == "Create account":
             self.heading.configure(text="Create your account")
-            self.subtitle.configure(text="Choose a username, email and an 8–12 character password with a letter and digit.")
+            self.subtitle.configure(text="Choose a username and an 8–12 character password with a letter and digit.")
             self.submit_button.configure(text="Create account")
-        elif mode == "Link email":
-            self.heading.configure(text="Link your email")
-            self.subtitle.configure(text="Enter your existing username, password and the email you want to verify.")
-            self.submit_button.configure(text="Send verification code")
         else:
             self.heading.configure(text="Welcome back")
-            self.subtitle.configure(text="Sign in with your username or verified email.")
+            self.subtitle.configure(text="Sign in with your username or Google account.")
             self.submit_button.configure(text="Sign in")
-        if mode == "Sign in":
-            self.username_caption.configure(text="Username or email")
-            self.username.configure(placeholder_text="Enter username or email")
-            self.email_group.pack_forget()
-        else:
-            self.username_caption.configure(text="Username")
-            self.username.configure(placeholder_text="Enter username")
-            self.email_group.pack(fill="x", after=self.username)
         self.password.delete(0, "end")
         self.status.configure(text="")
 
@@ -175,74 +172,74 @@ class App(ctk.CTk):
         self.password.configure(show="" if self.show_password.get() else "•")
 
     def _submit(self):
-        if self._busy or self._logged_in or self.verification_dialog is not None:
+        if self._busy or self._logged_in or self.google_setup_dialog is not None:
             return
         username = self.username.get().strip()
         password = self.password.get()
         if not username or not password:
             self.status.configure(text="Enter your username and password.", text_color=self.ERROR)
             return
-        mode = self.mode.get()
-        if mode == "Sign in":
-            self._start_request("login", username, password)
-        else:
-            email = self.email.get().strip()
-            if not email:
-                self.status.configure(text="Enter your email address.", text_color=self.ERROR)
-                return
-            kind = "register" if mode == "Create account" else "request_email"
-            self._start_request(kind, username, password, email)
+        kind = "register" if self.mode.get() == "Create account" else "login"
+        self._start_request(kind, username, password)
 
-    def _show_email_verification(self, sent):
-        if self.verification_dialog is not None:
-            return
+    def _google_sign_in(self):
+        if not self._busy and not self._logged_in and self.google_setup_dialog is None:
+            self._google_cancel.clear()
+            self._start_request("google_login", self._google_cancel)
+            self.cancel_google_button.pack(fill="x", pady=(4, 0))
+            self.status.configure(text="Complete Google sign-in in your browser.", text_color=self.MUTED)
+
+    def _show_google_setup(self, ticket, link_required):
         dialog = ctk.CTkToplevel(self)
-        self.verification_dialog = dialog
-        dialog.title("Verify your email")
-        dialog.geometry("430x310")
-        dialog.resizable(False, False)
+        self.google_setup_dialog = dialog
+        dialog.title("Set up Google account")
+        dialog.geometry("420x350")
         dialog.configure(fg_color=self.PANEL)
         dialog.transient(self)
         dialog.grab_set()
-        ctk.CTkLabel(dialog, text="Verify your email", font=("Segoe UI", 24, "bold"),
-                     text_color=self.ACCENT).pack(pady=(20, 8))
-        ctk.CTkLabel(dialog, text="Enter the six-digit code sent to your email. It expires after 10 minutes.",
-                     wraplength=345, text_color=self.MUTED).pack()
-        self.verification_code = ctk.CTkEntry(dialog, width=200, height=42, justify="center",
-                                               placeholder_text="000000", font=("Segoe UI", 21, "bold"))
-        self.verification_code.pack(pady=12)
-        self.verification_status = ctk.CTkLabel(dialog, text="", wraplength=350, text_color=self.MUTED)
-        self.verification_status.pack(pady=(0, 5))
-        if sent is False:
-            self.verification_status.configure(text="Delivery failed. You can request a new code in one minute.",
-                                               text_color=self.ERROR)
-        elif sent is None:
-            self.verification_status.configure(text="Enter your previous code or request a new one.")
-        def verify(_event=None):
-            if not self._busy:
-                self._start_request("verify_email", self.username.get().strip(), self.password.get(),
-                                    self.verification_code.get().strip())
-            return "break"
-        def resend():
-            if not self._busy:
-                self._start_request("resend_email", self.username.get().strip(), self.password.get())
-        ctk.CTkButton(dialog, text="Verify", command=verify, fg_color=self.ACCENT,
-                      text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=4)
-        ctk.CTkButton(dialog, text="Send another code", command=resend, fg_color="transparent",
-                      text_color=self.MUTED, hover_color=self.FIELD).pack(pady=3)
-        def close():
-            if not self._busy:
-                self._close_email_verification()
-                self.mode.set("Sign in")
-                self._change_mode("Sign in")
-        dialog.protocol("WM_DELETE_WINDOW", close)
-        self.verification_code.bind("<Return>", verify)
-        self.verification_code.focus_set()
+        ctk.CTkLabel(dialog, text="Your Fantasy XI account", font=("Segoe UI", 22, "bold"),
+                     text_color=self.ACCENT).pack(pady=(20, 6))
+        if link_required:
+            ctk.CTkLabel(dialog, text="This email is already associated with a fantasy account. Link it using its password.",
+                         wraplength=345, text_color=self.MUTED).pack(pady=5)
+        else:
+            ctk.CTkLabel(dialog, text="Choose a username for your new team or link your existing account.",
+                         wraplength=345, text_color=self.MUTED).pack(pady=5)
+        mode = ctk.CTkSegmentedButton(dialog, values=["New account", "Link existing"])
+        mode.pack(pady=8)
+        mode.set("Link existing" if link_required else "New account")
+        if link_required:
+            mode.configure(state="disabled")
+        username = ctk.CTkEntry(dialog, width=305, height=40, placeholder_text="Username")
+        username.pack(pady=6)
+        password = ctk.CTkEntry(dialog, width=305, height=40, placeholder_text="Existing password", show="•")
+        if link_required:
+            password.pack(pady=6)
+        def change_mode(value):
+            if value == "Link existing":
+                password.pack(after=username, pady=6)
+            else:
+                password.delete(0, "end")
+                password.pack_forget()
+        mode.configure(command=change_mode)
+        self.google_setup_status = ctk.CTkLabel(dialog, text="", wraplength=350, text_color=self.ERROR)
+        self.google_setup_status.pack(pady=5)
+        def submit():
+            if self._busy:
+                return
+            if mode.get() == "Link existing":
+                self._start_request("google_link", ticket, username.get().strip(), password.get())
+            else:
+                self._start_request("google_create", ticket, username.get().strip())
+        ctk.CTkButton(dialog, text="Continue", command=submit, fg_color=self.ACCENT,
+                      text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=8)
+        dialog.protocol("WM_DELETE_WINDOW", lambda: self._close_google_setup() if not self._busy else None)
+        username.focus_set()
 
-    def _close_email_verification(self):
-        if self.verification_dialog is not None:
-            self.verification_dialog.destroy()
-            self.verification_dialog = None
+    def _close_google_setup(self):
+        if self.google_setup_dialog is not None:
+            self.google_setup_dialog.destroy()
+            self.google_setup_dialog = None
 
     def _logout(self):
         if not self._busy and self._logged_in:
@@ -385,8 +382,8 @@ class App(ctk.CTk):
 
     def _start_request(self, kind, *args):
         self._busy = True
-        for widget in (self.mode, self.username, self.email, self.password, self.show_password,
-                       self.submit_button):
+        for widget in (self.mode, self.username, self.password, self.show_password,
+                       self.submit_button, self.google_button):
             widget.configure(state="disabled")
         if self._page == "home" and self.home is not None:
             self.home.set_busy(True)
@@ -407,8 +404,8 @@ class App(ctk.CTk):
             if kind == "login":
                 ok, error = self.client.login(*args)
                 response = {"ok": ok, "error": error, "team_name": self.client.team_name,
-                            "username": self.client.username, "verification_required": self.client.verification_required}
-            elif kind in ("register", "request_email", "verify_email", "resend_email"):
+                            "username": self.client.username}
+            elif kind in ("register", "google_login", "google_create", "google_link"):
                 response = getattr(self.client, kind)(*args)
             elif kind == "set_team_name":
                 response = self.client.set_team_name(*args)
@@ -435,8 +432,8 @@ class App(ctk.CTk):
             self.after(50, self._poll_result)
             return
         self._busy = False
-        for widget in (self.mode, self.username, self.email, self.password, self.show_password,
-                       self.submit_button):
+        for widget in (self.mode, self.username, self.password, self.show_password,
+                       self.submit_button, self.google_button):
             widget.configure(state="normal")
         if self._page == "home" and self.home is not None:
             self.home.set_busy(False)
@@ -446,7 +443,10 @@ class App(ctk.CTk):
             self.leagues.set_busy(False)
         elif self._page == "results":
             self.results.set_busy(False)
-        if response["ok"] and kind == "login":
+        if kind == "google_login":
+            self.cancel_google_button.pack_forget()
+        if response["ok"] and (kind == "login" or kind in ("google_login", "google_create", "google_link") and "token" in response):
+            self._close_google_setup()
             self._logged_in = True
             self._login_name = response["username"]
             self.password.delete(0, "end")
@@ -464,26 +464,15 @@ class App(ctk.CTk):
                     self._refresh_home()
             elif self.team_name_dialog is not None:
                 self.team_name_status.configure(text=response.get("error", "שמירת השם נכשלה"))
-        elif kind == "login" and response.get("verification_required"):
-            self._show_email_verification(None)
-        elif kind in ("register", "request_email") and response["ok"]:
-            self._show_email_verification(response["email_sent"])
-        elif kind == "verify_email":
-            if response["ok"]:
-                self._close_email_verification()
-                self.mode.set("Sign in")
-                self._change_mode("Sign in")
-                self.email.delete(0, "end")
-                self.status.configure(text="Email verified. Sign in with your username or email.", text_color=self.ACCENT)
-            elif self.verification_dialog is not None:
-                self.verification_status.configure(text=response.get("error"), text_color=self.ERROR)
-        elif kind == "resend_email" and self.verification_dialog is not None:
-            if response["ok"] and response["email_sent"]:
-                self.verification_code.delete(0, "end")
-                self.verification_status.configure(text="A new code was sent.", text_color=self.ACCENT)
-            else:
-                self.verification_status.configure(text=response.get("error") or "Email delivery failed. Try again shortly.",
-                                                   text_color=self.ERROR)
+        elif kind == "google_login" and response["ok"] and "setup_ticket" in response:
+            if not self._closing:
+                self._show_google_setup(response["setup_ticket"], response["link_required"])
+        elif kind in ("google_create", "google_link") and self.google_setup_dialog is not None:
+            self.google_setup_status.configure(text=response.get("error", "Could not set up the account."))
+        elif kind == "register" and response["ok"]:
+            self.mode.set("Sign in")
+            self._change_mode("Sign in")
+            self.status.configure(text="Account created. You can sign in now.", text_color=self.ACCENT)
         elif response["ok"] and kind == "logout":
             self._logged_in = False
             if not self._closing:
@@ -520,6 +509,7 @@ class App(ctk.CTk):
 
     def _close_window(self):
         self._closing = True
+        self._google_cancel.set()
         if not self._busy:
             if self._logged_in:
                 self._logout()
