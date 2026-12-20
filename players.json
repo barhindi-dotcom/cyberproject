@@ -589,17 +589,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmsfl1exc7pjmny071it6sm16",
-      "name": "Roei Herman",
-      "name_he": "רועי הרמן",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zjw3ehgylb07j8v9rys6",
       "name": "Sana",
       "name_he": "סאנה",
@@ -666,17 +655,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zk0eehj6lb074czx616v",
-      "name": "James Adeniyi",
-      "name_he": "ג'יימס אדניי",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zk0sehjelb07w91dmtr5",
       "name": "Jubayer Bushnaq",
       "name_he": "ג'ובייר בושנאק",
@@ -691,17 +669,6 @@
       "player_id": "cmri8zkg7ehr6lb07ysjhlb1l",
       "name": "Loai Halaf",
       "name_he": "לואי חילף",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk0lehjalb07ey24lsys",
-      "name": "Mohammad Bdarney",
-      "name_he": "מוחמד בדרני",
       "club_id": "cmri8zijfegzvlb07v2njk69i",
       "club": "Bnei Sakhnin",
       "club_he": "בני סכנין",
@@ -790,17 +757,6 @@
       "player_id": "cmrikynycf6nts1072a6f16mk",
       "name": "Carlitos",
       "name_he": "קרליטוס",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk1xehjslb07yg75c4o9",
-      "name": "David Maicom",
-      "name_he": "דוד מאיקום",
       "club_id": "cmri8zijfegzvlb07v2njk69i",
       "club": "Bnei Sakhnin",
       "club_he": "בני סכנין",
@@ -1029,17 +985,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zjioehaclb073lhb1ut3",
-      "name": "Itay Hemi",
-      "name_he": "איתי חמי",
-      "club_id": "cmri8ziiqegzklb07hl0v66rk",
-      "club": "Hapoel Be'er Sheva",
-      "club_he": "הפועל באר שבע",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zotseiuvlb077zkueoxu",
       "name": "Marco Wolff",
       "name_he": "מרקו וולף",
@@ -1260,17 +1205,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zjuqehgelb0717blyvuk",
-      "name": "Itay Buganim",
-      "name_he": "איתי בוגנים",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cms1b5pe9amnskw067judciqy",
       "name": "Itay Zafrani",
       "name_he": "איתי זפרני",
@@ -1293,17 +1227,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cms1b5pckamnckw06dqeds8ze",
-      "name": "Moetaz Hamad",
-      "name_he": "מועתז חמד",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmw7bmj539pjznp07sac2yffu",
       "name": "Roei Zikri",
       "name_he": "רועי זיקרי",
@@ -1318,17 +1241,6 @@
       "player_id": "cmri8zjujehgalb07w77ctmxs",
       "name": "Roi Zikri",
       "name_he": "רועי זיקרי",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjvyehgwlb07g8inhk4x",
-      "name": "Rotem Hatuel",
-      "name_he": "רותם חטואל",
       "club_id": "cmri8zijweh08lb074t24rjps",
       "club": "Hapoel Haifa",
       "club_he": "הפועל חיפה",
@@ -1378,17 +1290,6 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjtgehfmlb07woh8ihcp",
-      "name": "Ori Levy",
-      "name_he": "אורי לוי",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "GK",
-      "price_millions": 6,
       "squad_status": "active"
     },
     {
@@ -1733,17 +1634,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cms1b5kcnam3qkw06f2syry8q",
-      "name": "Ilay Tovim",
-      "name_he": "עילאי טובים",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zkgrehrilb07g28ychn6",
       "name": "Nadav Zamir",
       "name_he": "נדב זמיר",
@@ -1752,17 +1642,6 @@
       "club_he": "הפועל ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5ka6am3okw067kceauz9",
-      "name": "Avishay Tzuriel",
-      "name_he": "אבישי צוריאל",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "MID",
-      "price_millions": 9,
       "squad_status": "active"
     },
     {
@@ -1802,17 +1681,6 @@
       "player_id": "cmri8zkh0ehrolb07gcztf46c",
       "name": "Ilay Madmon",
       "name_he": "עילאי מדמון",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5k5yam3ekw066ol62miw",
-      "name": "Nati Shafrau",
-      "name_he": "נתי שפרו",
       "club_id": "cmri8zij8egzqlb07rmcsn1tq",
       "club": "Hapoel Jerusalem",
       "club_he": "הפועל ירושלים",
@@ -1898,17 +1766,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zkieehsalb07q3ho4qhp",
-      "name": "Ido Tassa",
-      "name_he": "עידו טסה",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmsfl184q7ottny07jj435m8j",
       "name": "Moshe Meir",
       "name_he": "משה מאיר",
@@ -1923,17 +1780,6 @@
       "player_id": "cmr7fpui42x7brx06kmeiqxrt",
       "name": "Or Israelov",
       "name_he": "אור ישראלוב",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zklcehtslb07ndcnwait",
-      "name": "Roy Ben Navi",
-      "name_he": "רועי בן נביא",
       "club_id": "cmri8zijfegzulb07sw5dhx0h",
       "club": "Hapoel Petah Tikva",
       "club_he": "הפועל פתח תקווה",
@@ -2052,31 +1898,9 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmvxbhl6g2414p707e5xlihq3",
-      "name": "Liran Dayan",
-      "name_he": "לירן דיין",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zkkyehtklb076ilrkvyq",
       "name": "Omer Katz",
       "name_he": "עומר כץ",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zkk5ehtclb07xxsgqwz6",
-      "name": "Shachar Amsalem",
-      "name_he": "שחר אמסלם",
       "club_id": "cmri8zijfegzulb07sw5dhx0h",
       "club": "Hapoel Petah Tikva",
       "club_he": "הפועל פתח תקווה",
@@ -2121,17 +1945,6 @@
       "player_id": "cmri8zk4rehl8lb07j8mhp54v",
       "name": "Karim Kimvuidi",
       "name_he": "כרים קימווידי",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsba50tbl3t8kw061hujzez7",
-      "name": "Majd Dahla",
-      "name_he": "מג'ד דחלה",
       "club_id": "cmri8zijfegzulb07sw5dhx0h",
       "club": "Hapoel Petah Tikva",
       "club_he": "הפועל פתח תקווה",
@@ -2228,31 +2041,9 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zmoweibjlb072nh6cqod",
-      "name": "Fares Agbaria",
-      "name_he": "פארס אגבריה",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmr7upebf8wanrx0691cb4r6u",
       "name": "Jota",
       "name_he": "ז'וטה",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmojeibblb071rrjodg8",
-      "name": "Mohammed Adams",
-      "name_he": "מוחמד אדאמס",
       "club_id": "cmri8zkvkehv2lb0739gzhh3d",
       "club": "Hapoel Ramat Gan",
       "club_he": "הפועל רמת גן",
@@ -2327,28 +2118,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmtyvho5p3lb9pf07syq5f9fo",
-      "name": "Ion Nicolaescu",
-      "name_he": "יון ניקולאסקו",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl186t7oubny07cx9e0cyc",
-      "name": "Liam Aluk",
-      "name_he": "ליאם אלוק",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri6vckieblylb07lma0llpb",
       "name": "Luan",
       "name_he": "לואן",
@@ -2415,17 +2184,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmsvbmn7ie9wvpg07vce9qeo3",
-      "name": "Ben Parduaro",
-      "name_he": "בן פרדוארו",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmsvbmn6te9wrpg07vain97pt",
       "name": "Tomer Haran",
       "name_he": "תומר הרן",
@@ -2459,42 +2217,9 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmsvbmnaze9x1pg07hque8iwp",
-      "name": "Frank Iruzie",
-      "name_he": "פרנק אירוזי",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmpheibplb077gpl2s6x",
-      "name": "Gidi Kanyuk",
-      "name_he": "גידי קאניוק",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmrib5xq4fomllb07y0g098t9",
       "name": "Goni Naor",
       "name_he": "גוני נאור",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmppeibvlb07cpinc8zj",
-      "name": "Ido Mizrahi",
-      "name_he": "עידו מזרחי",
       "club_id": "cmri8zkvkehv2lb0739gzhh3d",
       "club": "Hapoel Ramat Gan",
       "club_he": "הפועל רמת גן",
@@ -2536,17 +2261,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zmoqeibflb0723vpgj17",
-      "name": "Moti Barshazky",
-      "name_he": "מוטי ברשצקי",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zmp4eibllb07wa01ewbb",
       "name": "Ollie Cohen Bergman",
       "name_he": "אולי כהן ברגמן",
@@ -2572,17 +2286,6 @@
       "player_id": "cmr7m5f5v5hddrx06k3fma41j",
       "name": "Tamir Glazer",
       "name_he": "תמיר גלזר",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmn88e9wxpg07be0kwgn5",
-      "name": "Tohar Hazan",
-      "name_he": "טוהר חזן",
       "club_id": "cmri8zkvkehv2lb0739gzhh3d",
       "club": "Hapoel Ramat Gan",
       "club_he": "הפועל רמת גן",
@@ -2880,17 +2583,6 @@
       "player_id": "cmri0h9xwc0hvlb075zsl0o42",
       "name": "Falcao",
       "name_he": "פלקאו",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl1cv67palny07dvdv24fo",
-      "name": "Ori Ziv",
-      "name_he": "אורי זיו",
       "club_id": "cmri0gzprbwt9lb07z57wk308",
       "club": "Hapoel Tel Aviv",
       "club_he": "הפועל תל אביב",
@@ -3394,17 +3086,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zk3gehkolb075h69ucdq",
-      "name": "Samba Cande Mamadu",
-      "name_he": "ממאדו סמבה קאנדה",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zk49ehkylb07fgiesbs6",
       "name": "Yehonatan Hasson",
       "name_he": "יהונתן חסון",
@@ -3460,17 +3141,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmsvbmmk7e9srpg07pwfq6b9q",
-      "name": "Issa Rajab",
-      "name_he": "עיסא רג'ב",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmri8zn9deii7lb07wjtoedpy",
       "name": "Mansour Badjie",
       "name_he": "מנסור בדג'י",
@@ -3485,17 +3155,6 @@
       "player_id": "cmrjf0qy39418t5072senhpy9",
       "name": "Nene Gbamble",
       "name_he": "ננה גמבאלה",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk4xehlclb07gv0bapn5",
-      "name": "Peter Michael",
-      "name_he": "פיטר מייקל",
       "club_id": "cmri8zijneh01lb07dkj4w79n",
       "club": "Ironi Tiberias",
       "club_he": "עירוני טבריה",
@@ -3614,39 +3273,6 @@
       "squad_status": "active"
     },
     {
-      "player_id": "cmri8zk3hehkqlb0701084494",
-      "name": "Eithan Velblum",
-      "name_he": "איתן ולבלום",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk5tehlwlb07grc2kbs5",
-      "name": "Fares Abu Akel",
-      "name_he": "פארס אבו עקל",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk2vehkelb07nuls2u57",
-      "name": "Haroun Shapso",
-      "name_he": "הארון שפסו",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
       "player_id": "cmtyvhj1l273upf07xfvn0nhi",
       "name": "Ravid Shamai",
       "name_he": "רביד שמאי",
@@ -3694,17 +3320,6 @@
       "player_id": "cmri8zk32ehkilb074gmmxbjr",
       "name": "Yarin Swisa",
       "name_he": "ירין סוויסה",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk3aehkmlb07z1003mts",
-      "name": "Yonatan Teper",
-      "name_he": "יונתן טפר",
       "club_id": "cmri8zijneh01lb07dkj4w79n",
       "club": "Ironi Tiberias",
       "club_he": "עירוני טבריה",

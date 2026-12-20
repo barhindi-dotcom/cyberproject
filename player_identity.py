@@ -43,6 +43,39 @@ def match_lineup_identities(goal_lineup, sports_lineup):
     return matches
 
 
+def match_repeated_lineup_identities(paired_lineups, catalog_ids=None):
+    """Corroborate unique shirt numbers and identical roles across distinct matches."""
+    observations = {}
+    goal_candidates = {}
+    sports_candidates = {}
+    for match_id, goal_lineup, sports_lineup in paired_lineups:
+        for side in ("home", "away"):
+            goal_side = goal_lineup.get(side, {})
+            starters = goal_side.get("startingLineups", [])
+            substitutes = goal_side.get("substitutes", [])
+            goal_rows = starters + substitutes
+            sports_rows = sports_lineup.get(side, {}).get("players", [])
+            if len(starters) != 11 or sports_lineup.get("confirmed") is not True:
+                continue
+            for row in goal_rows:
+                goal_id = row.get("playerId")
+                shirt = str(row.get("lineupNumber") or "")
+                if catalog_ids is not None and goal_id not in catalog_ids:
+                    continue
+                if not goal_id or not shirt.isdigit() or sum(str(r.get("lineupNumber")) == shirt for r in goal_rows) != 1:
+                    continue
+                candidates = [r for r in sports_rows if str(r.get("shirtNumber")) == shirt]
+                if len(candidates) != 1 or candidates[0].get("substitute") is not (row in substitutes):
+                    continue
+                sports_id = candidates[0]["player"]["id"]
+                observations.setdefault((goal_id, sports_id), set()).add(match_id)
+                goal_candidates.setdefault(goal_id, set()).add(sports_id)
+                sports_candidates.setdefault(sports_id, set()).add(goal_id)
+    return [(goal_id, sports_id, match_id) for (goal_id, sports_id), matches in observations.items()
+            if len(matches) >= 2 and len(goal_candidates[goal_id]) == len(sports_candidates[sports_id]) == 1
+            for match_id in sorted(matches)]
+
+
 def apply_lineup_evidence(results, observations):
     """A unique matching lineup is independent evidence even if a birthdate differs."""
     by_goal = {}

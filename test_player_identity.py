@@ -1,8 +1,20 @@
 import unittest
-from player_identity import apply_lineup_evidence, audit_duplicate_candidates, match_lineup_identities, match_players
+from player_identity import (apply_lineup_evidence, audit_duplicate_candidates, match_lineup_identities,
+                             match_players, match_repeated_lineup_identities)
 
 
 class PlayerIdentityTests(unittest.TestCase):
+    def test_repeated_shirt_and_role_requires_two_consistent_matches(self):
+        goal = {"home": {"startingLineups": [{"playerId": str(i), "lineupNumber": str(i)} for i in range(1, 12)],
+                         "substitutes": []}, "away": {"startingLineups": [], "substitutes": []}}
+        sports = {"confirmed": True, "home": {"players": [{"shirtNumber": 1, "substitute": False,
+                                                            "player": {"id": 99}}]}, "away": {"players": []}}
+        self.assertEqual(match_repeated_lineup_identities([(1, goal, sports)]), [])
+        matches = match_repeated_lineup_identities([(1, goal, sports), (2, goal, sports)], {"1"})
+        self.assertEqual(matches, [("1", 99, 1), ("1", 99, 2)])
+        changed = {**sports, "home": {"players": [{"shirtNumber": 1, "substitute": False, "player": {"id": 100}}]}}
+        self.assertEqual(match_repeated_lineup_identities([(1, goal, sports), (2, goal, sports), (3, goal, changed)]), [])
+
     def test_lineup_evidence_requires_same_name_and_unique_shirt(self):
         goal = {"home": {"startingLineups": [{"playerId": "a", "lineupPlayer": "D. Peretz", "lineupNumber": "42"}], "substitutes": []},
                 "away": {"startingLineups": [], "substitutes": []}}

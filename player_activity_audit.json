@@ -190,7 +190,8 @@
       },
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjw3ehgylb07j8v9rys6",
@@ -466,7 +467,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk0lehjalb07ey24lsys",
@@ -481,7 +483,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjywehiclb075lhi770p",
@@ -598,7 +601,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmr7djx911r9mrx06ccji8asp",
@@ -792,7 +796,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cms1b5pdeamnikw06iusfpbyh",
@@ -1088,7 +1093,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zju7ehg2lb07n6lnlba7",
@@ -1195,7 +1201,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjvyehgwlb07g8inhk4x",
@@ -1210,7 +1217,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmr7m580d5exprx06zo1ogk19",
@@ -1322,7 +1330,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cms1b5pf1amo0kw064g1oyqbl",
@@ -1658,7 +1667,8 @@
       },
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cms1b5ka6am3okw067kceauz9",
@@ -1673,7 +1683,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjz3ehiglb070krnuupa",
@@ -1805,7 +1816,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmr7beecz0uu6rx06ptvfmt8s",
@@ -1954,7 +1966,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmsfl184q7ottny07jj435m8j",
@@ -2021,7 +2034,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri0h9w2c0gtlb07xboze53d",
@@ -2335,7 +2349,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zkk5ehtclb07xxsgqwz6",
@@ -2350,7 +2365,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zkisehsilb07gf255ipb",
@@ -2482,7 +2498,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjl3ehb6lb07okb2j51y",
@@ -2922,7 +2939,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmr7upebf8wanrx0691cb4r6u",
@@ -3034,7 +3052,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmsfl185d7otzny07q7sp7r2r",
@@ -3230,7 +3249,8 @@
       },
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmsfl186t7oubny07cx9e0cyc",
@@ -3245,7 +3265,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri6vckieblylb07lma0llpb",
@@ -3623,7 +3644,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmsvbmn6te9wrpg07vain97pt",
@@ -3655,7 +3677,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zmpheibplb077gpl2s6x",
@@ -3670,7 +3693,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmrib5xq4fomllb07y0g098t9",
@@ -3769,7 +3793,8 @@
       },
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmsfl184z7otvny07smjilghu",
@@ -3958,7 +3983,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmrib682vfsmslb07kifypp1q",
@@ -4137,7 +4163,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmr7ob6846stgrx06w9guiven",
@@ -4341,7 +4368,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk8rehnglb075idybqk1",
@@ -4678,7 +4706,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk65ehm4lb07u28ulqkk",
@@ -4812,7 +4841,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmrjf0qy39418t5072senhpy9",
@@ -4929,7 +4959,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zjkwehb2lb07mnrrsys5",
@@ -5120,7 +5151,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk5tehlwlb07grc2kbs5",
@@ -5137,7 +5169,8 @@
       },
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk2vehkelb07nuls2u57",
@@ -5152,7 +5185,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri8zk3aehkmlb07z1003mts",
@@ -5167,7 +5201,8 @@
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
       "goal_appearance_count": 0,
-      "sports_lineup_observations": []
+      "sports_lineup_observations": [],
+      "catalog_action": "removed_after_recheck"
     },
     {
       "goal_player_id": "cmri0gq03bspslb07222hlmgq",
@@ -5267,5 +5302,18 @@
     "confirmed_played": 55,
     "confirmed_bench": 5,
     "no_verified_appearance": 35
+  },
+  "recheck": {
+    "finished_goal_matches": 103,
+    "live_goal_matches": 1,
+    "sports_fallback_matches": [
+      16367258,
+      16367255,
+      16367251,
+      16367256
+    ],
+    "removed_player_count": 35,
+    "remaining_catalog_count": 417,
+    "evidence": "Rechecked all available GOAL starters and substitutes (including playerKey aliases), and SportsAPIPro confirmed lineups for the three finished and one live match lacking GOAL lineups. None of the 35 IDs or matching names were listed."
   }
 }
