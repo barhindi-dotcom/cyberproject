@@ -57,6 +57,15 @@ class Server:
         self.database.save_player_season_statistics(self.sports_api.SEASON_ID, player_id, statistics)
         return statistics
 
+    def refresh_catalog_player_statistics(self, goal_player_id):
+        mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
+        if mapping["season"] != self.season or mapping["season_id"] != self.sports_api.SEASON_ID:
+            raise ValueError("SportsAPIPro player mapping is for a different season.")
+        for player in mapping["players"]:
+            if player["goal_player_id"] == goal_player_id and player["status"] == "verified":
+                return self.refresh_player_statistics(player["sports_player_id"])
+        raise ValueError("No verified SportsAPIPro identity for this player.")
+
     def refresh_match_statistics(self, match_id):
         lineup = self.sports_api.match_lineups(match_id)
         players = {}

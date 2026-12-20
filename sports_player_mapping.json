@@ -1,0 +1,3945 @@
+{
+  "season": "2026/2027",
+  "league_id": 266,
+  "season_id": 96740,
+  "players": [
+    {
+      "goal_player_id": "cmr7hubcw3lgwrx069nwmstrm",
+      "name": "S. Weissman",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 790817,
+      "status": "verified",
+      "sports_name": "Shon Weissman",
+      "birthdate": "1996-02-14"
+    },
+    {
+      "goal_player_id": "cmtyvhfzn1drvpf07u0vr3rvv",
+      "name": "I. Hajaj",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1435405,
+      "status": "verified",
+      "sports_name": "Ilay Hajaj",
+      "birthdate": "2001-11-07"
+    },
+    {
+      "goal_player_id": "cmri8zjl5ehb8lb07rur78osk",
+      "name": "Miguel Vitor",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 30031,
+      "status": "verified",
+      "sports_name": "Miguel Vítor",
+      "birthdate": "1989-06-30"
+    },
+    {
+      "goal_player_id": "cmri8zjv3ehgmlb07opc77330",
+      "name": "Y. Gonen",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 2035237,
+      "status": "verified",
+      "sports_name": "Yaad Gonen",
+      "birthdate": "2006-02-01"
+    },
+    {
+      "goal_player_id": "cmri8zkhnehs2lb0720vhx8v6",
+      "name": "I. Dappa",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        2203537,
+        2222521
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkj8ehsslb07y9hyrncx",
+      "name": "N. Cohen",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2228155,
+      "status": "verified",
+      "sports_name": "Noam Cohen",
+      "birthdate": "2008-08-01"
+    },
+    {
+      "goal_player_id": "cms1b5kuqam62kw065lg8awf0",
+      "name": "N. Schwartz",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1426363,
+      "status": "verified",
+      "sports_name": "Noam Schwartz",
+      "birthdate": "2006-07-15"
+    },
+    {
+      "goal_player_id": "cmri0h9vzc0grlb07nf5qb4wm",
+      "name": "D. Dappa",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 2076760,
+      "status": "verified",
+      "sports_name": "Daniel Dappa",
+      "birthdate": "2007-09-21"
+    },
+    {
+      "goal_player_id": "cmri8zk8hehnalb07h0k7ifs1",
+      "name": "O. Darwish",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 875249,
+      "status": "verified",
+      "sports_name": "Ovadia Dervish",
+      "birthdate": "1998-09-24"
+    },
+    {
+      "goal_player_id": "cmri8zk69ehm6lb07nd8rs814",
+      "name": "N. Gotlieb",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1393302,
+      "status": "verified",
+      "sports_name": "Niv Gotlieb",
+      "birthdate": "2002-10-29"
+    },
+    {
+      "goal_player_id": "cmri8zjm2ehbylb0771wht878",
+      "name": "N. Ratner",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2305646,
+      "status": "verified",
+      "sports_name": "Navot Ratner",
+      "birthdate": "2007-06-06"
+    },
+    {
+      "goal_player_id": "cmri8zkdpehpwlb071odslsvs",
+      "name": "B. Feldman",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1990883,
+      "status": "verified",
+      "sports_name": "Benny Feldman",
+      "birthdate": "2006-11-01"
+    },
+    {
+      "goal_player_id": "cmri0h8xpbzyxlb07qrxcjjcf",
+      "name": "Brayan Carabali",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 974303,
+      "status": "verified",
+      "sports_name": "Brayan Carabalí",
+      "birthdate": "1999-02-25"
+    },
+    {
+      "goal_player_id": "cmri0h8xwbzz1lb070dlbgz5m",
+      "name": "Gil Cohen",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 935674,
+      "status": "verified",
+      "sports_name": "Gil Cohen",
+      "birthdate": "2000-11-08"
+    },
+    {
+      "goal_player_id": "cmtfaqn8o5lwco807pxj72sv4",
+      "name": "Ilay Haddad",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk8wehnilb07th2i9qlm",
+      "name": "Liel Deri",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1172418,
+      "status": "verified",
+      "sports_name": "Liel Deri",
+      "birthdate": "2003-09-17"
+    },
+    {
+      "goal_player_id": "cmri0gvcybusylb0795giv7wc",
+      "name": "Luka Gadrani",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 902540,
+      "status": "verified",
+      "sports_name": "Luka Gadrani",
+      "birthdate": "1997-04-12"
+    },
+    {
+      "goal_player_id": "cmri0h8xjbzyulb078eemw68m",
+      "name": "Nana Antwi",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1065513,
+      "status": "verified",
+      "sports_name": "Nana Antwi",
+      "birthdate": "2000-08-10"
+    },
+    {
+      "goal_player_id": "cmri8zjz0ehielb07shcfeezh",
+      "name": "Nevo Shedo",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1145667,
+      "status": "verified",
+      "sports_name": "Nevo Shedo",
+      "birthdate": "2002-10-05"
+    },
+    {
+      "goal_player_id": "cmri0gu2sbu6wlb072xgpab9w",
+      "name": "Yarden Cohen",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 829737,
+      "status": "verified",
+      "sports_name": "Yarden Cohen",
+      "birthdate": "1997-03-26"
+    },
+    {
+      "goal_player_id": "cmri8zk79ehmklb07hsycjei9",
+      "name": "Eugene Ansah",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 360880,
+      "status": "verified",
+      "sports_name": "Eugene Ansah",
+      "birthdate": "1994-12-16"
+    },
+    {
+      "goal_player_id": "cmri0h8vybzxxlb07156i6s7i",
+      "name": "Johnbosco Kalu",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1193072,
+      "status": "verified",
+      "sports_name": "Johnbosco Samuel Kalu",
+      "birthdate": "1997-12-10"
+    },
+    {
+      "goal_player_id": "cmri0h8v6bzxplb07hxm4rkym",
+      "name": "Omer Atzili",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 292823,
+      "status": "verified",
+      "sports_name": "Omer Atzili",
+      "birthdate": "1993-07-27"
+    },
+    {
+      "goal_player_id": "cmsfl1bnc7p6hny073knogru1",
+      "name": "Ravid Abergil",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1405883,
+      "status": "verified",
+      "sports_name": "Ravid Abergil",
+      "birthdate": "2003-11-20"
+    },
+    {
+      "goal_player_id": "cmri0h8whbzy7lb07v8o5zdsd",
+      "name": "Timothy Muzie",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1091737,
+      "status": "verified",
+      "sports_name": "Timothy Muzie",
+      "birthdate": "2001-08-24"
+    },
+    {
+      "goal_player_id": "cmtfaqn7g5lvko807gtv6wqb2",
+      "name": "Yan Shicot",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        2469382,
+        2733020
+      ]
+    },
+    {
+      "goal_player_id": "cmri0h8wcbzy5lb07wtvhj9qi",
+      "name": "Yan Shikut",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        2469382,
+        2733020
+      ]
+    },
+    {
+      "goal_player_id": "cmri0gu1sbu6klb07lx5ehzek",
+      "name": "Yarden Shua",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 856147,
+      "status": "verified",
+      "sports_name": "Yarden Shua",
+      "birthdate": "1999-06-16"
+    },
+    {
+      "goal_player_id": "cmri0h8wmbzyalb078rc1lp9p",
+      "name": "Amit Korenfine",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cms1b5ozaamkgkw06lphdi84r",
+      "name": "Dvir Nir",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1005589,
+      "status": "verified",
+      "sports_name": "Dvir Nir",
+      "birthdate": "2003-08-06"
+    },
+    {
+      "goal_player_id": "cmri0h8xbbzyplb07nym2tpzb",
+      "name": "Ido Zavaro",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h8wybzyhlb075gmap93j",
+      "name": "Silva Miguel",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 587354,
+      "status": "verified",
+      "sports_name": "Miguel Silva",
+      "birthdate": "1995-04-07"
+    },
+    {
+      "goal_player_id": "cmri0h8x4bzyllb07pdhewl1r",
+      "name": "Yehonatan Ozer",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 2197171,
+      "status": "verified",
+      "sports_name": "Yehonatan Ozer",
+      "birthdate": "2000-08-20"
+    },
+    {
+      "goal_player_id": "cmr7bf25313anrx06uq0ywjey",
+      "name": "Alexis Serna",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        972579
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zmq3eic3lb07g4azutdu",
+      "name": "Daniel Worko",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1434390,
+      "status": "verified",
+      "sports_name": "Daniel Worko",
+      "birthdate": "2004-08-01"
+    },
+    {
+      "goal_player_id": "cmri0h8u6bzx3lb07ecfh64or",
+      "name": "Enow Boris",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 979211,
+      "status": "verified",
+      "sports_name": "Boris Enow",
+      "birthdate": "2000-03-30"
+    },
+    {
+      "goal_player_id": "cmri8zk7gehmolb072riynsoj",
+      "name": "Natan Azo Ori",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk57ehlilb077hvm5xz5",
+      "name": "Noam Muche",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1405920
+      ]
+    },
+    {
+      "goal_player_id": "cmri0h7dobz95lb070kuaanm4",
+      "name": "Tomer Yosefi",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 973858,
+      "status": "verified",
+      "sports_name": "Tomer Yosefi",
+      "birthdate": "1999-02-02"
+    },
+    {
+      "goal_player_id": "cmri0h8u2bzx1lb071h6pq0sn",
+      "name": "Ziv Ben Shimol",
+      "club": "Beitar Jerusalem",
+      "sports_player_id": 1403358,
+      "status": "verified",
+      "sports_name": "Ziv Ben Shimol",
+      "birthdate": "2004-01-27"
+    },
+    {
+      "goal_player_id": "cmri8zk23ehjwlb07pxszznpr",
+      "name": "Akram Zbedat",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2220749
+      ]
+    },
+    {
+      "goal_player_id": "cmsvbmf8we8rjpg074pn5v9ve",
+      "name": "Ali Gnameh",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2600525
+      ]
+    },
+    {
+      "goal_player_id": "cms1b5pi9amoykw06ije6mvyh",
+      "name": "Amit Karadi",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1426348,
+      "status": "verified",
+      "sports_name": "Amit Karadi",
+      "birthdate": "2006-06-21"
+    },
+    {
+      "goal_player_id": "cmri8zjztehiulb07njoez1r6",
+      "name": "Bian Abu Raya",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2229271
+      ]
+    },
+    {
+      "goal_player_id": "cmri0f17eb7lylb07vot07teq",
+      "name": "Dimitri Cavare",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 344947,
+      "status": "verified",
+      "sports_name": "Dimitri Cavaré",
+      "birthdate": "1995-02-05"
+    },
+    {
+      "goal_player_id": "cmri8zjvwehgulb074urqeimj",
+      "name": "Iyad Abu Abaid",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 359222,
+      "status": "verified",
+      "sports_name": "Iyad Abu Abaid",
+      "birthdate": "1994-12-31"
+    },
+    {
+      "goal_player_id": "cmtyvhtrq4pv6pf07bn35mpl2",
+      "name": "Leeroy Owusu",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 318581,
+      "status": "verified",
+      "sports_name": "Leeroy Owusu",
+      "birthdate": "1996-08-13"
+    },
+    {
+      "goal_player_id": "cmri8zk0qehjclb075rbym9r8",
+      "name": "Maroun Gantus",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1063560,
+      "status": "verified",
+      "sports_name": "Maron Ghantous",
+      "birthdate": "1996-06-15"
+    },
+    {
+      "goal_player_id": "cmri8zk0jehj8lb07g1kdpbci",
+      "name": "Mohamad Ganame",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1493215,
+      "status": "verified",
+      "sports_name": "Mohamad Ganame",
+      "birthdate": "2004-06-05"
+    },
+    {
+      "goal_player_id": "cmtfaqnso5m05o807xaik9p7j",
+      "name": "Nasim Abu Yunes",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h8ynbzzblb0733gw9qtz",
+      "name": "Ori Dahan",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 967756,
+      "status": "verified",
+      "sports_name": "Ori Dahan",
+      "birthdate": "1999-12-07"
+    },
+    {
+      "goal_player_id": "cmsfl1exc7pjmny071it6sm16",
+      "name": "Roei Herman",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 2678251,
+      "status": "verified",
+      "sports_name": "Roei Herman",
+      "birthdate": "2000-06-21"
+    },
+    {
+      "goal_player_id": "cmri8zjw3ehgylb07j8v9rys6",
+      "name": "Sana",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk24ehjylb0781to7s75",
+      "name": "Ahmad Salman",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1384812
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk1kehjmlb07idriwwfx",
+      "name": "Basil Khuri",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1400634
+      ]
+    },
+    {
+      "goal_player_id": "cmtfaqnue5m13o807a8asisf4",
+      "name": "Daniel Paraschiv",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1092984,
+      "status": "verified",
+      "sports_name": "Daniel Paraschiv",
+      "birthdate": "1999-04-24"
+    },
+    {
+      "goal_player_id": "cmri8zk0yehjilb07c5bopnqn",
+      "name": "Ibrahima Drame",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk5oehlslb07n3wypgwc",
+      "name": "Itamar Shviro",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1048243,
+      "status": "verified",
+      "sports_name": "Itamar Shviro",
+      "birthdate": "1998-06-17"
+    },
+    {
+      "goal_player_id": "cmri8zk0eehj6lb074czx616v",
+      "name": "James Adeniyi",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk0sehjelb07w91dmtr5",
+      "name": "Jubayer Bushnaq",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1903395,
+      "status": "verified",
+      "sports_name": "Jubayer Bushnaq",
+      "birthdate": "2003-05-21"
+    },
+    {
+      "goal_player_id": "cmri8zkg7ehr6lb07ysjhlb1l",
+      "name": "Loai Halaf",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1462008,
+      "status": "verified",
+      "sports_name": "Loai Halaf",
+      "birthdate": "2000-08-08"
+    },
+    {
+      "goal_player_id": "cmri8zk0lehjalb07ey24lsys",
+      "name": "Mohammad Bdarney",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cms1b5ph8amomkw06sgph3145",
+      "name": "Shaker Abu Husein",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2204312
+      ]
+    },
+    {
+      "goal_player_id": "cmtyvhh5x1pltpf071590ezzg",
+      "name": "Abdelhadi Yassin",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cms1b5pg5amoakw06jug9v66b",
+      "name": "David Ben Lulu",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjzmehiqlb071njeww0a",
+      "name": "Majid Suleiman",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjzfehimlb07hnguqsu6",
+      "name": "Muhamad Abu Nil",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1393850,
+      "status": "verified",
+      "sports_name": "Mohammed Abu Nil",
+      "birthdate": "2001-05-03"
+    },
+    {
+      "goal_player_id": "cms1b5pfuamo8kw06h0nc85fz",
+      "name": "Raul Balbarau",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1218864,
+      "status": "verified",
+      "sports_name": "Raul Balbarau",
+      "birthdate": "2001-04-07"
+    },
+    {
+      "goal_player_id": "cmri8zjywehiclb075lhi770p",
+      "name": "Ahmed Taha",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1393288,
+      "status": "verified",
+      "sports_name": "Ahmed Taha",
+      "birthdate": "2005-01-09"
+    },
+    {
+      "goal_player_id": "cmrikynycf6nts1072a6f16mk",
+      "name": "Carlitos",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk1xehjslb07yg75c4o9",
+      "name": "David Maicom",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk2fehk4lb076406owip",
+      "name": "Matthew Cudjoe",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1101283,
+      "status": "verified",
+      "sports_name": "Mathew Anim Cudjoe",
+      "birthdate": "2003-11-11"
+    },
+    {
+      "goal_player_id": "cmr7djx911r9mrx06ccji8asp",
+      "name": "Modestas Vorobjovas",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 319751,
+      "status": "verified",
+      "sports_name": "Modestas Vorobjovas",
+      "birthdate": "1995-12-30"
+    },
+    {
+      "goal_player_id": "cmsvbmfgwe8slpg07jkrofx8e",
+      "name": "Mohamed Abu Riya",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 2593203,
+      "status": "verified",
+      "sports_name": "Mohamed Abu Riya",
+      "birthdate": "2008-06-01"
+    },
+    {
+      "goal_player_id": "cms1b5pfgamo4kw060z07f47l",
+      "name": "Niv Livnat",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkegehqclb07bdfgvqaf",
+      "name": "Saher Taji",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        1034335,
+        1598157
+      ]
+    },
+    {
+      "goal_player_id": "cmtfaqnut5m1do807j609v5tg",
+      "name": "Taher Abu Riya Muhammad",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0gu2jbu6qlb07qvii36hr",
+      "name": "Guy Mizrahi",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1130328,
+      "status": "verified",
+      "sports_name": "Guy Mizrahi",
+      "birthdate": "2001-03-30"
+    },
+    {
+      "goal_player_id": "cmri8zjjeehailb07z8d70psk",
+      "name": "Matan Baltaxa",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 788831,
+      "status": "verified",
+      "sports_name": "Matan Baltaxa",
+      "birthdate": "1995-09-20"
+    },
+    {
+      "goal_player_id": "cmri8zjjvehaslb07gj1b1313",
+      "name": "Ofir Davidzada",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 850969,
+      "status": "verified",
+      "sports_name": "Ofir Davidzada",
+      "birthdate": "1991-05-05"
+    },
+    {
+      "goal_player_id": "cmr7skt2j888krx06zvi9qkf2",
+      "name": "Pedro Amador",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 927038,
+      "status": "verified",
+      "sports_name": "Pedro Amador",
+      "birthdate": "1998-12-18"
+    },
+    {
+      "goal_player_id": "cmri8zjk2ehawlb07fkh534cg",
+      "name": "Thialaw Diop Djibril",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1140851,
+      "status": "verified",
+      "sports_name": "Djibril Diop",
+      "birthdate": "1999-01-06"
+    },
+    {
+      "goal_player_id": "cmsvbmj6pe97xpg071powp20h",
+      "name": "Amit Ohana",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2228586
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zjlbehbclb07l5hxcukb",
+      "name": "Dan Biton",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 796187,
+      "status": "verified",
+      "sports_name": "Dan Biton",
+      "birthdate": "1995-07-20"
+    },
+    {
+      "goal_player_id": "cmri8zjl9ehbalb071zkidzjf",
+      "name": "Igor Zlatanovic",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 843835,
+      "status": "verified",
+      "sports_name": "Igor Zlatanović",
+      "birthdate": "1998-02-10"
+    },
+    {
+      "goal_player_id": "cmri8zjk5ehaylb07lhr0d3mm",
+      "name": "Javon East",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 980326,
+      "status": "verified",
+      "sports_name": "Javon East",
+      "birthdate": "1995-03-22"
+    },
+    {
+      "goal_player_id": "cmri8zjjqehaqlb07fpg1lc8j",
+      "name": "Mohamad Abu Rumi",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1430779
+      ]
+    },
+    {
+      "goal_player_id": "cms1b5l3zam78kw06qxbl8zvz",
+      "name": "Shlomo Dahan",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2658830
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zompeirjlb075ic5uqof",
+      "name": "Victor Joao",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1117051,
+      "status": "verified",
+      "sports_name": "João Victor",
+      "birthdate": "2004-04-27"
+    },
+    {
+      "goal_player_id": "cmri8zjcseh9klb076mmaju5n",
+      "name": "Yonas Malede",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 921826,
+      "status": "verified",
+      "sports_name": "Yonas Malede",
+      "birthdate": "1999-11-14"
+    },
+    {
+      "goal_player_id": "cmri8zjjxehaulb07rb02wbws",
+      "name": "Zahi Ahmed",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1508615,
+      "status": "verified",
+      "sports_name": "Zahi Ahmed",
+      "birthdate": "2001-08-12"
+    },
+    {
+      "goal_player_id": "cmri8zjioehaclb073lhb1ut3",
+      "name": "Itay Hemi",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zotseiuvlb077zkueoxu",
+      "name": "Marco Wolff",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 872137,
+      "status": "verified",
+      "sports_name": "Marco Wolff",
+      "birthdate": "1996-12-14"
+    },
+    {
+      "goal_player_id": "cmri8zjivehaelb07me4v2at4",
+      "name": "Ofir Marciano",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 61562,
+      "status": "verified",
+      "sports_name": "Ofir Marciano",
+      "birthdate": "1989-10-07"
+    },
+    {
+      "goal_player_id": "cmtfaqlya5le1o8077odelmzt",
+      "name": "Yonatan Shani",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1516033,
+      "status": "verified",
+      "sports_name": "Jonathan Shani",
+      "birthdate": "2006-06-16"
+    },
+    {
+      "goal_player_id": "cmr7huzr13u5zrx06n9zlxiuv",
+      "name": "Amankwah Forson",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1113141,
+      "status": "verified",
+      "sports_name": "Forson Amankwah",
+      "birthdate": "2002-12-31"
+    },
+    {
+      "goal_player_id": "cmri0gu0tbu62lb07gee8buyw",
+      "name": "Eliel Peretz",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 837216,
+      "status": "verified",
+      "sports_name": "Eliel Peretz",
+      "birthdate": "1996-11-18"
+    },
+    {
+      "goal_player_id": "cmri8zjlnehbolb07prodwu8h",
+      "name": "Hamode Kanaan",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 921821,
+      "status": "verified",
+      "sports_name": "Hamode Kanaan",
+      "birthdate": "2000-01-14"
+    },
+    {
+      "goal_player_id": "cmtyvhlkl2ycspf07huh2lrbf",
+      "name": "Lior Shugar",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjimehablb07j9h686of",
+      "name": "Ventura Lucas",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 879934,
+      "status": "verified",
+      "sports_name": "Lucas Ventura",
+      "birthdate": "1998-05-19"
+    },
+    {
+      "goal_player_id": "cmri8zjjkehamlb07hw37q97p",
+      "name": "Yoan Stoyanov",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1096219,
+      "status": "verified",
+      "sports_name": "Yoni Stoyanov",
+      "birthdate": "2001-05-22"
+    },
+    {
+      "goal_player_id": "cms1b5pdeamnikw06iusfpbyh",
+      "name": "Arial Mendy",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 940371,
+      "status": "verified",
+      "sports_name": "Arial Mendy",
+      "birthdate": "1994-11-07"
+    },
+    {
+      "goal_player_id": "cmri8zjwaehh2lb071k3n5avp",
+      "name": "Dario Zuparic",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 137090,
+      "status": "verified",
+      "sports_name": "Dario Župarić",
+      "birthdate": "1992-05-03"
+    },
+    {
+      "goal_player_id": "cmri8zjvaehgqlb071cxkuuun",
+      "name": "Dor Malul",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 54661,
+      "status": "verified",
+      "sports_name": "Dor Malul",
+      "birthdate": "1989-04-30"
+    },
+    {
+      "goal_player_id": "cmri8zjuoehgclb07hfmpmivi",
+      "name": "George Diba",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1137574,
+      "status": "verified",
+      "sports_name": "George Diba",
+      "birthdate": "1998-07-01"
+    },
+    {
+      "goal_player_id": "cmri8zjuvehgglb07q08yy2p0",
+      "name": "Ivan Kricak",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 799151,
+      "status": "verified",
+      "sports_name": "Ivan Kričak",
+      "birthdate": "1996-07-19"
+    },
+    {
+      "goal_player_id": "cmri8zjwsehhclb07fjg70a8l",
+      "name": "Naftali Balay",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkljehtwlb07h9ap90so",
+      "name": "Noam Cohen",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 921168,
+      "status": "verified",
+      "sports_name": "Noam Cohen",
+      "birthdate": "1999-01-06"
+    },
+    {
+      "goal_player_id": "cmri8zju0ehfylb07yxqvtbd9",
+      "name": "Tamir Arbel",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1010061,
+      "status": "verified",
+      "sports_name": "Tamir Arbel",
+      "birthdate": "2002-05-11"
+    },
+    {
+      "goal_player_id": "cms1b5pcvamnfkw06r1wk6lmh",
+      "name": "Ahmad Hamam",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2672182
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zju9ehg4lb07s4u78wal",
+      "name": "Alon Turgeman",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 95417,
+      "status": "verified",
+      "sports_name": "Alon Turgeman",
+      "birthdate": "1991-06-09"
+    },
+    {
+      "goal_player_id": "cmr7beggd0vasrx06hncs4p8v",
+      "name": "Cheickna Diakite",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1464129,
+      "status": "verified",
+      "sports_name": "Cheickna Diakité",
+      "birthdate": "2004-12-25"
+    },
+    {
+      "goal_player_id": "cmri8zjuqehgelb0717blyvuk",
+      "name": "Itay Buganim",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cms1b5pe9amnskw067judciqy",
+      "name": "Itay Zafrani",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1566248,
+      "status": "verified",
+      "sports_name": "Itay Zafrani",
+      "birthdate": "2007-03-01"
+    },
+    {
+      "goal_player_id": "cmri8zju7ehg2lb07n6lnlba7",
+      "name": "Liran Rotman",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 796286,
+      "status": "verified",
+      "sports_name": "Liran Rotman",
+      "birthdate": "1996-06-07"
+    },
+    {
+      "goal_player_id": "cms1b5pckamnckw06dqeds8ze",
+      "name": "Moetaz Hamad",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2672787
+      ]
+    },
+    {
+      "goal_player_id": "cmw7bmj539pjznp07sac2yffu",
+      "name": "Roei Zikri",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjujehgalb07w77ctmxs",
+      "name": "Roi Zikri",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjvyehgwlb07g8inhk4x",
+      "name": "Rotem Hatuel",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmiq3e94tpg07yn51bckr",
+      "name": "Saar Elkayam",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 2035236,
+      "status": "verified",
+      "sports_name": "Saar Elkayam",
+      "birthdate": "2007-10-01"
+    },
+    {
+      "goal_player_id": "cmri8zjugehg8lb075d4mye0p",
+      "name": "Shay Balahssan",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk6xehmelb07rp1t1flx",
+      "name": "Waheb Habiballah",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1138043,
+      "status": "verified",
+      "sports_name": "Wahib Habiballa",
+      "birthdate": "1998-04-06"
+    },
+    {
+      "goal_player_id": "cmr7m580d5exprx06zo1ogk19",
+      "name": "William Agada",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1063318,
+      "status": "verified",
+      "sports_name": "William Agada",
+      "birthdate": "1999-09-17"
+    },
+    {
+      "goal_player_id": "cmri8zjtgehfmlb07woh8ihcp",
+      "name": "Ori Levy",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjt9ehfilb07vhjkh7ao",
+      "name": "Yoav Gerafi",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1130592,
+      "status": "verified",
+      "sports_name": "Yoav Gerafi",
+      "birthdate": "1993-08-29"
+    },
+    {
+      "goal_player_id": "cmri8zjt6ehfglb07mlcndooa",
+      "name": "Ahmad Mahajne",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2201653
+      ]
+    },
+    {
+      "goal_player_id": "cms1b5pf1amo0kw064g1oyqbl",
+      "name": "Cheick Keita",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 2662624,
+      "status": "verified",
+      "sports_name": "Cheick Keita",
+      "birthdate": "2005-05-26"
+    },
+    {
+      "goal_player_id": "cmri8zjtdehfklb073nv57h1f",
+      "name": "Haim Makonen",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2200961
+      ]
+    },
+    {
+      "goal_player_id": "cms1b5pelamnukw06bw39gfqc",
+      "name": "Idan Dadia",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmitce95hpg07c3k61hkf",
+      "name": "Liam Nahum",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1615861,
+      "status": "verified",
+      "sports_name": "Liam Nahum",
+      "birthdate": "2006-06-05"
+    },
+    {
+      "goal_player_id": "cmri8zju3ehg0lb07v790y7kj",
+      "name": "Liran Sardal",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjtpehfslb07i35ryj9l",
+      "name": "Naor Sabag",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 810348,
+      "status": "verified",
+      "sports_name": "Naor Sabag",
+      "birthdate": "1993-05-23"
+    },
+    {
+      "goal_player_id": "cmri8zjwyehhflb071m9kzaft",
+      "name": "Ofek Biton",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjxbehhmlb07tve0ukm1",
+      "name": "Ramires Bruno",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cms1b5p9uammqkw06rjho6pfg",
+      "name": "Sali Pahima Israel",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjlgehbglb07jgj8cb1j",
+      "name": "Shai Elias",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 864394,
+      "status": "verified",
+      "sports_name": "Shay Elias",
+      "birthdate": "1999-02-25"
+    },
+    {
+      "goal_player_id": "cms1b5p9iammmkw06kck8of23",
+      "name": "Tal Naim",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2640051
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zklgehtulb07y1do4x1v",
+      "name": "Idan Cohen",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 801829,
+      "status": "verified",
+      "sports_name": "Idan Cohen",
+      "birthdate": "1996-01-06"
+    },
+    {
+      "goal_player_id": "cmri8zkhbehrulb07cu8i23ok",
+      "name": "Inon Eliyahu",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkj2ehsolb07sm0ypgea",
+      "name": "Ofek Nadir",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 994447,
+      "status": "verified",
+      "sports_name": "Ofek Nadir",
+      "birthdate": "1999-05-14"
+    },
+    {
+      "goal_player_id": "cmri8zkgzehrmlb077zeooojp",
+      "name": "Omer Agvadish",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1138047,
+      "status": "verified",
+      "sports_name": "Omer Agvadish",
+      "birthdate": "2000-12-30"
+    },
+    {
+      "goal_player_id": "cmri8zkg9ehr8lb07a7aodk8j",
+      "name": "On Mizrahi Li",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1031315,
+      "status": "verified",
+      "sports_name": "Li On Mizrahi",
+      "birthdate": "2002-10-24"
+    },
+    {
+      "goal_player_id": "cms1b5k45am3ckw0679xzohgq",
+      "name": "Sharab Melman Hilay",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmr7dja7w1im2rx0601dd3tzv",
+      "name": "Sharani Zuberu",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 998471,
+      "status": "verified",
+      "sports_name": "Sharani Zuberu",
+      "birthdate": "2000-01-07"
+    },
+    {
+      "goal_player_id": "cmri8zkhiehrylb075mz03gsz",
+      "name": "Tamir Haimovich",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 2186561,
+      "status": "verified",
+      "sports_name": "Tamir Haimovich",
+      "birthdate": "2002-09-29"
+    },
+    {
+      "goal_player_id": "cmri8zki7ehs6lb07wmx7y6ip",
+      "name": "Yonatan Laish",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1145718,
+      "status": "verified",
+      "sports_name": "Yonatan Kay Laish",
+      "birthdate": "2004-01-27"
+    },
+    {
+      "goal_player_id": "cms1b5kltam4ikw065h02z86o",
+      "name": "Abdulsalam Sani",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 2648629,
+      "status": "verified",
+      "sports_name": "Sani Abdulsalam",
+      "birthdate": "2007-06-01"
+    },
+    {
+      "goal_player_id": "cmri8zkipehsglb07dgsv4375",
+      "name": "Andrew Idoko",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1610867,
+      "status": "verified",
+      "sports_name": "Andrew Idoko",
+      "birthdate": "2006-01-08"
+    },
+    {
+      "goal_player_id": "cmr7dj4vg1gskrx06hwljg3d2",
+      "name": "Edward Chilufya",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 881135,
+      "status": "verified",
+      "sports_name": "Edward Chilufya",
+      "birthdate": "1999-09-17"
+    },
+    {
+      "goal_player_id": "cms1b5kkham4akw06faa194tj",
+      "name": "Maor Shimon",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zki5ehs4lb073qvb61kg",
+      "name": "Mohamed Diab",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2683356
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkjseht4lb07sve0azcc",
+      "name": "Nadim Warsana",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjzbehiklb07iymjqs35",
+      "name": "Vitalie Damascan",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 856749,
+      "status": "verified",
+      "sports_name": "Vitalie Damașcan",
+      "birthdate": "1999-01-24"
+    },
+    {
+      "goal_player_id": "cmri8zkgmehrglb07ym8tgzdm",
+      "name": "Ben Gordin",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1002074,
+      "status": "verified",
+      "sports_name": "Ben Gordin",
+      "birthdate": "2003-01-12"
+    },
+    {
+      "goal_player_id": "cms1b5k3xam3akw062b1358il",
+      "name": "Guy Bar",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2665243
+      ]
+    },
+    {
+      "goal_player_id": "cms1b5kcnam3qkw06f2syry8q",
+      "name": "Ilay Tovim",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1629213,
+      "status": "verified",
+      "sports_name": "Ilay Tovim",
+      "birthdate": "2004-09-08"
+    },
+    {
+      "goal_player_id": "cmri8zkgrehrilb07g28ychn6",
+      "name": "Nadav Zamir",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1063156,
+      "status": "verified",
+      "sports_name": "Nadav Zamir",
+      "birthdate": "2001-06-07"
+    },
+    {
+      "goal_player_id": "cms1b5ka6am3okw067kceauz9",
+      "name": "Avishay Tzuriel",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmr7fpugn2x6prx06qich0c9d",
+      "name": "Ayano Farada",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        1171865,
+        2879809
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zjz3ehiglb070krnuupa",
+      "name": "Christ Tiehi",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 928496,
+      "status": "verified",
+      "sports_name": "Christ Junior Tiehi",
+      "birthdate": "1998-06-16"
+    },
+    {
+      "goal_player_id": "cmtyvhn1v3d7kpf07dvuzkxf9",
+      "name": "Hamza Mohammed",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2675254
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkh0ehrolb07gcztf46c",
+      "name": "Ilay Madmon",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1034245,
+      "status": "verified",
+      "sports_name": "Ilay Madmon",
+      "birthdate": "2003-02-23"
+    },
+    {
+      "goal_player_id": "cms1b5k5yam3ekw066ol62miw",
+      "name": "Nati Shafrau",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2203538
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkh7ehrslb07wi9dpzpg",
+      "name": "Netanel Shprauo",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2222519
+      ]
+    },
+    {
+      "goal_player_id": "cmsvbmky4e9hvpg07xns2cizf",
+      "name": "Okon Raymond",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2680658
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk29ehk0lb0722gtf0br",
+      "name": "Omer Abuhav",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1899815,
+      "status": "verified",
+      "sports_name": "Omer Abuhav",
+      "birthdate": "2003-09-09"
+    },
+    {
+      "goal_player_id": "cmri8zkkaehtelb07kylksd7q",
+      "name": "Yanai Distelfeld",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1145672,
+      "status": "verified",
+      "sports_name": "Yanai Distalfeld",
+      "birthdate": "2005-06-29"
+    },
+    {
+      "goal_player_id": "cmri8zk73ehmglb07ca3z0ygh",
+      "name": "Avishay Cohen",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 552982,
+      "status": "verified",
+      "sports_name": "Avishai Cohen",
+      "birthdate": "1995-06-19"
+    },
+    {
+      "goal_player_id": "cmr7beecz0uu6rx06ptvfmt8s",
+      "name": "Diego Arroyo",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1510240,
+      "status": "verified",
+      "sports_name": "Diego Arroyo",
+      "birthdate": "2005-04-29"
+    },
+    {
+      "goal_player_id": "cmri8zkicehs8lb07jhfaj1k1",
+      "name": "Harel Shalom",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 971462,
+      "status": "verified",
+      "sports_name": "Harel Shalom",
+      "birthdate": "1997-12-12"
+    },
+    {
+      "goal_player_id": "cmri8zkieehsalb07q3ho4qhp",
+      "name": "Ido Tassa",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl184q7ottny07jj435m8j",
+      "name": "Moshe Meir",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1002075,
+      "status": "verified",
+      "sports_name": "Moshe Meir",
+      "birthdate": "2002-08-09"
+    },
+    {
+      "goal_player_id": "cmr7fpui42x7brx06kmeiqxrt",
+      "name": "Or Israelov",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1158555,
+      "status": "verified",
+      "sports_name": "Or Israelov",
+      "birthdate": "2004-09-02"
+    },
+    {
+      "goal_player_id": "cmri8zklcehtslb07ndcnwait",
+      "name": "Roy Ben Navi",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1517471
+      ]
+    },
+    {
+      "goal_player_id": "cmri8znjzeinflb07cjhd5ggm",
+      "name": "Stav Israeli",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1393842,
+      "status": "verified",
+      "sports_name": "Stav Israeli",
+      "birthdate": "1998-12-11"
+    },
+    {
+      "goal_player_id": "cmri0h9w2c0gtlb07xboze53d",
+      "name": "Yazen Nassar",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1066389,
+      "status": "verified",
+      "sports_name": "Yazen Nassar",
+      "birthdate": "1997-05-06"
+    },
+    {
+      "goal_player_id": "cmsba50vul3tqkw06potbtxua",
+      "name": "Zohar Grinberg",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2606213,
+      "status": "verified",
+      "sports_name": "Zohar Grinberg",
+      "birthdate": "2007-10-01"
+    },
+    {
+      "goal_player_id": "cmri8zkjqeht2lb07bbjlvld6",
+      "name": "Cle",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1151076,
+      "status": "verified",
+      "sports_name": "Clé",
+      "birthdate": "1997-12-12"
+    },
+    {
+      "goal_player_id": "cmri8zov7eivmlb075u0x7o8z",
+      "name": "Franck Rivollier",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 999068,
+      "status": "verified",
+      "sports_name": "Franck Rivollier",
+      "birthdate": "2001-04-20"
+    },
+    {
+      "goal_player_id": "cmri8zkhmehs0lb07v6tf4a1f",
+      "name": "Guy Badash",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 802466,
+      "status": "verified",
+      "sports_name": "Guy Badash",
+      "birthdate": "1994-05-24"
+    },
+    {
+      "goal_player_id": "cmrikzxrpfmous107yyfx8pdb",
+      "name": "Hamidou Keyta",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 829610,
+      "status": "verified",
+      "sports_name": "Hamidou Keyta",
+      "birthdate": "1994-12-17"
+    },
+    {
+      "goal_player_id": "cmtfaqmu65lpqo807zbnzb6l5",
+      "name": "Kouassi Kouadio",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkjyeht8lb0748lsuw59",
+      "name": "Omri Cohen",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2536327,
+      "status": "verified",
+      "sports_name": "Omri Cohen",
+      "birthdate": "2008-08-20"
+    },
+    {
+      "goal_player_id": "cmri8zkl5ehtolb077u8e40r6",
+      "name": "Amit Mashiah",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1214857,
+      "status": "verified",
+      "sports_name": "Amit Mashiah",
+      "birthdate": "2005-02-01"
+    },
+    {
+      "goal_player_id": "cmvxbhl6g2414p707e5xlihq3",
+      "name": "Liran Dayan",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1405881
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkkyehtklb076ilrkvyq",
+      "name": "Omer Katz",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 864811,
+      "status": "verified",
+      "sports_name": "Omer Katz",
+      "birthdate": "1998-04-21"
+    },
+    {
+      "goal_player_id": "cmri8zkk5ehtclb07xxsgqwz6",
+      "name": "Shachar Amsalem",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsba50zdl3ufkw06gfxwjjvb",
+      "name": "Aviad Hakiki",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2606212
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkisehsilb07gf255ipb",
+      "name": "Boni Amian",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1822429,
+      "status": "verified",
+      "sports_name": "Boni Amian",
+      "birthdate": "2003-03-29"
+    },
+    {
+      "goal_player_id": "cmr49znh600knp407nd15qjzc",
+      "name": "Edmond Asante",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1929806,
+      "status": "verified",
+      "sports_name": "Edmond Asante",
+      "birthdate": "2006-09-13"
+    },
+    {
+      "goal_player_id": "cmri8zk4rehl8lb07j8mhp54v",
+      "name": "Karim Kimvuidi",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1394438,
+      "status": "verified",
+      "sports_name": "Karim Kimvuidi",
+      "birthdate": "2002-03-13"
+    },
+    {
+      "goal_player_id": "cmsba50tbl3t8kw061hujzez7",
+      "name": "Majd Dahla",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkjfehswlb07ev6uwe9f",
+      "name": "Roee David",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2199109,
+      "status": "verified",
+      "sports_name": "Roee David",
+      "birthdate": "2003-11-01"
+    },
+    {
+      "goal_player_id": "cmri8zjl3ehb6lb07okb2j51y",
+      "name": "Roy Levy",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 965235,
+      "status": "verified",
+      "sports_name": "Roy Levy",
+      "birthdate": "2000-01-13"
+    },
+    {
+      "goal_player_id": "cmsba50ypl3u9kw0639v71mt4",
+      "name": "Tedros Demelash",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkilehselb074usaazh8",
+      "name": "Tomer Altman",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 865304,
+      "status": "verified",
+      "sports_name": "Tomer Altman",
+      "birthdate": "1998-02-08"
+    },
+    {
+      "goal_player_id": "cmsfl185t7ou1ny0771emp90m",
+      "name": "Amit Tzur",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2636004
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zmc2ei8dlb07f5vd9grs",
+      "name": "Daniel Tishler",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1481228,
+      "status": "verified",
+      "sports_name": "Daniel Tishler",
+      "birthdate": "2006-09-28"
+    },
+    {
+      "goal_player_id": "cmri8zmr0eicdlb07xxmviftw",
+      "name": "David Twito",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 787513,
+      "status": "verified",
+      "sports_name": "Dudi Twito",
+      "birthdate": "1994-02-06"
+    },
+    {
+      "goal_player_id": "cmrikyw6af9jfs107usf7vvsj",
+      "name": "Fard Ibrahim",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 954535,
+      "status": "verified",
+      "sports_name": "Fard Ibrahim",
+      "birthdate": "2000-01-07"
+    },
+    {
+      "goal_player_id": "cmri8zmoweibjlb072nh6cqod",
+      "name": "Fares Agbaria",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmr7upebf8wanrx0691cb4r6u",
+      "name": "Jota",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zmojeibblb071rrjodg8",
+      "name": "Mohammed Adams",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl185d7otzny07q7sp7r2r",
+      "name": "Ofek Ovadia",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1031339,
+      "status": "verified",
+      "sports_name": "Ofek Ovadia",
+      "birthdate": "2001-01-30"
+    },
+    {
+      "goal_player_id": "cmri8zk5cehlklb07t1v2u2aq",
+      "name": "Omer Itzhak",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1130331,
+      "status": "verified",
+      "sports_name": "Omer Itzhaki",
+      "birthdate": "2001-01-17"
+    },
+    {
+      "goal_player_id": "cmr7wu3ph9m13rx063xnnptbm",
+      "name": "Silva Marcio",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1103059,
+      "status": "verified",
+      "sports_name": "Marcio Silva",
+      "birthdate": "2001-07-07"
+    },
+    {
+      "goal_player_id": "cmtfaqohp5mc3o807194cb88w",
+      "name": "Amit Zur",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        1891109,
+        2636004
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zmqueic9lb073bz34kek",
+      "name": "Hod Messika",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h9uqc0g7lb07u95dnd4c",
+      "name": "Idan Baranes",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2031732,
+      "status": "verified",
+      "sports_name": "Idan Baranes",
+      "birthdate": "2004-03-26"
+    },
+    {
+      "goal_player_id": "cmtyvho5p3lb9pf07syq5f9fo",
+      "name": "Ion Nicolaescu",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 891210,
+      "status": "verified",
+      "sports_name": "Ion Nicolaescu",
+      "birthdate": "1998-09-07"
+    },
+    {
+      "goal_player_id": "cmsfl186t7oubny07cx9e0cyc",
+      "name": "Liam Aluk",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2016800
+      ]
+    },
+    {
+      "goal_player_id": "cmri6vckieblylb07lma0llpb",
+      "name": "Luan",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1199434,
+      "status": "verified",
+      "sports_name": "Luan",
+      "birthdate": "2002-03-19"
+    },
+    {
+      "goal_player_id": "cmri0h80qbziplb07jjbd0zfn",
+      "name": "Marius Noubissi",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 863203,
+      "status": "verified",
+      "sports_name": "Marius Noubissi",
+      "birthdate": "1996-11-28"
+    },
+    {
+      "goal_player_id": "cmri8zkgtehrklb07wy2dir4i",
+      "name": "Matan Hozez",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 801832,
+      "status": "verified",
+      "sports_name": "Matan Hozez",
+      "birthdate": "1996-08-12"
+    },
+    {
+      "goal_player_id": "cmri8zmr6eichlb079j31wkgb",
+      "name": "Omer Senior",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl187q7oujny07a2vsq7jh",
+      "name": "Sodiq Olamilekan Fatai",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zmoheib9lb07qxwgpcyf",
+      "name": "Amit Raif",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2055038,
+      "status": "verified",
+      "sports_name": "Amit Raif",
+      "birthdate": "2004-01-18"
+    },
+    {
+      "goal_player_id": "cmsvbmn7ie9wvpg07vce9qeo3",
+      "name": "Ben Parduaro",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmn6te9wrpg07vain97pt",
+      "name": "Tomer Haran",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 879840,
+      "status": "verified",
+      "sports_name": "Tomer Haran",
+      "birthdate": "1998-10-26"
+    },
+    {
+      "goal_player_id": "cmrjf0qwq940pt507rrx6u6wv",
+      "name": "Christopher Boniface",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1395825,
+      "status": "verified",
+      "sports_name": "Christopher Boniface",
+      "birthdate": "2002-01-01"
+    },
+    {
+      "goal_player_id": "cmri8zmpyeic1lb071mhrrb88",
+      "name": "David Asanka",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2450276,
+      "status": "verified",
+      "sports_name": "David Asanka",
+      "birthdate": "2004-09-01"
+    },
+    {
+      "goal_player_id": "cmsvbmnaze9x1pg07hque8iwp",
+      "name": "Frank Iruzie",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zmpheibplb077gpl2s6x",
+      "name": "Gidi Kanyuk",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmrib5xq4fomllb07y0g098t9",
+      "name": "Goni Naor",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1138050,
+      "status": "verified",
+      "sports_name": "Goni Naor",
+      "birthdate": "1999-04-23"
+    },
+    {
+      "goal_player_id": "cmri8zmppeibvlb07cpinc8zj",
+      "name": "Ido Mizrahi",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2055039,
+      "status": "verified",
+      "sports_name": "Ido Mizrahi",
+      "birthdate": "2004-06-01"
+    },
+    {
+      "goal_player_id": "cmsfl184z7otvny07smjilghu",
+      "name": "Ido Oli",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1426347
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkggehrclb07nzumo6yo",
+      "name": "Maxim Plakushchenko",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 790789,
+      "status": "verified",
+      "sports_name": "Maxim Plakushchenko",
+      "birthdate": "1996-01-04"
+    },
+    {
+      "goal_player_id": "cmri8zpeqej3xlb07vf5plljg",
+      "name": "Moshe Semel",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1985562,
+      "status": "verified",
+      "sports_name": "Moshe Semel",
+      "birthdate": "2003-05-05"
+    },
+    {
+      "goal_player_id": "cmri8zmoqeibflb0723vpgj17",
+      "name": "Moti Barshazky",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zmp4eibllb07wa01ewbb",
+      "name": "Ollie Cohen Bergman",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2672788
+      ]
+    },
+    {
+      "goal_player_id": "cmrib682vfsmslb07kifypp1q",
+      "name": "Srdjan Mijailovic",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 98436,
+      "status": "verified",
+      "sports_name": "Srđan Mijailović",
+      "birthdate": "1993-11-10"
+    },
+    {
+      "goal_player_id": "cmr7m5f5v5hddrx06k3fma41j",
+      "name": "Tamir Glazer",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1064183,
+      "status": "verified",
+      "sports_name": "Tamir Glazer",
+      "birthdate": "2000-05-30"
+    },
+    {
+      "goal_player_id": "cmsvbmn88e9wxpg07be0kwgn5",
+      "name": "Tohar Hazan",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2679430
+      ]
+    },
+    {
+      "goal_player_id": "cmri0h9u9c0fxlb071ogephnc",
+      "name": "Chico",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 877904,
+      "status": "verified",
+      "sports_name": "Chico",
+      "birthdate": "1998-09-14"
+    },
+    {
+      "goal_player_id": "cmri0h9vqc0gllb073ip4ab87",
+      "name": "Doron Leidner",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1028984,
+      "status": "verified",
+      "sports_name": "Doron Leidner",
+      "birthdate": "2002-04-26"
+    },
+    {
+      "goal_player_id": "cmri0h9vwc0gplb070qcuvmqx",
+      "name": "Fernand Mayembo",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 857267,
+      "status": "verified",
+      "sports_name": "Fernand Mayembo",
+      "birthdate": "1996-01-09"
+    },
+    {
+      "goal_player_id": "cmri0h9ufc0g1lb076l8htit8",
+      "name": "Gay Eligulashvili",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1976030,
+      "status": "verified",
+      "sports_name": "Gay Gavriel Eligulashvili",
+      "birthdate": "2008-01-01"
+    },
+    {
+      "goal_player_id": "cmri0h9v5c0ghlb07ts8oy01u",
+      "name": "Gyorgei Kopraba",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmr7ob6846stgrx06w9guiven",
+      "name": "Marcus Coco",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 785418,
+      "status": "verified",
+      "sports_name": "Marcus Coco",
+      "birthdate": "1996-06-24"
+    },
+    {
+      "goal_player_id": "cmri0h9unc0g5lb07urjg6u2a",
+      "name": "Ofer Gelbard",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h9wuc0h9lb07uh2vh0z3",
+      "name": "Shahar Piven",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 850355,
+      "status": "verified",
+      "sports_name": "Shahar Piven",
+      "birthdate": "1995-09-21"
+    },
+    {
+      "goal_player_id": "cmri0h9xpc0hrlb07b59d60lk",
+      "name": "Tal Archel",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1155169,
+      "status": "verified",
+      "sports_name": "Tal Archel",
+      "birthdate": "2003-06-10"
+    },
+    {
+      "goal_player_id": "cmr7qexpz7561rx063k74syws",
+      "name": "Yannick Leliendal",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 996982,
+      "status": "verified",
+      "sports_name": "Yannick Leliendal",
+      "birthdate": "2002-04-23"
+    },
+    {
+      "goal_player_id": "cmri0h9u2c0ftlb074z0mtozm",
+      "name": "Yishay Brosh",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h9uec0fzlb0793pybj58",
+      "name": "Anas Mahamid",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 810670,
+      "status": "verified",
+      "sports_name": "Anas Mahamid",
+      "birthdate": "1998-04-26"
+    },
+    {
+      "goal_player_id": "cmrib6881fspglb070d2abjxr",
+      "name": "Douglas Owusu",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1916326,
+      "status": "verified",
+      "sports_name": "Douglas Owusu",
+      "birthdate": "2006-04-10"
+    },
+    {
+      "goal_player_id": "cmri0h9v3c0gflb07mjcxwrhf",
+      "name": "Emmanuel Boateng",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 580392,
+      "status": "verified",
+      "sports_name": "Emmanuel Boateng",
+      "birthdate": "1996-05-23"
+    },
+    {
+      "goal_player_id": "cmri0h9u7c0fvlb07i27t4h5w",
+      "name": "Omri Altman",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 136723,
+      "status": "verified",
+      "sports_name": "Omri Altman",
+      "birthdate": "1994-03-23"
+    },
+    {
+      "goal_player_id": "cmri0h9wec0gzlb070p12i7qs",
+      "name": "Roy Korine",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 993377,
+      "status": "verified",
+      "sports_name": "Roy Korine",
+      "birthdate": "2002-09-10"
+    },
+    {
+      "goal_player_id": "cmri0gu2zbu70lb076dxdekys",
+      "name": "Stav Turiel",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1063151,
+      "status": "verified",
+      "sports_name": "Stav Turiel",
+      "birthdate": "2001-01-14"
+    },
+    {
+      "goal_player_id": "cmri0h9twc0fplb07s3xa0ffb",
+      "name": "Assaf Tzur",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 842008,
+      "status": "verified",
+      "sports_name": "Assaf Tzur",
+      "birthdate": "1998-08-28"
+    },
+    {
+      "goal_player_id": "cmtyvhu774shgpf07l962208v",
+      "name": "Assaf Tzur",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        842008
+      ]
+    },
+    {
+      "goal_player_id": "cmri0h9trc0fllb07odmgakkm",
+      "name": "Dor Benyamini",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1605289,
+      "status": "verified",
+      "sports_name": "Dor Benyamini",
+      "birthdate": "2005-05-06"
+    },
+    {
+      "goal_player_id": "cmtyvhufc4uhppf07mq1wipyh",
+      "name": "Emilijus Zubas",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zn8deihnlb07uevn9l9p",
+      "name": "Roy Baranes",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h9tlc0fhlb07izzhjxgk",
+      "name": "Shon Ben Nesher",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl1ch87p9bny079zr2lyg3",
+      "name": "Yanal Bazdog",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 2667122,
+      "status": "verified",
+      "sports_name": "Yanal Bazdog",
+      "birthdate": "2009-06-04"
+    },
+    {
+      "goal_player_id": "cmri0h9u1c0frlb07l1ve0wjo",
+      "name": "Amit Lemkin",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1605231,
+      "status": "verified",
+      "sports_name": "Amit Lemkin",
+      "birthdate": "2005-10-26"
+    },
+    {
+      "goal_player_id": "cmri0gy4nbwamlb07714rx8zo",
+      "name": "Andrian Kraev",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 857374,
+      "status": "verified",
+      "sports_name": "Andrian Kraev",
+      "birthdate": "1999-02-14"
+    },
+    {
+      "goal_player_id": "cmri0h9xwc0hvlb075zsl0o42",
+      "name": "Falcao",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 979343,
+      "status": "verified",
+      "sports_name": "Falcão",
+      "birthdate": "1998-04-14"
+    },
+    {
+      "goal_player_id": "cmsfl1cv67palny07dvdv24fo",
+      "name": "Ori Ziv",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0h9xcc0hjlb07ysdmrz8w",
+      "name": "Roei Alkoukin",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1432411,
+      "status": "verified",
+      "sports_name": "Roee Alkokin",
+      "birthdate": "2004-04-07"
+    },
+    {
+      "goal_player_id": "cmri0h9tmc0fjlb070c37fg78",
+      "name": "Yam Kancepolsky El",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 1119860,
+      "status": "verified",
+      "sports_name": "El Yam Kancepolsky",
+      "birthdate": "2003-12-22"
+    },
+    {
+      "goal_player_id": "cms1b5pnpamqukw06z3fq7kan",
+      "name": "Yonatan Farber",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "sports_name": "Yonatan Ferber",
+      "birthdate": "2001-10-02",
+      "candidate_ids": [
+        1899816
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zjxnehhulb07frz7c76z",
+      "name": "Yonatan Ferber",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "sports_name": "Yonatan Ferber",
+      "birthdate": "2001-10-02",
+      "candidate_ids": [
+        1899816
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk95ehnolb07cjncis0e",
+      "name": "Amit Glazer",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1048266,
+      "status": "verified",
+      "sports_name": "Amit Glazer",
+      "birthdate": "2000-05-30"
+    },
+    {
+      "goal_player_id": "cmri8zk8rehnglb075idybqk1",
+      "name": "Bilal Shaheen",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1493287,
+      "status": "verified",
+      "sports_name": "Bilal Shaheen",
+      "birthdate": "2003-03-27"
+    },
+    {
+      "goal_player_id": "cmri8zk9pehnslb07ct6sycnf",
+      "name": "Harel Goldenberg",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2086869
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkavehoilb078wksy6uk",
+      "name": "Ido Vaier",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 815648,
+      "status": "verified",
+      "sports_name": "Ido Vaier",
+      "birthdate": "1996-10-10"
+    },
+    {
+      "goal_player_id": "cmri8zkafeho8lb07is96faga",
+      "name": "Itzik Sholmyster",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1517578,
+      "status": "verified",
+      "sports_name": "Itzik Sholmyster",
+      "birthdate": "1997-10-31"
+    },
+    {
+      "goal_player_id": "cmri8zka2eho0lb07buajhtjf",
+      "name": "Nemanja Ljubisavljevic",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 879351,
+      "status": "verified",
+      "sports_name": "Nemanja Ljubisavljević",
+      "birthdate": "1996-11-26"
+    },
+    {
+      "goal_player_id": "cmri8zk8behn6lb07uwbnxinx",
+      "name": "Ofir Benbenishti",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1393296,
+      "status": "verified",
+      "sports_name": "Ofir Benbenishti",
+      "birthdate": "2000-08-08"
+    },
+    {
+      "goal_player_id": "cmri8zk8oehnelb07aypngg8d",
+      "name": "Shay David",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 827421,
+      "status": "verified",
+      "sports_name": "Shay Ben David",
+      "birthdate": "1997-07-19"
+    },
+    {
+      "goal_player_id": "cmsfl1aem7p2fny0741ln6rzg",
+      "name": "Shay Sabah",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 2620811,
+      "status": "verified",
+      "sports_name": "Shay Refael Sabah",
+      "birthdate": "2004-12-06"
+    },
+    {
+      "goal_player_id": "cmsfl1a7b7p1zny07almprma0",
+      "name": "Shon Edri",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1155168,
+      "status": "verified",
+      "sports_name": "Shon Edri",
+      "birthdate": "2003-10-24"
+    },
+    {
+      "goal_player_id": "cmri8zk9wehnwlb07wwoqgea8",
+      "name": "Yoav Karadi",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmvxbhk7423o6p707nxfk1kh8",
+      "name": "Yoav Karadi",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmr7oa4a26gtkrx06opqesog0",
+      "name": "Amadou Sagna",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 982318,
+      "status": "verified",
+      "sports_name": "Amadou Sagna",
+      "birthdate": "1999-06-10"
+    },
+    {
+      "goal_player_id": "cmsfl1ac97p2bny07m3j9qz4b",
+      "name": "Awajo Asefa",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1174703
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk92ehnmlb07yezmugka",
+      "name": "Jwan Halabi",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkaoehoelb07kjo14lld",
+      "name": "Mor Siman Tov",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 2055041,
+      "status": "verified",
+      "sports_name": "Mor Siman Tov",
+      "birthdate": "2003-09-02"
+    },
+    {
+      "goal_player_id": "cmri8zjntehcslb071amwn4ay",
+      "name": "Niv Gabay",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 2324733,
+      "status": "verified",
+      "sports_name": "Niv Gabay",
+      "birthdate": "2007-07-15"
+    },
+    {
+      "goal_player_id": "cmri8zka5eho2lb07pbb04ahd",
+      "name": "Ori Shnaper",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1917232
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk7wehmylb07hjgo45hs",
+      "name": "Daniel Tenenbaum",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 609732,
+      "status": "verified",
+      "sports_name": "Daniel Tenenbaum",
+      "birthdate": "1995-04-19"
+    },
+    {
+      "goal_player_id": "cmri8zk84ehn2lb07v8w6lhk3",
+      "name": "Matan Zalmanovich",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl1a0f7p17ny07hq3u62to",
+      "name": "Nikola Djurkovic",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1084909,
+      "status": "verified",
+      "sports_name": "Nikola Djurkovic",
+      "birthdate": "2002-02-15"
+    },
+    {
+      "goal_player_id": "cmsfl1a057p15ny074sokqepg",
+      "name": "Ofri Boaron",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1502085
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk7tehmwlb070eleryce",
+      "name": "Roy Shedo",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1489171
+      ]
+    },
+    {
+      "goal_player_id": "cmujbiwtmwha2pv07fz73026j",
+      "name": "Tomer Alon",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1155170,
+      "status": "verified",
+      "sports_name": "Tomer Alon",
+      "birthdate": "2003-09-24"
+    },
+    {
+      "goal_player_id": "cmr7uphv68xhzrx06z8t77uoz",
+      "name": "Alex Sola",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 2037671,
+      "status": "verified",
+      "sports_name": "Alex Sola",
+      "birthdate": "2003-12-14"
+    },
+    {
+      "goal_player_id": "cmri8zk8yehnklb07tjtrdfqb",
+      "name": "Ariel Sheratzky",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1087602,
+      "status": "verified",
+      "sports_name": "Ariel Sharetzky",
+      "birthdate": "2001-09-24"
+    },
+    {
+      "goal_player_id": "cmri8zk86ehn4lb07a4d5vd30",
+      "name": "Aviv Avraham",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsfl1aa77p27ny07z9as3z40",
+      "name": "Costa Talles",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1002360,
+      "status": "verified",
+      "sports_name": "Talles Costa",
+      "birthdate": "2002-08-02"
+    },
+    {
+      "goal_player_id": "cmri8zmpieibrlb07je499yf3",
+      "name": "Nadav Markovitch",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1898467,
+      "status": "verified",
+      "sports_name": "Nadav Markovitch",
+      "birthdate": "2004-04-18"
+    },
+    {
+      "goal_player_id": "cmsfl1a2p7p1fny07bwp4f8w3",
+      "name": "Rufat Abdullazada",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 908908,
+      "status": "verified",
+      "sports_name": "Rufat Abdullazada",
+      "birthdate": "2001-01-17"
+    },
+    {
+      "goal_player_id": "cmri8zk7zehn0lb07pqtgj48d",
+      "name": "Yaw Ackah",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk8fehn8lb07oa4yavfp",
+      "name": "Yehonatan Malka",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 2058648,
+      "status": "verified",
+      "sports_name": "Yehonatan Malka",
+      "birthdate": "2007-02-01"
+    },
+    {
+      "goal_player_id": "cmri8zk4oehl6lb07w87ceujz",
+      "name": "Daniel Joulani",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1089324,
+      "status": "verified",
+      "sports_name": "Daniel Joulani",
+      "birthdate": "2003-03-19"
+    },
+    {
+      "goal_player_id": "cmri8zk38ehkklb07bvki744l",
+      "name": "Eli Balilti",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zoubeiv5lb07rcoek2z6",
+      "name": "Gal Maatuk",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1155122,
+      "status": "verified",
+      "sports_name": "Gal Gabi Maatuk",
+      "birthdate": "2003-05-09"
+    },
+    {
+      "goal_player_id": "cmsba50oul3sfkw06ra129fs0",
+      "name": "Guy Sanker",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1096604,
+      "status": "verified",
+      "sports_name": "Guy Sanker",
+      "birthdate": "2002-06-04"
+    },
+    {
+      "goal_player_id": "cmsvbmmlwe9t9pg07h03obv8q",
+      "name": "Itamar Guetta",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk3nehkslb073x0f3cqa",
+      "name": "Nehoray Chen",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 2644324,
+      "status": "verified",
+      "sports_name": "Nehoray Chen",
+      "birthdate": "2005-05-01"
+    },
+    {
+      "goal_player_id": "cmri8zk2zehkglb07181iyzal",
+      "name": "Ondrej Baco",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 838195,
+      "status": "verified",
+      "sports_name": "Ondřej Bačo",
+      "birthdate": "1996-03-25"
+    },
+    {
+      "goal_player_id": "cmsvbmmm1e9tbpg07lb64nxoh",
+      "name": "Ran Haliva",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2681817
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk52ehlelb072wnydo2x",
+      "name": "Ron Unger",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1033808,
+      "status": "verified",
+      "sports_name": "Ron Unger",
+      "birthdate": "2001-09-05"
+    },
+    {
+      "goal_player_id": "cmri8zk3gehkolb075h69ucdq",
+      "name": "Samba Cande Mamadu",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk49ehkylb07fgiesbs6",
+      "name": "Yehonatan Hasson",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmtfaqnxk5m2jo807lxpad5eh",
+      "name": "Ziv Morgan",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 994442,
+      "status": "verified",
+      "sports_name": "Ziv Morgan",
+      "birthdate": "2000-01-19"
+    },
+    {
+      "goal_player_id": "cmri8zk65ehm4lb07u28ulqkk",
+      "name": "Agam Yehuda",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1990871,
+      "status": "verified",
+      "sports_name": "Agam Yehuda",
+      "birthdate": "2006-12-01"
+    },
+    {
+      "goal_player_id": "cmri8zk1rehjqlb07n9dj7475",
+      "name": "Artur Miranyan",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 190477,
+      "status": "verified",
+      "sports_name": "Artur Miranyan",
+      "birthdate": "1995-12-27"
+    },
+    {
+      "goal_player_id": "cmu3pvims59jeob070gyfbloa",
+      "name": "Bar Nawi",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmmk7e9srpg07pwfq6b9q",
+      "name": "Issa Rajab",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2673587
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zn9deii7lb07wjtoedpy",
+      "name": "Mansour Badjie",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1899818,
+      "status": "verified",
+      "sports_name": "Mansour Badjie",
+      "birthdate": "2005-04-01"
+    },
+    {
+      "goal_player_id": "cmrjf0qy39418t5072senhpy9",
+      "name": "Nene Gbamble",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1202111,
+      "status": "verified",
+      "sports_name": "Néné Gbamblé",
+      "birthdate": "2002-05-09"
+    },
+    {
+      "goal_player_id": "cmri8zk4xehlclb07gv0bapn5",
+      "name": "Peter Michael",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsba50q6l3srkw06asopfdpo",
+      "name": "Qays Ghanem",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1082360,
+      "status": "verified",
+      "sports_name": "Kayes Ganem",
+      "birthdate": "1997-12-31"
+    },
+    {
+      "goal_player_id": "cmri8zjkwehb2lb07mnrrsys5",
+      "name": "Samir Farhud",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1837437,
+      "status": "verified",
+      "sports_name": "Samir Farhud",
+      "birthdate": "2000-12-09"
+    },
+    {
+      "goal_player_id": "cmri0h9tbc0fflb07vy2c574p",
+      "name": "Gad Amos",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 61963,
+      "status": "verified",
+      "sports_name": "Gad Amos",
+      "birthdate": "1988-12-24"
+    },
+    {
+      "goal_player_id": "cmri8zk2behk2lb072tk7fu7f",
+      "name": "Jones Abu Ganima",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 2664735,
+      "status": "verified",
+      "sports_name": "Jones Abu Ganima",
+      "birthdate": "2004-07-01"
+    },
+    {
+      "goal_player_id": "cmsvbmmile9shpg07fjqs7val",
+      "name": "Amit Sara",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2673589
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkizehsmlb07b6f5zdi2",
+      "name": "Ariel Cohen",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1214577,
+      "status": "verified",
+      "sports_name": "Ariel Cohen",
+      "birthdate": "2003-08-12"
+    },
+    {
+      "goal_player_id": "cmrikzxtkfmpws107gd7wepu8",
+      "name": "Bar Cohen",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 984905,
+      "status": "verified",
+      "sports_name": "Bar Cohen",
+      "birthdate": "2001-03-10"
+    },
+    {
+      "goal_player_id": "cmr7qeg966yx0rx063aldz232",
+      "name": "Chriso",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2678264
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk2oehkalb07p21f3mhk",
+      "name": "David Keltjens",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 312634,
+      "status": "verified",
+      "sports_name": "David Keltjens",
+      "birthdate": "1995-06-11"
+    },
+    {
+      "goal_player_id": "cmri8zk05ehj0lb075twy9dis",
+      "name": "Eden Shamir",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 186955,
+      "status": "verified",
+      "sports_name": "Eden Shamir",
+      "birthdate": "1995-06-25"
+    },
+    {
+      "goal_player_id": "cmri8zk3hehkqlb0701084494",
+      "name": "Eithan Velblum",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk5tehlwlb07grc2kbs5",
+      "name": "Fares Abu Akel",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1001794,
+      "status": "verified",
+      "sports_name": "Fares Abu Akel",
+      "birthdate": "1997-02-08"
+    },
+    {
+      "goal_player_id": "cmri8zk2vehkelb07nuls2u57",
+      "name": "Haroun Shapso",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmtyvhj1l273upf07xfvn0nhi",
+      "name": "Ravid Shamai",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmmj5e9slpg0718vx17yu",
+      "name": "Roee Shahar",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1903389
+      ]
+    },
+    {
+      "goal_player_id": "cmtyvhpi23vxlpf0774e2buxq",
+      "name": "Yarin Sardal",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1033554,
+      "status": "verified",
+      "sports_name": "Yarin Sardal",
+      "birthdate": "2001-02-13"
+    },
+    {
+      "goal_player_id": "cmsvbmmkoe9svpg07bbtucu4z",
+      "name": "Yarin Shyovitz",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zk32ehkilb074gmmxbjr",
+      "name": "Yarin Swisa",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1405918,
+      "status": "verified",
+      "sports_name": "Yarin Swisa",
+      "birthdate": "2004-12-18"
+    },
+    {
+      "goal_player_id": "cmri8zk3aehkmlb07z1003mts",
+      "name": "Yonatan Teper",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjmaehc2lb07v2m889us",
+      "name": "Eylon Baruch",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmnkee9yrpg07zau02zd9",
+      "name": "Gaist Arad",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjrbehemlb07as6zzde6",
+      "name": "Jelle Bataille",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 889387,
+      "status": "verified",
+      "sports_name": "Jelle Bataille",
+      "birthdate": "1999-05-20"
+    },
+    {
+      "goal_player_id": "cmr7hvlq842dsrx06nzuid47s",
+      "name": "Nigel Lonwijk",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 1141663,
+      "status": "verified",
+      "sports_name": "Nigel Lonwijk",
+      "birthdate": "2002-10-27"
+    },
+    {
+      "goal_player_id": "cmri8zjp0ehdilb07uud8ci8e",
+      "name": "Noam Sztejfman",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2302665,
+      "status": "verified",
+      "sports_name": "Noam Sztejfman",
+      "birthdate": "2008-02-28"
+    },
+    {
+      "goal_player_id": "cmri8zjo3ehcylb07wp4uu28h",
+      "name": "Pedrao",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 931811,
+      "status": "verified",
+      "sports_name": "Pedrão",
+      "birthdate": "1997-05-03"
+    },
+    {
+      "goal_player_id": "cmri8zjmnehcalb07l84cj2zz",
+      "name": "Pierre Cornud",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 900697,
+      "status": "verified",
+      "sports_name": "Pierre Cornud",
+      "birthdate": "1996-12-12"
+    },
+    {
+      "goal_player_id": "cmr7fpui22x79rx06p7zzdpp1",
+      "name": "Shon Goldberg",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 186951,
+      "status": "verified",
+      "sports_name": "Shon Goldberg",
+      "birthdate": "1995-06-13"
+    },
+    {
+      "goal_player_id": "cmri0ezseb6zylb07cnmhn806",
+      "name": "Tsunami",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 973912,
+      "status": "verified",
+      "sports_name": "Wenderson Tsunami",
+      "birthdate": "1996-01-04"
+    },
+    {
+      "goal_player_id": "cmri8zjnrehcqlb07dhld2hyz",
+      "name": "Yinon Faingezicht",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2076757,
+      "status": "verified",
+      "sports_name": "Yinon Faingezicht",
+      "birthdate": "2007-05-01"
+    },
+    {
+      "goal_player_id": "cmri8zjpeehdqlb07pawp0pv3",
+      "name": "Zohar Zasno",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 1001793,
+      "status": "verified",
+      "sports_name": "Zohar Zasano",
+      "birthdate": "2001-11-21"
+    },
+    {
+      "goal_player_id": "cmri8zjo8ehd0lb070lgfqal5",
+      "name": "Adam Grimberg",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2076727,
+      "status": "verified",
+      "sports_name": "Adam Grimberg",
+      "birthdate": "2009-09-07"
+    },
+    {
+      "goal_player_id": "cmr7m6gtf5ucwrx06o7fhuzuy",
+      "name": "Andrija Novakovich",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 792135,
+      "status": "verified",
+      "sports_name": "Andrija Novakovich",
+      "birthdate": "1996-09-21"
+    },
+    {
+      "goal_player_id": "cmri8zjmiehc8lb07dsars4qx",
+      "name": "Guy Melamed",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 191424,
+      "status": "verified",
+      "sports_name": "Guy Melamed",
+      "birthdate": "1992-12-21"
+    },
+    {
+      "goal_player_id": "cmri8zjnkehcmlb07mwi63uww",
+      "name": "Kani Silva",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 1031211,
+      "status": "verified",
+      "sports_name": "Ayi Silva Kangani",
+      "birthdate": "2003-05-15"
+    },
+    {
+      "goal_player_id": "cmri8zjmhehc6lb07qaplh747",
+      "name": "Liam Lusky",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0f0djb7b4lb07rod7o4wg",
+      "name": "Pedro Brazao",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 981535,
+      "status": "verified",
+      "sports_name": "Pedro Brazão",
+      "birthdate": "2002-12-30"
+    },
+    {
+      "goal_player_id": "cmri8zk9uehnulb07bxhx7sdd",
+      "name": "Yair Mordechai",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1493286
+      ]
+    },
+    {
+      "goal_player_id": "cmri2keyecannlb07gaa1jk0x",
+      "name": "Glenn Alvin",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2478430,
+      "status": "verified",
+      "sports_name": "Glenn Alvin",
+      "birthdate": "2007-03-28"
+    },
+    {
+      "goal_player_id": "cmtfaqmcg5lj4o807ba21wtjw",
+      "name": "Mark Golenkov",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 2324731,
+      "status": "verified",
+      "sports_name": "Mark Golenkov",
+      "birthdate": "2008-07-02"
+    },
+    {
+      "goal_player_id": "cmri8zkd7ehpmlb07bxej78fh",
+      "name": "Omer Nir On",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 985352,
+      "status": "verified",
+      "sports_name": "Omer Niron",
+      "birthdate": "2001-04-17"
+    },
+    {
+      "goal_player_id": "cmri8zjm6ehc0lb077ovbj4gj",
+      "name": "Royie Fucs",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjluehbslb07tzt1liyj",
+      "name": "Sharif Kaiuf",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 1133175,
+      "status": "verified",
+      "sports_name": "Sharif Kaiuf",
+      "birthdate": "2001-06-25"
+    },
+    {
+      "goal_player_id": "cmri8zjrveheylb07q9dh6eco",
+      "name": "Ali Mohamed",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 856468,
+      "status": "verified",
+      "sports_name": "Ali Mohamed",
+      "birthdate": "1995-10-07"
+    },
+    {
+      "goal_player_id": "cmri91741f2qxlb0718fgerfn",
+      "name": "Bruninho",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 923949,
+      "status": "verified",
+      "sports_name": "Bruninho",
+      "birthdate": "2000-04-27"
+    },
+    {
+      "goal_player_id": "cmri8zjrpeheulb07516fmdjn",
+      "name": "Daniel Darzi",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri2kezscao9lb07z12moerq",
+      "name": "Elad Amir",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 1562401,
+      "status": "verified",
+      "sports_name": "Elad Amir",
+      "birthdate": "2006-01-24"
+    },
+    {
+      "goal_player_id": "cmri8zjn2ehcklb07lzx4s2oy",
+      "name": "Franck Don Cedric",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjmdehc4lb077ssbk8gp",
+      "name": "Itay Solomon",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjmvehcglb07ooym3txc",
+      "name": "Kenny Saief",
+      "club": "Maccabi Haifa",
+      "sports_player_id": 594972,
+      "status": "verified",
+      "sports_name": "Kenny Saief",
+      "birthdate": "1993-12-17"
+    },
+    {
+      "goal_player_id": "cmri8zjlwehbulb078hn18zbu",
+      "name": "Michael Ohana",
+      "club": "Maccabi Haifa",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjzzehiylb073y530998",
+      "name": "Alon Azugi",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1137573,
+      "status": "verified",
+      "sports_name": "Alon Azugi",
+      "birthdate": "1999-07-22"
+    },
+    {
+      "goal_player_id": "cms1b5oufamj8kw06n7guawf6",
+      "name": "Amit Cohen",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 877409,
+      "status": "verified",
+      "sports_name": "Amit Cohen",
+      "birthdate": "1998-11-21"
+    },
+    {
+      "goal_player_id": "cmri8zkdwehq0lb07eqf16h96",
+      "name": "Amit Gertel",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkebehqalb07g1jfz8hk",
+      "name": "Bakary Konate",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1512412,
+      "status": "verified",
+      "sports_name": "Bakary Konate",
+      "birthdate": "2003-04-17"
+    },
+    {
+      "goal_player_id": "cmri8zkemehqglb07oxc736qq",
+      "name": "Denis Kulikov",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1479473,
+      "status": "verified",
+      "sports_name": "Denis Kulikov",
+      "birthdate": "2004-08-24"
+    },
+    {
+      "goal_player_id": "cmri0h8ttbzwvlb07usa5gsve",
+      "name": "Grigoriy Morozov",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 138447,
+      "status": "verified",
+      "sports_name": "Grigori Morozov",
+      "birthdate": "1994-06-06"
+    },
+    {
+      "goal_player_id": "cmri8zkdkehpulb07ehmao4e2",
+      "name": "Itay Ben Shabat",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1063155,
+      "status": "verified",
+      "sports_name": "Itay Ben Shabat",
+      "birthdate": "2000-07-09"
+    },
+    {
+      "goal_player_id": "cmri8zke3ehq4lb07qw83a14g",
+      "name": "Karem Jaber",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1002899,
+      "status": "verified",
+      "sports_name": "Karm Jaber",
+      "birthdate": "2000-10-31"
+    },
+    {
+      "goal_player_id": "cmr7be7vv0rzcrx068t5kq7ae",
+      "name": "Olivier Verdon",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 889680,
+      "status": "verified",
+      "sports_name": "Olivier Verdon",
+      "birthdate": "1995-10-05"
+    },
+    {
+      "goal_player_id": "cmtfaqn2m5ltio807bcca0i8c",
+      "name": "Saba Khvadagiani",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1006063,
+      "status": "verified",
+      "sports_name": "Saba Khvadagiani",
+      "birthdate": "2003-01-30"
+    },
+    {
+      "goal_player_id": "cmri8zkeuehqmlb07c3ub37g3",
+      "name": "Alexey Talpa",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkfeehqolb07gib27bm7",
+      "name": "Davo Matheus",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 981695,
+      "status": "verified",
+      "sports_name": "Matheus Davó",
+      "birthdate": "1999-08-16"
+    },
+    {
+      "goal_player_id": "cmri8zjohehd6lb07miud9xeq",
+      "name": "Dolev Haziza",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 808835,
+      "status": "verified",
+      "sports_name": "Dolev Haziza",
+      "birthdate": "1995-07-05"
+    },
+    {
+      "goal_player_id": "cmri0h8w4bzxzlb071f19ap6e",
+      "name": "Dor Hugi",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 357790,
+      "status": "verified",
+      "sports_name": "Dor Hugi",
+      "birthdate": "1995-07-10"
+    },
+    {
+      "goal_player_id": "cms1b5l5jam7gkw06e22goc3n",
+      "name": "Eylon Almog",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 937621,
+      "status": "verified",
+      "sports_name": "Eylon Almog",
+      "birthdate": "1999-01-08"
+    },
+    {
+      "goal_player_id": "cmr7wu7ro9ns1rx06ixhmuxqi",
+      "name": "Isaac",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1464519,
+      "status": "verified",
+      "sports_name": "Isaac",
+      "birthdate": "2004-04-24"
+    },
+    {
+      "goal_player_id": "cmrib5ixifj4clb07bxnem5dh",
+      "name": "Isaac Tshibangu",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkg0ehr2lb070jqplsca",
+      "name": "Liam Cohen",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 2125597,
+      "status": "verified",
+      "sports_name": "Liam Cohen",
+      "birthdate": "2006-02-01"
+    },
+    {
+      "goal_player_id": "cmri8zkflehqslb075ckbcwoa",
+      "name": "Oz Bilu",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1029589,
+      "status": "verified",
+      "sports_name": "Oz Bilu",
+      "birthdate": "2001-01-16"
+    },
+    {
+      "goal_player_id": "cmsvbmjm1e9afpg075h0ah2la",
+      "name": "Yarin Abuhazira",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 2465190,
+      "status": "verified",
+      "sports_name": "Yarin Abihazira",
+      "birthdate": "2010-07-27"
+    },
+    {
+      "goal_player_id": "cmri8zkd1ehpilb07m87qlxzz",
+      "name": "Daniel Cohen",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1481229,
+      "status": "verified",
+      "sports_name": "Daniel Cohen",
+      "birthdate": "2006-08-02"
+    },
+    {
+      "goal_player_id": "cmri8zkcvehpelb07stttkbct",
+      "name": "Niv Antman",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 257697,
+      "status": "verified",
+      "sports_name": "Niv Antman",
+      "birthdate": "1992-08-02"
+    },
+    {
+      "goal_player_id": "cmr7upf3r8wl1rx06bcxjshts",
+      "name": "Samu",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zkgeehralb07gysbzuvp",
+      "name": "Aziz Ouattara",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 989070,
+      "status": "verified",
+      "sports_name": "Aziz Ouattara Mohammed",
+      "birthdate": "2001-01-04"
+    },
+    {
+      "goal_player_id": "cmri8zkfuehqylb07ps4ucs7b",
+      "name": "Basam Zaarura",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1135920,
+      "status": "verified",
+      "sports_name": "Basam Zaarura",
+      "birthdate": "2002-11-13"
+    },
+    {
+      "goal_player_id": "cmri8zkesehqklb07xskg88xq",
+      "name": "Daniel Atlan",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0gq03bspslb07222hlmgq",
+      "name": "Gabriel Simion",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 849788,
+      "status": "verified",
+      "sports_name": "Gabriel Simion",
+      "birthdate": "1998-05-22"
+    },
+    {
+      "goal_player_id": "cms1b5ot6amiukw06du5i15w2",
+      "name": "Itay Mehager",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmu2aftdm3ac5ob0773nm46nf",
+      "name": "Itay Shwartzman",
+      "club": "Maccabi Netanya",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2758816
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zkg3ehr4lb07jsm4ngpo",
+      "name": "Maor Levi",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 1033811,
+      "status": "verified",
+      "sports_name": "Maor Levi",
+      "birthdate": "2000-06-18"
+    },
+    {
+      "goal_player_id": "cms1b5otjamiykw06zchz9u5i",
+      "name": "Nadav Niddam",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 981414,
+      "status": "verified",
+      "sports_name": "Nadav Nidam",
+      "birthdate": "2001-04-11"
+    },
+    {
+      "goal_player_id": "cmri8zkeaehq8lb07fnsyyft2",
+      "name": "Omri Shamir",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 2055011,
+      "status": "verified",
+      "sports_name": "Omri Shamir",
+      "birthdate": "2003-05-19"
+    },
+    {
+      "goal_player_id": "cmri8zkfrehqwlb07m5izi8nt",
+      "name": "Wylan Cyprien",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 308054,
+      "status": "verified",
+      "sports_name": "Wylan Cyprien",
+      "birthdate": "1995-01-28"
+    },
+    {
+      "goal_player_id": "cmsvbmjg8e99rpg07v4q90kte",
+      "name": "Amos Dezent",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zoukeiv9lb07e7i45hnk",
+      "name": "Aviv Salem",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 938514,
+      "status": "verified",
+      "sports_name": "Aviv Salem",
+      "birthdate": "1999-11-18"
+    },
+    {
+      "goal_player_id": "cmsvbmjffe99lpg07h8ymh6zy",
+      "name": "Bashar Abdach",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1862710,
+      "status": "verified",
+      "sports_name": "Bashar Abdach",
+      "birthdate": "2004-12-01"
+    },
+    {
+      "goal_player_id": "cmsvbmjh0e99xpg077udslqlz",
+      "name": "Eitan Tibi",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 64817,
+      "status": "verified",
+      "sports_name": "Eitan Tibi",
+      "birthdate": "1987-11-16"
+    },
+    {
+      "goal_player_id": "cmr7o9kgv69xbrx06qog51wrn",
+      "name": "Eloge Yao",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 811672,
+      "status": "verified",
+      "sports_name": "Eloge Yao",
+      "birthdate": "1996-01-20"
+    },
+    {
+      "goal_player_id": "cmsvbmjfpe99npg07ktp2lybl",
+      "name": "Itai Baruch",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zou3eiv1lb07frhcqr4k",
+      "name": "Mohammed Hindi",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zmqneic5lb07ilhhjlg2",
+      "name": "Or Dadia",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 881273,
+      "status": "verified",
+      "sports_name": "Dadya Or",
+      "birthdate": "1997-07-12"
+    },
+    {
+      "goal_player_id": "cmri8zodyeiq4lb07myw6bdcv",
+      "name": "Pavlos Correa",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 881938,
+      "status": "verified",
+      "sports_name": "Pavlos Correa",
+      "birthdate": "1998-07-14"
+    },
+    {
+      "goal_player_id": "cmri8znkaeinllb07gnl7n9l6",
+      "name": "Adar Ratner",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1000184,
+      "status": "verified",
+      "sports_name": "Adar Ratner",
+      "birthdate": "2002-12-10"
+    },
+    {
+      "goal_player_id": "cmri8zov8eivnlb07mdjd19zr",
+      "name": "Ariel Lugassi",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1155119,
+      "status": "verified",
+      "sports_name": "Ariel Lugassy",
+      "birthdate": "2004-11-24"
+    },
+    {
+      "goal_player_id": "cmrikzxwhfmr6s107q95l0one",
+      "name": "Cameron Spence Kyle",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 847096,
+      "status": "verified",
+      "sports_name": "Kyle Spence",
+      "birthdate": "1997-01-14"
+    },
+    {
+      "goal_player_id": "cmri8zougeiv7lb079xiyjzqf",
+      "name": "Idan Dahan",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zou7eiv3lb07yh8fj3ww",
+      "name": "Jose Cortes",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 886763,
+      "status": "verified",
+      "sports_name": "José Cortés",
+      "birthdate": "1994-09-08"
+    },
+    {
+      "goal_player_id": "cmri8zkivehsklb07o9x45bf7",
+      "name": "Marko Rakonjac",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zov2eivjlb07v8bj9ovq",
+      "name": "Samuel Owusu",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 799122,
+      "status": "verified",
+      "sports_name": "Samuel Owusu",
+      "birthdate": "1996-03-28"
+    },
+    {
+      "goal_player_id": "cmtfaqo4g5m5vo807p0v38vzi",
+      "name": "Yaniv Peretz",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zouueivflb07rhbccpv2",
+      "name": "Yuval Kretzo",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmsvbmjc0e98vpg072un3yjv7",
+      "name": "Maor Erlich",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1095901,
+      "status": "verified",
+      "sports_name": "Maor Erlich",
+      "birthdate": "2003-03-03"
+    },
+    {
+      "goal_player_id": "cmsvbmjcoe993pg07c66r21fc",
+      "name": "Dan Lee Yam",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        2041093
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zovneivtlb07jbtufzwn",
+      "name": "Eyal Golasa",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zoumeivblb077vbga0yw",
+      "name": "Eyal Inbrum",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "ambiguous",
+      "candidate_ids": [
+        1002059,
+        1089323
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zk2kehk8lb07rst5qorg",
+      "name": "Guy Hadida",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 795744,
+      "status": "verified",
+      "sports_name": "Guy Hadida",
+      "birthdate": "1995-07-23"
+    },
+    {
+      "goal_player_id": "cmsvbmjene99fpg07zxxe3e17",
+      "name": "Ibrahima Soumah",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1511112,
+      "status": "verified",
+      "sports_name": "Ibrahima Soumah",
+      "birthdate": "2003-09-12"
+    },
+    {
+      "goal_player_id": "cmri8zoveeivplb07sk6k3yc0",
+      "name": "Idan Vered",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zouseivdlb07x959qwrn",
+      "name": "Ido Cohen",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1645434,
+      "status": "verified",
+      "sports_name": "Ido Cohen",
+      "birthdate": "2005-02-17"
+    },
+    {
+      "goal_player_id": "cmsvbmje2e99bpg07y2wk6e6c",
+      "name": "Noam Shemesh",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zouzeivhlb077998f82b",
+      "name": "Tamir Glezer",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmtfaqo5j5m69o807covpapsi",
+      "name": "Yehonatan Oz",
+      "club": "Maccabi Petah Tikva",
+      "sports_player_id": 1481233,
+      "status": "verified",
+      "sports_name": "Yehonatan Oz",
+      "birthdate": "2007-03-24"
+    },
+    {
+      "goal_player_id": "cmri8zjcyeh9mlb07i18obd5u",
+      "name": "Itai Ben Hamo",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1010130,
+      "status": "verified",
+      "sports_name": "Itai Ben Hamo",
+      "birthdate": "2002-02-06"
+    },
+    {
+      "goal_player_id": "cmrib4n6zf7l9lb07gjqiyc24",
+      "name": "James Tavernier",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 126074,
+      "status": "verified",
+      "sports_name": "James Tavernier",
+      "birthdate": "1991-10-31"
+    },
+    {
+      "goal_player_id": "cmri8zjeieh9ulb07h2939cj4",
+      "name": "Mohamed Camara",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 881038,
+      "status": "verified",
+      "sports_name": "Mohamed Camara",
+      "birthdate": "1997-08-28"
+    },
+    {
+      "goal_player_id": "cmtyvhrih4bx4pf07q741oknq",
+      "name": "Noam Levi",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri8zjareh96lb07x5sotq3l",
+      "name": "Raz Shlomo",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 861825,
+      "status": "verified",
+      "sports_name": "Raz Shlomo",
+      "birthdate": "1999-08-13"
+    },
+    {
+      "goal_player_id": "cms1b5ktqam5wkw06c8s1uz77",
+      "name": "Shahar Rosen",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1885501,
+      "status": "verified",
+      "sports_name": "Shahar Rosen",
+      "birthdate": "2002-09-29"
+    },
+    {
+      "goal_player_id": "cmri8zjcoeh9ilb078udnqoh4",
+      "name": "Tyrese Asante",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1130884,
+      "status": "verified",
+      "sports_name": "Tyrese Asante",
+      "birthdate": "2002-04-09"
+    },
+    {
+      "goal_player_id": "cmrib667zfrn8lb07orae20em",
+      "name": "Ester Sokler",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 862199,
+      "status": "verified",
+      "sports_name": "Ester Sokler",
+      "birthdate": "1999-06-04"
+    },
+    {
+      "goal_player_id": "cmrib5vl0fnlrlb07pjrark96",
+      "name": "Hisham Layous",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1002898
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zjb0eh98lb07dj6q0a5z",
+      "name": "Ilay Ben Simon",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1976037
+      ]
+    },
+    {
+      "goal_player_id": "cmr7fpugb2x6jrx06czzl13nf",
+      "name": "Osher Davida",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1004222,
+      "status": "verified",
+      "sports_name": "Osher Davida",
+      "birthdate": "2001-02-18"
+    },
+    {
+      "goal_player_id": "cmri8zja6eh8ylb07wvzytt85",
+      "name": "Sagiv Jehezkel",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1513792,
+      "status": "verified",
+      "sports_name": "Sagiv Jehezkel",
+      "birthdate": "1995-03-21"
+    },
+    {
+      "goal_player_id": "cmsvbmiese92npg0788jr0aol",
+      "name": "Idan Trau",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        1566242
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zj93eh8qlb0704uvnnsi",
+      "name": "Roi Mishpati",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        138515
+      ]
+    },
+    {
+      "goal_player_id": "cmri8zjbxeh9glb07v1ol6bvj",
+      "name": "Shalev Saadia",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1545337,
+      "status": "verified",
+      "sports_name": "Shalev Saadia",
+      "birthdate": "2006-02-23"
+    },
+    {
+      "goal_player_id": "cmri0gqucbt4elb07ae4zjk9n",
+      "name": "Dan Glazer",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 801381,
+      "status": "verified",
+      "sports_name": "Dan Glazer",
+      "birthdate": "1996-09-20"
+    },
+    {
+      "goal_player_id": "cmri0gu2qbu6ulb07b97d7akd",
+      "name": "Dor Peretz",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 186953,
+      "status": "verified",
+      "sports_name": "Dor Peretz",
+      "birthdate": "1995-05-17"
+    },
+    {
+      "goal_player_id": "cms1b5ksbam5okw06x1jvyzkz",
+      "name": "Eran Ginat",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    },
+    {
+      "goal_player_id": "cmri0gpmcbsj2lb0751pkiokj",
+      "name": "Gabi Kanichowsky",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 856417,
+      "status": "verified",
+      "sports_name": "Gabi Kanichowsky",
+      "birthdate": "1997-08-24"
+    },
+    {
+      "goal_player_id": "cmr7fpuh22x6vrx06f8802adu",
+      "name": "Ido Shahar",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1048267,
+      "status": "verified",
+      "sports_name": "Ido Shahar",
+      "birthdate": "2001-08-20"
+    },
+    {
+      "goal_player_id": "cmr7dj5sr1h7wrx06l4kckhpd",
+      "name": "Issouf Sissokho",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1104948,
+      "status": "verified",
+      "sports_name": "Issouf Sissokho",
+      "birthdate": "2002-01-30"
+    },
+    {
+      "goal_player_id": "cmri0gu2kbu6slb074g6zsbf6",
+      "name": "Itamar Noy",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": 1002078,
+      "status": "verified",
+      "sports_name": "Itamar Noy",
+      "birthdate": "2001-04-28"
+    },
+    {
+      "goal_player_id": "cmri8zjfpeh9wlb0721e9gkic",
+      "name": "Kristijan Belic",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified",
+      "candidate_ids": [
+        994591
+      ]
+    },
+    {
+      "goal_player_id": "cmtyvhl0u2rxvpf07uttwqyxt",
+      "name": "Noam Levy",
+      "club": "Maccabi Tel Aviv",
+      "sports_player_id": null,
+      "status": "unverified"
+    }
+  ],
+  "evidence": {
+    "clubs_checked": 14,
+    "matches_checked": 11,
+    "verified_with_match_or_season_statistics": 216
+  }
+}
