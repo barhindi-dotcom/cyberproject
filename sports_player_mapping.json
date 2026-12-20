@@ -628,11 +628,16 @@
       "goal_player_id": "cmri8zk7gehmolb072riynsoj",
       "name": "Natan Azo Ori",
       "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 1605370,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Ori Azo",
+      "birthdate": "2005-07-17",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zk57ehlilb077hvm5xz5",
@@ -866,11 +871,16 @@
       "goal_player_id": "cmri8zjw3ehgylb07j8v9rys6",
       "name": "Sana",
       "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 1011590,
+      "status": "verified",
       "goal_current_squad": false,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Saná Gomes",
+      "birthdate": "1999-10-10",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zk24ehjylb0781to7s75",
@@ -1185,15 +1195,16 @@
       "goal_player_id": "cmri8zkegehqclb07bdfgvqaf",
       "name": "Saher Taji",
       "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "ambiguous",
-      "candidate_ids": [
-        1034335,
-        1598157
-      ],
+      "sports_player_id": 1598157,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": false
+      "goal_observed_in_lineup": false,
+      "sports_name": "Sahar Tagi",
+      "birthdate": "2000-11-09",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": false
     },
     {
       "goal_player_id": "cmtfaqnut5m1do807j609v5tg",
@@ -2508,15 +2519,16 @@
       "goal_player_id": "cmr7fpugn2x6prx06qich0c9d",
       "name": "Ayano Farada",
       "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "ambiguous",
-      "candidate_ids": [
-        1171865,
-        2879809
-      ],
+      "sports_player_id": 1171865,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": false
+      "goal_observed_in_lineup": false,
+      "sports_name": "Aynao Prada",
+      "birthdate": "2002-04-29",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": false
     },
     {
       "goal_player_id": "cmri8zjz3ehiglb070krnuupa",
@@ -3231,11 +3243,16 @@
       "goal_player_id": "cmr7upebf8wanrx0691cb4r6u",
       "name": "Jota",
       "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 987565,
+      "status": "verified",
       "goal_current_squad": false,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Jota Gonçalves",
+      "birthdate": "2000-06-17",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zmojeibblb071rrjodg8",
@@ -4845,11 +4862,16 @@
       "goal_player_id": "cmri8zk3gehkolb075h69ucdq",
       "name": "Samba Cande Mamadu",
       "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 344201,
+      "status": "verified",
       "goal_current_squad": false,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": false
+      "goal_observed_in_lineup": false,
+      "sports_name": "Sambinha",
+      "birthdate": "1992-09-23",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": false
     },
     {
       "goal_player_id": "cmri8zk49ehkylb07fgiesbs6",
@@ -5098,14 +5120,16 @@
       "goal_player_id": "cmr7qeg966yx0rx063aldz232",
       "name": "Chriso",
       "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2678264
-      ],
+      "sports_player_id": 967228,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Chris Kouakou",
+      "birthdate": "1999-12-15",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zk2oehkalb07p21f3mhk",
@@ -5659,11 +5683,16 @@
       "goal_player_id": "cmri8zjn2ehcklb07lzx4s2oy",
       "name": "Franck Don Cedric",
       "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 1598148,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Cédric Franck Emmanuel Don",
+      "birthdate": "2004-05-03",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zjmdehc4lb077ssbk8gp",
@@ -5874,11 +5903,16 @@
       "goal_player_id": "cmri8zkeuehqmlb07c3ub37g3",
       "name": "Alexey Talpa",
       "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 2302689,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": false
+      "goal_observed_in_lineup": false,
+      "sports_name": "Oleksii Talpa",
+      "birthdate": "2007-06-27",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": false
     },
     {
       "goal_player_id": "cmri8zkfeehqolb07gib27bm7",
@@ -6078,11 +6112,16 @@
       "goal_player_id": "cmr7upf3r8wl1rx06bcxjshts",
       "name": "Samu",
       "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 988242,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
-      "goal_observed_in_lineup": true
+      "goal_observed_in_lineup": true,
+      "sports_name": "Samuel Silva",
+      "birthdate": "1999-05-12",
+      "identity_evidence": "unique club, birthdate and shirt number",
+      "sports_current_squad": true,
+      "sports_played_in_sample": true
     },
     {
       "goal_player_id": "cmri8zkgeehralb07gysbzuvp",
@@ -7079,7 +7118,7 @@
   "evidence": {
     "clubs_checked": 14,
     "matches_checked": 30,
-    "verified_with_match_or_season_statistics": 244
+    "verified_with_match_or_season_statistics": 250
   },
   "audit": {
     "goal_squad_absent": 95,

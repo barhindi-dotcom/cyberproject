@@ -1,6 +1,6 @@
 {
   "season": "2026/2027",
-  "definition": "Played at least one minute in Israeli Premier League, as starter or entering as substitute. Unused bench is excluded.",
+  "definition": "Active means listed as a starter or substitute at least once in an Israeli Premier League match during the season, even without playing minutes.",
   "finished_matches": 103,
   "incomplete_lineup_sides": [
     {
@@ -115,7 +115,24 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 11
+      "goal_appearance_count": 11,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjztehiulb07njoez1r6",
@@ -128,8 +145,9 @@
       "name_he": "ביאן אבו ריא",
       "club_he": "בני סכנין",
       "sports_season_check": null,
-      "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "activity_status": "confirmed_bench",
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri0f17eb7lylb07vot07teq",
@@ -154,7 +172,8 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 2
+      "goal_appearance_count": 2,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsfl1exc7pjmny071it6sm16",
@@ -170,13 +189,14 @@
         "error": "SportsAPIPro returned HTTP 404."
       },
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjw3ehgylb07j8v9rys6",
       "name": "Sana",
       "club": "Bnei Sakhnin",
-      "sports_player_id": null,
+      "sports_player_id": 1011590,
       "goal_appearances": [
         {
           "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
@@ -245,12 +265,24 @@
         }
       ],
       "bench_observed": false,
-      "sports_played_in_sample": false,
+      "sports_played_in_sample": true,
       "name_he": "סאנה",
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367253,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmtfaqnue5m13o807a8asisf4",
@@ -320,7 +352,29 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 11
+      "goal_appearance_count": 11,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367253,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367255,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk5oehlslb07n3wypgwc",
@@ -375,7 +429,29 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 8
+      "goal_appearance_count": 8,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367253,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367255,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk0eehj6lb074czx616v",
@@ -389,7 +465,8 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk0lehjalb07ey24lsys",
@@ -403,7 +480,8 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjywehiclb075lhi770p",
@@ -483,7 +561,29 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367253,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367255,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk1xehjslb07yg75c4o9",
@@ -497,7 +597,8 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7djx911r9mrx06ccji8asp",
@@ -577,7 +678,24 @@
       "club_he": "בני סכנין",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367255,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjjxehaulb07rb02wbws",
@@ -637,7 +755,29 @@
       "club_he": "הפועל באר שבע",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364299,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367229,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367243,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjioehaclb073lhb1ut3",
@@ -651,7 +791,8 @@
       "club_he": "הפועל באר שבע",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cms1b5pdeamnikw06iusfpbyh",
@@ -741,7 +882,29 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 15
+      "goal_appearance_count": 15,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367243,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjvaehgqlb071cxkuuun",
@@ -796,7 +959,24 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 8
+      "goal_appearance_count": 8,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjuvehgglb07q08yy2p0",
@@ -876,7 +1056,24 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjuqehgelb0717blyvuk",
@@ -890,7 +1087,8 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zju7ehg2lb07n6lnlba7",
@@ -970,7 +1168,19 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cms1b5pckamnckw06dqeds8ze",
@@ -984,7 +1194,8 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjvyehgwlb07g8inhk4x",
@@ -998,7 +1209,8 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7m580d5exprx06zo1ogk19",
@@ -1073,7 +1285,29 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367243,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjtgehfmlb07woh8ihcp",
@@ -1087,7 +1321,8 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cms1b5pf1amo0kw064g1oyqbl",
@@ -1172,7 +1407,29 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367243,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zjtpehfslb07i35ryj9l",
@@ -1262,7 +1519,29 @@
       "club_he": "הפועל חיפה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 15
+      "goal_appearance_count": 15,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367233,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367243,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cms1b5p9iammmkw06kck8of23",
@@ -1277,8 +1556,20 @@
       "sports_season_check": {
         "error": "SportsAPIPro returned HTTP 404."
       },
-      "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "activity_status": "confirmed_bench",
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16367243,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367254,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmr7dj4vg1gskrx06hwljg3d2",
@@ -1328,7 +1619,29 @@
       "club_he": "הפועל ירושלים",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 7
+      "goal_appearance_count": 7,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364289,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367239,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cms1b5kcnam3qkw06f2syry8q",
@@ -1344,7 +1657,8 @@
         "error": "SportsAPIPro returned HTTP 404."
       },
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cms1b5ka6am3okw067kceauz9",
@@ -1358,7 +1672,8 @@
       "club_he": "הפועל ירושלים",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjz3ehiglb070krnuupa",
@@ -1448,7 +1763,34 @@
       "club_he": "הפועל ירושלים",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 15
+      "goal_appearance_count": 15,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364289,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16364297,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367239,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cms1b5k5yam3ekw066ol62miw",
@@ -1462,7 +1804,8 @@
       "club_he": "הפועל ירושלים",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7beecz0uu6rx06ptvfmt8s",
@@ -1497,7 +1840,14 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 4
+      "goal_appearance_count": 4,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zkicehs8lb07jhfaj1k1",
@@ -1562,7 +1912,34 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 10
+      "goal_appearance_count": 10,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zkieehsalb07q3ho4qhp",
@@ -1576,7 +1953,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsfl184q7ottny07jj435m8j",
@@ -1606,7 +1984,29 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 3
+      "goal_appearance_count": 3,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zklcehtslb07ndcnwait",
@@ -1620,7 +2020,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri0h9w2c0gtlb07xboze53d",
@@ -1705,7 +2106,34 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmsba50vul3tqkw06potbtxua",
@@ -1720,8 +2148,9 @@
       "sports_season_check": {
         "error": "SportsAPIPro returned HTTP 404."
       },
-      "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "activity_status": "confirmed_bench",
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zkjqeht2lb07bbjlvld6",
@@ -1796,7 +2225,19 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zov7eivmlb075u0x7o8z",
@@ -1826,7 +2267,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 3
+      "goal_appearance_count": 3,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zkjyeht8lb0748lsuw59",
@@ -1861,7 +2303,24 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 4
+      "goal_appearance_count": 4,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmvxbhl6g2414p707e5xlihq3",
@@ -1875,7 +2334,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zkk5ehtclb07xxsgqwz6",
@@ -1889,7 +2349,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zkisehsilb07gf255ipb",
@@ -1979,7 +2440,34 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 15
+      "goal_appearance_count": 15,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmsba50tbl3t8kw061hujzez7",
@@ -1993,7 +2481,8 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjl3ehb6lb07okb2j51y",
@@ -2068,7 +2557,34 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zkilehselb074usaazh8",
@@ -2153,7 +2669,34 @@
       "club_he": "הפועל פתח תקווה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364290,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16364294,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367259,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmc2ei8dlb07f5vd9grs",
@@ -2223,7 +2766,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 11
+      "goal_appearance_count": 11,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmr0eicdlb07xxmviftw",
@@ -2258,7 +2823,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 4
+      "goal_appearance_count": 4,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmrikyw6af9jfs107usf7vvsj",
@@ -2308,7 +2895,19 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 7
+      "goal_appearance_count": 7,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16367236,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmoweibjlb072nh6cqod",
@@ -2322,13 +2921,14 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7upebf8wanrx0691cb4r6u",
       "name": "Jota",
       "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
+      "sports_player_id": 987565,
       "goal_appearances": [
         {
           "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
@@ -2392,12 +2992,34 @@
         }
       ],
       "bench_observed": true,
-      "sports_played_in_sample": false,
+      "sports_played_in_sample": true,
       "name_he": "ז'וטה",
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmojeibblb071rrjodg8",
@@ -2411,7 +3033,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsfl185d7otzny07q7sp7r2r",
@@ -2431,7 +3054,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 1
+      "goal_appearance_count": 1,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7wu3ph9m13rx063xnnptbm",
@@ -2506,7 +3130,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri0h9uqc0g7lb07u95dnd4c",
@@ -2566,7 +3212,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmtyvho5p3lb9pf07syq5f9fo",
@@ -2582,7 +3229,8 @@
         "error": "SportsAPIPro returned HTTP 404."
       },
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsfl186t7oubny07cx9e0cyc",
@@ -2596,7 +3244,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri6vckieblylb07lma0llpb",
@@ -2681,7 +3330,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri0h80qbziplb07jjbd0zfn",
@@ -2746,7 +3417,14 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 10
+      "goal_appearance_count": 10,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zkgtehrklb07wy2dir4i",
@@ -2801,7 +3479,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 8
+      "goal_appearance_count": 8,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmoheib9lb07qxwgpcyf",
@@ -2886,7 +3586,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmsvbmn7ie9wvpg07vce9qeo3",
@@ -2900,7 +3622,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsvbmn6te9wrpg07vain97pt",
@@ -2915,8 +3638,9 @@
       "sports_season_check": {
         "error": "SportsAPIPro returned HTTP 404."
       },
-      "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "activity_status": "confirmed_bench",
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsvbmnaze9x1pg07hque8iwp",
@@ -2930,7 +3654,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zmpheibplb077gpl2s6x",
@@ -2944,7 +3669,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmrib5xq4fomllb07y0g098t9",
@@ -3009,7 +3735,24 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 10
+      "goal_appearance_count": 10,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmppeibvlb07cpinc8zj",
@@ -3025,7 +3768,8 @@
         "error": "SportsAPIPro returned HTTP 404."
       },
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmsfl184z7otvny07smjilghu",
@@ -3085,7 +3829,24 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16367235,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zkggehrclb07nzumo6yo",
@@ -3160,7 +3921,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zmoqeibflb0723vpgj17",
@@ -3174,7 +3957,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmrib682vfsmslb07kifypp1q",
@@ -3254,7 +4038,24 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmr7m5f5v5hddrx06k3fma41j",
@@ -3299,7 +4100,29 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 6
+      "goal_appearance_count": 6,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367235,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367236,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367256,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmsvbmn88e9wxpg07be0kwgn5",
@@ -3313,7 +4136,8 @@
       "club_he": "הפועל רמת גן",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmr7ob6846stgrx06w9guiven",
@@ -3388,7 +4212,24 @@
       "club_he": "הפועל תל אביב",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 12
+      "goal_appearance_count": 12,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16367223,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367252,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri0h9xwc0hvlb075zsl0o42",
@@ -3468,7 +4309,24 @@
       "club_he": "הפועל תל אביב",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16367223,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367230,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367252,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmsfl1cv67palny07dvdv24fo",
@@ -3482,7 +4340,8 @@
       "club_he": "הפועל תל אביב",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk8rehnglb075idybqk1",
@@ -3542,7 +4401,29 @@
       "club_he": "עירוני קריית שמונה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364293,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367234,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367241,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk4oehl6lb07w87ceujz",
@@ -3622,7 +4503,29 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367238,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk3nehkslb073x0f3cqa",
@@ -3652,7 +4555,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 3
+      "goal_appearance_count": 3,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk2zehkglb07181iyzal",
@@ -3737,13 +4641,35 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 14
+      "goal_appearance_count": 14,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367238,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk3gehkolb075h69ucdq",
       "name": "Samba Cande Mamadu",
       "club": "Ironi Tiberias",
-      "sports_player_id": null,
+      "sports_player_id": 344201,
       "goal_appearances": [],
       "bench_observed": false,
       "sports_played_in_sample": false,
@@ -3751,7 +4677,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk65ehm4lb07u28ulqkk",
@@ -3771,7 +4698,29 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 1
+      "goal_appearance_count": 1,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367238,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk1rehjqlb07n9dj7475",
@@ -3831,7 +4780,24 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmsvbmmk7e9srpg07pwfq6b9q",
@@ -3845,7 +4811,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmrjf0qy39418t5072senhpy9",
@@ -3925,7 +4892,29 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 13
+      "goal_appearance_count": 13,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367238,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": false
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk4xehlclb07gv0bapn5",
@@ -3939,7 +4928,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zjkwehb2lb07mnrrsys5",
@@ -3994,7 +4984,19 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 8
+      "goal_appearance_count": 8,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": false,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk2behk2lb072tk7fu7f",
@@ -4009,8 +5011,9 @@
       "sports_season_check": {
         "error": "SportsAPIPro returned HTTP 404."
       },
-      "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "activity_status": "confirmed_bench",
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zkizehsmlb07b6f5zdi2",
@@ -4080,7 +5083,29 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 11
+      "goal_appearance_count": 11,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364295,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367238,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367249,
+          "played": false,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367258,
+          "played": true,
+          "substitute": true
+        }
+      ]
     },
     {
       "goal_player_id": "cmri8zk3hehkqlb0701084494",
@@ -4094,7 +5119,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk5tehlwlb07grc2kbs5",
@@ -4110,7 +5136,8 @@
         "error": "SportsAPIPro returned HTTP 404."
       },
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk2vehkelb07nuls2u57",
@@ -4124,7 +5151,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri8zk3aehkmlb07z1003mts",
@@ -4138,7 +5166,8 @@
       "club_he": "עירוני טבריה",
       "sports_season_check": null,
       "activity_status": "no_verified_appearance",
-      "goal_appearance_count": 0
+      "goal_appearance_count": 0,
+      "sports_lineup_observations": []
     },
     {
       "goal_player_id": "cmri0gq03bspslb07222hlmgq",
@@ -4198,7 +5227,34 @@
       "club_he": "מכבי נתניה",
       "sports_season_check": null,
       "activity_status": "confirmed_played",
-      "goal_appearance_count": 9
+      "goal_appearance_count": 9,
+      "sports_lineup_observations": [
+        {
+          "sports_match_id": 16364287,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367222,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367223,
+          "played": true,
+          "substitute": false
+        },
+        {
+          "sports_match_id": 16367251,
+          "played": true,
+          "substitute": true
+        },
+        {
+          "sports_match_id": 16367253,
+          "played": true,
+          "substitute": false
+        }
+      ]
     }
   ],
   "sports_matches_checked_for_missing_goal_lineups": [
@@ -4209,6 +5265,7 @@
   "limitations": "Three finished matches lack GOAL starting lineups. SportsAPIPro lineups for those matches were checked. An HTTP 404 or an unresolved provider identity does not prove that a player never played.",
   "summary": {
     "confirmed_played": 55,
-    "no_verified_appearance": 40
+    "confirmed_bench": 5,
+    "no_verified_appearance": 35
   }
 }

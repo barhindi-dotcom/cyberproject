@@ -6,10 +6,17 @@ from pathlib import Path
 
 from database import Database
 from football_api import FootballAPI, FootballAPIError
+from sports_api_pro import SportsAPIPro, SportsAPIProError
+from sports_fixture_fallback import SportsFixtureFallback
 
 
-def import_fixture(database, api, fixture_id, league_id):
-    details, scores = api.fixture_scoring_data(fixture_id)
+def import_fixture(database, api, fixture_id, league_id, fallback=None):
+    try:
+        details, scores = api.fixture_scoring_data(fixture_id)
+    except (FootballAPIError, ValueError, KeyError, TypeError):
+        if fallback is None:
+            raise
+        details, scores = fallback.fixture_scoring_data(fixture_id)
     if details.get("leagueId") != league_id:
         raise ValueError("The match does not belong to the fantasy league.")
     canonical_id = details.get("id")
@@ -43,12 +50,14 @@ def main():
 
     catalog = Path(__file__).with_name("players.json")
     league_id = json.loads(catalog.read_text(encoding="utf-8"))["league_id"]
-    season, round_number, count = import_fixture(database, FootballAPI(), args.fixture_id, league_id)
+    api = FootballAPI()
+    fallback = SportsFixtureFallback(SportsAPIPro(), database, api, league_id)
+    season, round_number, count = import_fixture(database, api, args.fixture_id, league_id, fallback)
     print(f"Fixture imported into {season}, round {round_number}. Scored players: {count}.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (FootballAPIError, ValueError) as error:
+    except (FootballAPIError, SportsAPIProError, ValueError) as error:
         raise SystemExit(str(error)) from None

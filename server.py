@@ -17,7 +17,8 @@ from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
-from sports_api_pro import SportsAPIPro
+from sports_api_pro import SportsAPIPro, SportsAPIProError
+from sports_fixture_fallback import SportsFixtureFallback
 
 
 class Server:
@@ -342,13 +343,14 @@ class Server:
                 ready = [fixture for fixture in pending if retry_at.get(fixture, 0) <= monotonic()]
                 if ready:
                     api = FootballAPI()
+                    fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id)
                     for fixture_id in ready[:4]:
                         try:
-                            import_fixture(self.database, api, fixture_id, self.round_schedule.league_id)
+                            import_fixture(self.database, api, fixture_id, self.round_schedule.league_id, fallback)
                             retry_at.pop(fixture_id, None)
                             self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                             print("Finished fixture scoring imported.", flush=True)
-                        except FootballAPIError:
+                        except (FootballAPIError, SportsAPIProError):
                             retry_at[fixture_id] = monotonic() + 600
                             break
                         except (ValueError, KeyError, TypeError):

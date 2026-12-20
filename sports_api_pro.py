@@ -98,6 +98,10 @@ class SportsAPIPro:
             self._field(self._field(data, side, dict), "players", list)
         return data
 
+    def match_incidents(self, match_id):
+        payload = self._get(f"/match/{self._id(match_id)}/incidents")
+        return self._field(self._field(payload, "data", dict), "incidents", list)
+
     def player_statistics(self, player_id):
         payload = self._get(
             f"/players/{self._id(player_id)}/tournament/{self.LEAGUE_ID}/season/{self.SEASON_ID}/statistics"

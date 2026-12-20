@@ -6,6 +6,7 @@ import secrets
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from time import time
 
@@ -159,6 +160,13 @@ class Database:
                 );
                 CREATE INDEX IF NOT EXISTS player_match_statistics_history
                     ON player_match_statistics (season_id, player_id, match_id);
+                CREATE TABLE IF NOT EXISTS sports_fixture_fallback (
+                    fixture_id TEXT PRIMARY KEY,
+                    sports_match_id INTEGER NOT NULL,
+                    lineups TEXT NOT NULL,
+                    incidents TEXT NOT NULL,
+                    refreshed_at REAL NOT NULL
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -179,6 +187,30 @@ class Database:
                 ON CONFLICT(season_id, player_id) DO UPDATE SET
                     statistics = excluded.statistics, refreshed_at = excluded.refreshed_at
             """, (season_id, player_id, payload, time()))
+
+    def save_sports_fixture_fallback(self, fixture_id, sports_match_id, lineups, incidents):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO sports_fixture_fallback VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(fixture_id) DO UPDATE SET sports_match_id = excluded.sports_match_id,
+                    lineups = excluded.lineups, incidents = excluded.incidents,
+                    refreshed_at = excluded.refreshed_at
+            """, (fixture_id, sports_match_id, json.dumps(lineups, allow_nan=False),
+                  json.dumps(incidents, allow_nan=False), time()))
+
+    def scheduled_fixture_details(self, fixture_id, league_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("""
+                SELECT season, round_number, kickoff, home, away, status, home_score, away_score
+                FROM scheduled_fixtures WHERE fixture_id = ?
+            """, (fixture_id,)).fetchone()
+        if row is None:
+            return None
+        season, number, kickoff, home, away, status, home_score, away_score = row
+        return {"id": fixture_id, "leagueId": league_id, "leagueYear": season, "matchRound": number,
+                "matchDate": datetime.fromtimestamp(kickoff, timezone.utc).date().isoformat() if kickoff is not None else None,
+                "homeTeamName": home, "awayTeamName": away, "matchStatus": status,
+                "homeTeamFtScore": home_score, "awayTeamFtScore": away_score}
 
     def get_player_season_statistics(self, season_id, player_id):
         with closing(sqlite3.connect(self.path)) as connection:
