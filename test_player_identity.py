@@ -1,8 +1,34 @@
 import unittest
-from player_identity import match_players
+from player_identity import apply_lineup_evidence, audit_duplicate_candidates, match_lineup_identities, match_players
 
 
 class PlayerIdentityTests(unittest.TestCase):
+    def test_lineup_evidence_requires_same_name_and_unique_shirt(self):
+        goal = {"home": {"startingLineups": [{"playerId": "a", "lineupPlayer": "D. Peretz", "lineupNumber": "42"}], "substitutes": []},
+                "away": {"startingLineups": [], "substitutes": []}}
+        sports = {"home": {"players": [{"shirtNumber": 42, "player": {"id": 123, "name": "Dor Peretz", "shortName": "D. Peretz"}}]},
+                  "away": {"players": []}}
+        self.assertEqual(match_lineup_identities(goal, sports), [("a", 123)])
+        rows = [{"goal_player_id": "a", "name": "D. Peretz", "status": "unverified", "sports_player_id": None}]
+        apply_lineup_evidence(rows, [("a", 123, 1)])
+        self.assertEqual(rows[0]["sports_player_id"], 123)
+        self.assertEqual(rows[0]["lineup_match_ids"], [1])
+        sports["home"]["players"].append(sports["home"]["players"][0])
+        self.assertEqual(match_lineup_identities(goal, sports), [])
+
+    def test_lineup_conflict_remains_unverified(self):
+        rows = [{"goal_player_id": "a", "status": "unverified", "sports_player_id": None}]
+        apply_lineup_evidence(rows, [("a", 1, 11), ("a", 2, 12)])
+        self.assertIsNone(rows[0]["sports_player_id"])
+
+    def test_duplicate_audit_preserves_catalog(self):
+        catalog = [{"player_id": "a", "club_id": "club"}, {"player_id": "b", "club_id": "club"}]
+        profiles = {key: {"birthdate": "2001-01-01", "number": "10"} for key in ("a", "b")}
+        results = [{"goal_player_id": key, "name": key, "sports_player_id": None} for key in ("a", "b")]
+        groups = audit_duplicate_candidates(catalog, profiles, results)
+        self.assertEqual(groups[0]["goal_player_ids"], ["a", "b"])
+        self.assertEqual(len(results), 2)
+
     def test_requires_matching_birthdate_and_rejects_duplicate_identities(self):
         catalog = [{'player_id': 'a', 'name': 'Silva Miguel', 'club_id': 'club', 'club': 'Club'},
                    {'player_id': 'b', 'name': 'B. Player', 'club_id': 'club', 'club': 'Club'}]

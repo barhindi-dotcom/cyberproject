@@ -22,6 +22,79 @@ def sports_birthdate(player):
     return None
 
 
+def match_lineup_identities(goal_lineup, sports_lineup):
+    """Compare unique shirt numbers and player names in the same real match and team."""
+    matches = []
+    for side in ("home", "away"):
+        goal_rows = goal_lineup[side]["startingLineups"] + goal_lineup[side]["substitutes"]
+        sports_rows = sports_lineup[side]["players"]
+        for goal in goal_rows:
+            shirt = str(goal.get("lineupNumber") or "")
+            if not shirt.isdigit() or sum(str(row.get("lineupNumber")) == shirt for row in goal_rows) != 1:
+                continue
+            candidates = [row for row in sports_rows if str(row.get("shirtNumber")) == shirt]
+            if len(candidates) != 1:
+                continue
+            sports = candidates[0]["player"]
+            goal_names = name_variants(goal.get("lineupPlayer") or "") - {""}
+            sports_names = name_variants(sports["name"]) | name_variants(sports.get("shortName") or sports["name"])
+            if goal_names & sports_names:
+                matches.append((goal.get("playerId"), sports["id"]))
+    return matches
+
+
+def apply_lineup_evidence(results, observations):
+    """A unique matching lineup is independent evidence even if a birthdate differs."""
+    by_goal = {}
+    by_sports = {}
+    for goal_id, sports_id, match_id in observations:
+        by_goal.setdefault(goal_id, {}).setdefault(sports_id, set()).add(match_id)
+        by_sports.setdefault(sports_id, set()).add(goal_id)
+    reserved = {row["sports_player_id"]: row["goal_player_id"] for row in results if row["status"] == "verified"}
+    for row in results:
+        goal_id = row["goal_player_id"]
+        candidates = by_goal.get(goal_id, {})
+        if len(candidates) != 1:
+            continue
+        sports_id, matches = next(iter(candidates.items()))
+        if len(by_sports[sports_id]) != 1 or reserved.get(sports_id, goal_id) != goal_id:
+            continue
+        if row["status"] == "verified" and row["sports_player_id"] != sports_id:
+            continue
+        row.update(sports_player_id=sports_id, status="verified", lineup_match_ids=sorted(matches))
+        row.pop("candidate_ids", None)
+        reserved[sports_id] = goal_id
+    return results
+
+
+def audit_duplicate_candidates(catalog, goal_profiles, results):
+    """Report possible duplicates for review without merging different catalog records."""
+    by_details = {}
+    by_sports = {}
+    by_goal = {row["goal_player_id"]: row for row in results}
+    for row in catalog:
+        goal_id = row["player_id"]
+        profile = goal_profiles.get(goal_id, {})
+        birthdate = profile.get("birthdate")
+        shirt = profile.get("number")
+        if birthdate and shirt:
+            by_details.setdefault((row["club_id"], birthdate, str(shirt)), set()).add(goal_id)
+        result = by_goal[goal_id]
+        candidates = set(result.get("candidate_ids", []))
+        if result["sports_player_id"] is not None:
+            candidates.add(result["sports_player_id"])
+        for sports_id in candidates:
+            by_sports.setdefault(sports_id, set()).add(goal_id)
+    groups = {}
+    for index, reason in ((by_details, "same GOAL club, birthdate and shirt number"),
+                          (by_sports, "shared SportsAPIPro identity candidate")):
+        for ids in index.values():
+            if len(ids) > 1:
+                groups.setdefault(tuple(sorted(ids)), []).append(reason)
+    return [{"goal_player_ids": list(ids), "names": [by_goal[goal_id]["name"] for goal_id in ids],
+             "evidence": sorted(set(reasons))} for ids, reasons in sorted(groups.items())]
+
+
 def match_players(catalog, goal_profiles, sports_players, club_ids):
     results = []
     for row in catalog:
