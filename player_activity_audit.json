@@ -1,0 +1,4214 @@
+{
+  "season": "2026/2027",
+  "definition": "Played at least one minute in Israeli Premier League, as starter or entering as substitute. Unused bench is excluded.",
+  "finished_matches": 103,
+  "incomplete_lineup_sides": [
+    {
+      "fixture_id": "cmu75jgln48qkkm084oboj23o",
+      "side": "home",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Netanya"
+    },
+    {
+      "fixture_id": "cmu75jgln48qkkm084oboj23o",
+      "side": "away",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Beitar Jerusalem"
+    },
+    {
+      "fixture_id": "cmu75jg4c48kkkm08xlammy4k",
+      "side": "home",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Ironi Tiberias"
+    },
+    {
+      "fixture_id": "cmu75jg4c48kkkm08xlammy4k",
+      "side": "away",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Kiryat Shmona"
+    },
+    {
+      "fixture_id": "cmu75jg4n48kmkm08mp49dtdi",
+      "side": "home",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Maccabi Petah Tikva"
+    },
+    {
+      "fixture_id": "cmu75jg4n48kmkm08mp49dtdi",
+      "side": "away",
+      "starters": 0,
+      "date": "2026-12-19",
+      "club": "Sakhnin"
+    }
+  ],
+  "players": [
+    {
+      "goal_player_id": "cmri8zkj8ehsslb07y9hyrncx",
+      "name": "N. Cohen",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2228155,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "נ. כהן",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 11
+    },
+    {
+      "goal_player_id": "cmri8zjztehiulb07njoez1r6",
+      "name": "Bian Abu Raya",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "ביאן אבו ריא",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri0f17eb7lylb07vot07teq",
+      "name": "Dimitri Cavare",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 344947,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
+          "date": "2026-08-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wps9etwpg078acz9qfp",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "דימיטרי קווארה",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 2
+    },
+    {
+      "goal_player_id": "cmsfl1exc7pjmny071it6sm16",
+      "name": "Roei Herman",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 2678251,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "רועי הרמן",
+      "club_he": "בני סכנין",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjw3ehgylb07j8v9rys6",
+      "name": "Sana",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
+          "date": "2026-08-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wps9etwpg078acz9qfp",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itvnf9a3t107c2dkmkjl",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzr7rp122lc0787fpp2t4",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsxnvi5qu07b9zuu3yv",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74iz3rowhaqu07pmgw4k9o",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k1yvp8t5qu07jojrcxti",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "סאנה",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmtfaqnue5m13o807a8asisf4",
+      "name": "Daniel Paraschiv",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1092984,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
+          "date": "2026-08-24",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsvp4wps9etwpg078acz9qfp",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzr7rp122lc0787fpp2t4",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsxnvi5qu07b9zuu3yv",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74iz3rowhaqu07pmgw4k9o",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k1yvp8t5qu07jojrcxti",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "דניאל פאראשיב",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 11
+    },
+    {
+      "goal_player_id": "cmri8zk5oehlslb07n3wypgwc",
+      "name": "Itamar Shviro",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1048243,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzr7rp122lc0787fpp2t4",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74k1yvp8t5qu07jojrcxti",
+          "date": "2026-12-12",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "איתמר שבירו",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 8
+    },
+    {
+      "goal_player_id": "cmri8zk0eehj6lb074czx616v",
+      "name": "James Adeniyi",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "ג'יימס אדניי",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk0lehjalb07ey24lsys",
+      "name": "Mohammad Bdarney",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "מוחמד בדרני",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjywehiclb075lhi770p",
+      "name": "Ahmed Taha",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 1393288,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
+          "date": "2026-08-24",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63itvnf9a3t107c2dkmkjl",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzr7rp122lc0787fpp2t4",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsxnvi5qu07b9zuu3yv",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74iz3rowhaqu07pmgw4k9o",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k1yvp8t5qu07jojrcxti",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "אחמד טאהא",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmri8zk1xehjslb07yg75c4o9",
+      "name": "David Maicom",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "דוד מאיקום",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7djx911r9mrx06ccji8asp",
+      "name": "Modestas Vorobjovas",
+      "club": "Bnei Sakhnin",
+      "sports_player_id": 319751,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdi6u2vqpn06qm43hnqn",
+          "date": "2026-08-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wps9etwpg078acz9qfp",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itvnf9a3t107c2dkmkjl",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzr7rp122lc0787fpp2t4",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsxnvi5qu07b9zuu3yv",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74iz3rowhaqu07pmgw4k9o",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "מודסטאס וורוביובאס",
+      "club_he": "בני סכנין",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmri8zjjxehaulb07rb02wbws",
+      "name": "Zahi Ahmed",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": 1508615,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt63iswzf95et107i32uxdsh",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74g2banzg9qu07oyth5xuy",
+          "date": "2026-10-26",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gwuho8ykqu079qpdf0r9",
+          "date": "2026-11-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
+          "date": "2026-11-08",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl3p21tqu078i0tnt91",
+          "date": "2026-12-03",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jwvxp74equ07puwld35k",
+          "date": "2026-12-06",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn2pd6gqu070py4dgn5",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "זאהי אחמד",
+      "club_he": "הפועל באר שבע",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    },
+    {
+      "goal_player_id": "cmri8zjioehaclb073lhb1ut3",
+      "name": "Itay Hemi",
+      "club": "Hapoel Be'er Sheva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "איתי חמי",
+      "club_he": "הפועל באר שבע",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cms1b5pdeamnikw06iusfpbyh",
+      "name": "Arial Mendy",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 940371,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgsu2v8pn06fx6p6tz8",
+          "date": "2026-09-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74frnpnvt0qu07f27pvet8",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn2pd6gqu070py4dgn5",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "אריאל מנדי",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 15
+    },
+    {
+      "goal_player_id": "cmri8zjvaehgqlb071cxkuuun",
+      "name": "Dor Malul",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 54661,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "דור מלול",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 8
+    },
+    {
+      "goal_player_id": "cmri8zjuvehgglb07q08yy2p0",
+      "name": "Ivan Kricak",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 799151,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74frnpnvt0qu07f27pvet8",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "איבן קריצ'אק",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmri8zjuqehgelb0717blyvuk",
+      "name": "Itay Buganim",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "איתי בוגנים",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zju7ehg2lb07n6lnlba7",
+      "name": "Liran Rotman",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 796286,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgsu2v8pn06fx6p6tz8",
+          "date": "2026-09-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74frnpnvt0qu07f27pvet8",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "לירן רוטמן",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cms1b5pckamnckw06dqeds8ze",
+      "name": "Moetaz Hamad",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "מועתז חמד",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjvyehgwlb07g8inhk4x",
+      "name": "Rotem Hatuel",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "רותם חטואל",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7m580d5exprx06zo1ogk19",
+      "name": "William Agada",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 1063318,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsp4mdgsu2v8pn06fx6p6tz8",
+          "date": "2026-09-02",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74kfn2pd6gqu070py4dgn5",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "וויליאם אגאדה",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri8zjtgehfmlb07woh8ihcp",
+      "name": "Ori Levy",
+      "club": "Hapoel Haifa",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "אורי לוי",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cms1b5pf1amo0kw064g1oyqbl",
+      "name": "Cheick Keita",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 2662624,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgsu2v8pn06fx6p6tz8",
+          "date": "2026-09-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn2pd6gqu070py4dgn5",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "שייק קייטה",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmri8zjtpehfslb07i35ryj9l",
+      "name": "Naor Sabag",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 810348,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgsu2v8pn06fx6p6tz8",
+          "date": "2026-09-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itstf99ht1076vz24qqr",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrwwspr7t107momv6gwn",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbicsuy6t1075xlibsbs",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp3p0o4lc07tk4jrd7e",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74frnpnvt0qu07f27pvet8",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jp0mp4n6qu07a6c9vnk2",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn2pd6gqu070py4dgn5",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jdcb47ivkm089vgofvg5",
+          "date": "2026-12-19",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "נאור סבג",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 15
+    },
+    {
+      "goal_player_id": "cms1b5p9iammmkw06kck8of23",
+      "name": "Tal Naim",
+      "club": "Hapoel Haifa",
+      "sports_player_id": 2640051,
+      "goal_appearances": [],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "טל נעים",
+      "club_he": "הפועל חיפה",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7dj4vg1gskrx06hwljg3d2",
+      "name": "Edward Chilufya",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 881135,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtyc03hdp53ylc07sa2t0iua",
+          "date": "2026-10-12",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j5eyoygxqu076cqj88xx",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k6o6pamtqu07dzd0l5vm",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "אדוארד צ'ילופיה",
+      "club_he": "הפועל ירושלים",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 7
+    },
+    {
+      "goal_player_id": "cms1b5kcnam3qkw06f2syry8q",
+      "name": "Ilay Tovim",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 1629213,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "עילאי טובים",
+      "club_he": "הפועל ירושלים",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cms1b5ka6am3okw067kceauz9",
+      "name": "Avishay Tzuriel",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "אבישי צוריאל",
+      "club_he": "הפועל ירושלים",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjz3ehiglb070krnuupa",
+      "name": "Christ Tiehi",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": 928496,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdg6u2v0pn06hz86ythh",
+          "date": "2026-08-23",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isuvf956t107tb2qbq0n",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbjksuykt107de04zuk0",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc03hdp53ylc07sa2t0iua",
+          "date": "2026-10-12",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74f7khnpkfqu07vdpttirc",
+          "date": "2026-10-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsunvi3qu07gp7q5foc",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gmnko5tdqu07hb1o0z7n",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j5eyoygxqu076cqj88xx",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlxhmia9lh069gkbzty8",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k6o6pamtqu07dzd0l5vm",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "כריסט טיהי",
+      "club_he": "הפועל ירושלים",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 15
+    },
+    {
+      "goal_player_id": "cms1b5k5yam3ekw066ol62miw",
+      "name": "Nati Shafrau",
+      "club": "Hapoel Jerusalem",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "נתי שפרו",
+      "club_he": "הפועל ירושלים",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7beecz0uu6rx06ptvfmt8s",
+      "name": "Diego Arroyo",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1510240,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "דייגו ארויו",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 4
+    },
+    {
+      "goal_player_id": "cmri8zkicehs8lb07jhfaj1k1",
+      "name": "Harel Shalom",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 971462,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "הראל שלום",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 10
+    },
+    {
+      "goal_player_id": "cmri8zkieehsalb07q3ho4qhp",
+      "name": "Ido Tassa",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "עידו טסה",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsfl184q7ottny07jj435m8j",
+      "name": "Moshe Meir",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1002075,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "משה מאיר",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 3
+    },
+    {
+      "goal_player_id": "cmri8zklcehtslb07ndcnwait",
+      "name": "Roy Ben Navi",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "רועי בן נביא",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri0h9w2c0gtlb07xboze53d",
+      "name": "Yazen Nassar",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1066389,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "יזן נסאר",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmsba50vul3tqkw06potbtxua",
+      "name": "Zohar Grinberg",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2606213,
+      "goal_appearances": [],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "זוהר גרינברג",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zkjqeht2lb07bbjlvld6",
+      "name": "Cle",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1151076,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "קלה",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri8zov7eivmlb075u0x7o8z",
+      "name": "Franck Rivollier",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 999068,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "פרנק ריבולייה",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 3
+    },
+    {
+      "goal_player_id": "cmri8zkjyeht8lb0748lsuw59",
+      "name": "Omri Cohen",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 2536327,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "עמרי כהן",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 4
+    },
+    {
+      "goal_player_id": "cmvxbhl6g2414p707e5xlihq3",
+      "name": "Liran Dayan",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "לירן דיין",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zkk5ehtclb07xxsgqwz6",
+      "name": "Shachar Amsalem",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "שחר אמסלם",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zkisehsilb07gf255ipb",
+      "name": "Boni Amian",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 1822429,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "בוני אמיאן",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 15
+    },
+    {
+      "goal_player_id": "cmsba50tbl3t8kw061hujzez7",
+      "name": "Majd Dahla",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "מג'ד דחלה",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjl3ehb6lb07okb2j51y",
+      "name": "Roy Levy",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 965235,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "רועי לוי",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri8zkilehselb074usaazh8",
+      "name": "Tomer Altman",
+      "club": "Hapoel Petah Tikva",
+      "sports_player_id": 865304,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w5s9eq2pg07w0axtfck",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsof99ft107qejveh9m",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrx4sprbt1079fwl668i",
+          "date": "2026-09-13",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxknlh5qu07v6skb2g5",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74g0z5nz12qu07xmtkx9dn",
+          "date": "2026-10-25",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gk1to50aqu07iv5gsqws",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j516oycqqu07ekq2nrmk",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlw1mi95lh06n3xv45p3",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu75jbhy470ekm08dnc2lrvq",
+          "date": "2026-12-18",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "תומר אלטמן",
+      "club_he": "הפועל פתח תקווה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmri8zmc2ei8dlb07f5vd9grs",
+      "name": "Daniel Tishler",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1481228,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "דניאל טישלר",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 11
+    },
+    {
+      "goal_player_id": "cmri8zmr0eicdlb07xxmviftw",
+      "name": "David Twito",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 787513,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "דוד טויטו",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 4
+    },
+    {
+      "goal_player_id": "cmrikyw6af9jfs107usf7vvsj",
+      "name": "Fard Ibrahim",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 954535,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "פארד איברהים",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 7
+    },
+    {
+      "goal_player_id": "cmri8zmoweibjlb072nh6cqod",
+      "name": "Fares Agbaria",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "פארס אגבריה",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7upebf8wanrx0691cb4r6u",
+      "name": "Jota",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "ז'וטה",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri8zmojeibblb071rrjodg8",
+      "name": "Mohammed Adams",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "מוחמד אדאמס",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsfl185d7otzny07q7sp7r2r",
+      "name": "Ofek Ovadia",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1031339,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "אופק עובדיה",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 1
+    },
+    {
+      "goal_player_id": "cmr7wu3ph9m13rx063xnnptbm",
+      "name": "Silva Marcio",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1103059,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "מרסיו סילבה",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri0h9uqc0g7lb07u95dnd4c",
+      "name": "Idan Baranes",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2031732,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "עידן ברנס",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    },
+    {
+      "goal_player_id": "cmtyvho5p3lb9pf07syq5f9fo",
+      "name": "Ion Nicolaescu",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 891210,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "יון ניקולאסקו",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsfl186t7oubny07cx9e0cyc",
+      "name": "Liam Aluk",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "ליאם אלוק",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri6vckieblylb07lma0llpb",
+      "name": "Luan",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1199434,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "לואן",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmri0h80qbziplb07jjbd0zfn",
+      "name": "Marius Noubissi",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 863203,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "מריוס נוביסי",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 10
+    },
+    {
+      "goal_player_id": "cmri8zkgtehrklb07wy2dir4i",
+      "name": "Matan Hozez",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 801832,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "מתן חוזז",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 8
+    },
+    {
+      "goal_player_id": "cmri8zmoheib9lb07qxwgpcyf",
+      "name": "Amit Raif",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2055038,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "עמית רייף",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmsvbmn7ie9wvpg07vce9qeo3",
+      "name": "Ben Parduaro",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "בן פרדוארו",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsvbmn6te9wrpg07vain97pt",
+      "name": "Tomer Haran",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 879840,
+      "goal_appearances": [],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "תומר הרן",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsvbmnaze9x1pg07hque8iwp",
+      "name": "Frank Iruzie",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "פרנק אירוזי",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zmpheibplb077gpl2s6x",
+      "name": "Gidi Kanyuk",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "גידי קאניוק",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmrib5xq4fomllb07y0g098t9",
+      "name": "Goni Naor",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1138050,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "גוני נאור",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 10
+    },
+    {
+      "goal_player_id": "cmri8zmppeibvlb07cpinc8zj",
+      "name": "Ido Mizrahi",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 2055039,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "עידו מזרחי",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmsfl184z7otvny07smjilghu",
+      "name": "Ido Oli",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1426347,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "עידו אולי",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    },
+    {
+      "goal_player_id": "cmri8zkggehrclb07nzumo6yo",
+      "name": "Maxim Plakushchenko",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 790789,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "מקסים פלקושצ'נקו",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri8zmoqeibflb0723vpgj17",
+      "name": "Moti Barshazky",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "מוטי ברשצקי",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmrib682vfsmslb07kifypp1q",
+      "name": "Srdjan Mijailovic",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 98436,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdhfu2vgpn06fzuaai15",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4w4k9epvpg071ro17nfw",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbcqsuwat107tgc1qxps",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra6nvp5qu07yvx9xv8y",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74h842oc9cqu07tovsw6in",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5cop9wmqu079oa4u6hu",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "סרג'אן מיאילוביץ'",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmr7m5f5v5hddrx06k3fma41j",
+      "name": "Tamir Glazer",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": 1064183,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxhsprht1079fp5s7hr",
+          "date": "2026-09-14",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtyc01m5p4l6lc07yap9tsdq",
+          "date": "2026-10-11",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evh7nlbtqu07qrgxoolx",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74gy9fo9d5qu07hsbwtxae",
+          "date": "2026-11-02",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jnrip493qu07sf1699sm",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "תמיר גלזר",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 6
+    },
+    {
+      "goal_player_id": "cmsvbmn88e9wxpg07be0kwgn5",
+      "name": "Tohar Hazan",
+      "club": "Hapoel Ramat Gan",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "טוהר חזן",
+      "club_he": "הפועל רמת גן",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmr7ob6846stgrx06w9guiven",
+      "name": "Marcus Coco",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 785418,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgiu2v4pn06dt69pin9",
+          "date": "2026-09-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qs2tsprzt107bji5hudd",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqr1p0p3lc07q163n7bh",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsunvi3qu07gp7q5foc",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9ao9d3qu076dvil2gq",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
+          "date": "2026-11-08",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl5p21vqu07ldkhtvnu",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn7pd6mqu07i6lr725v",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "מרקוס קוקו",
+      "club_he": "הפועל תל אביב",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 12
+    },
+    {
+      "goal_player_id": "cmri0h9xwc0hvlb075zsl0o42",
+      "name": "Falcao",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": 979343,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsvp4j539cs5pg07758wzo7t",
+          "date": "2026-08-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsp4mdgiu2v4pn06dt69pin9",
+          "date": "2026-09-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63isvaf958t1076ed61vv5",
+          "date": "2026-09-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qs2tsprzt107bji5hudd",
+          "date": "2026-09-14",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbiisuy8t1071w7541sh",
+          "date": "2026-09-18",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqr1p0p3lc07q163n7bh",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsunvi3qu07gp7q5foc",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gy9ao9d3qu076dvil2gq",
+          "date": "2026-11-02",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
+          "date": "2026-11-08",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74iv32ovczqu07mlrkc14n",
+          "date": "2026-11-27",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl5p21vqu07ldkhtvnu",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwytp764qu07ol40q7qr",
+          "date": "2026-12-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74kfn7pd6mqu07i6lr725v",
+          "date": "2026-12-14",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "פלקאו",
+      "club_he": "הפועל תל אביב",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmsfl1cv67palny07dvdv24fo",
+      "name": "Ori Ziv",
+      "club": "Hapoel Tel Aviv",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "אורי זיו",
+      "club_he": "הפועל תל אביב",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk8rehnglb075idybqk1",
+      "name": "Bilal Shaheen",
+      "club": "Ironi Kiryat Shmona",
+      "sports_player_id": 1493287,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmtybzqr1p0p3lc07q163n7bh",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxinlh3qu07qbtdk3id",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fqsxnvi5qu07b9zuu3yv",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gfsjo3lqqu07v666afyc",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74hd7coe33qu07865x5i0r",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j2pdoxp6qu07auscxawv",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlwami9blh06gicuuv36",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jn89p429qu07tkj9kcjz",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74k5w1pa5qqu076e0x1jxi",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "בילאל שאהין",
+      "club_he": "עירוני קריית שמונה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    },
+    {
+      "goal_player_id": "cmri8zk4oehl6lb07w87ceujz",
+      "name": "Daniel Joulani",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1089324,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbj0suyft107oqlf36a3",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra8nvp7qu07pr8l1pnu",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74helxoejvqu07y0qjyyai",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jk2jp31lqu0746stzgs7",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "דניאל ג'ולאני",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmri8zk3nehkslb073x0f3cqa",
+      "name": "Nehoray Chen",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 2644324,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "נהוראי חן",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 3
+    },
+    {
+      "goal_player_id": "cmri8zk2zehkglb07181iyzal",
+      "name": "Ondrej Baco",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 838195,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbj0suyft107oqlf36a3",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra8nvp7qu07pr8l1pnu",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74helxoejvqu07y0qjyyai",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jk2jp31lqu0746stzgs7",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": false,
+      "sports_played_in_sample": true,
+      "name_he": "אונדריי באצו",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 14
+    },
+    {
+      "goal_player_id": "cmri8zk3gehkolb075h69ucdq",
+      "name": "Samba Cande Mamadu",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "ממאדו סמבה קאנדה",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk65ehm4lb07u28ulqkk",
+      "name": "Agam Yehuda",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1990871,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "אגם יהודה",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 1
+    },
+    {
+      "goal_player_id": "cmri8zk1rehjqlb07n9dj7475",
+      "name": "Artur Miranyan",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 190477,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbj0suyft107oqlf36a3",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra8nvp7qu07pr8l1pnu",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74helxoejvqu07y0qjyyai",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "ארתור מירניאן",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    },
+    {
+      "goal_player_id": "cmsvbmmk7e9srpg07pwfq6b9q",
+      "name": "Issa Rajab",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "עיסא רג'ב",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmrjf0qy39418t5072senhpy9",
+      "name": "Nene Gbamble",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1202111,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra8nvp7qu07pr8l1pnu",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gl9wo5e1qu07qcxo6009",
+          "date": "2026-10-31",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74helxoejvqu07y0qjyyai",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jk2jp31lqu0746stzgs7",
+          "date": "2026-12-05",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jznip82gqu07jbmk7pal",
+          "date": "2026-12-11",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "ננה גמבאלה",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 13
+    },
+    {
+      "goal_player_id": "cmri8zk4xehlclb07gv0bapn5",
+      "name": "Peter Michael",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "פיטר מייקל",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zjkwehb2lb07mnrrsys5",
+      "name": "Samir Farhud",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1837437,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71rbj0suyft107oqlf36a3",
+          "date": "2026-09-19",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "סמיר פרהוד",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 8
+    },
+    {
+      "goal_player_id": "cmri8zk2behk2lb072tk7fu7f",
+      "name": "Jones Abu Ganima",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 2664735,
+      "goal_appearances": [],
+      "bench_observed": true,
+      "sports_played_in_sample": false,
+      "name_he": "ג'ונס אבו גנימה",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zkizehsmlb07b6f5zdi2",
+      "name": "Ariel Cohen",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1214577,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmsp4mdh2u2vcpn06o1y8wv23",
+          "date": "2026-08-22",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmsvp4wox9etqpg07dztmnn6b",
+          "date": "2026-08-29",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt63itsnf99et107gibhttun",
+          "date": "2026-09-05",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmt71qrxqsprnt107mvz9qvmh",
+          "date": "2026-09-15",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmt71rbj0suyft107oqlf36a3",
+          "date": "2026-09-19",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmtybzqp7p0o6lc07i99c4pjs",
+          "date": "2026-10-10",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74ev0lnl6cqu07vwnt8jxr",
+          "date": "2026-10-17",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74helxoejvqu07y0qjyyai",
+          "date": "2026-11-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74j3hroxz3qu07irt39vt3",
+          "date": "2026-11-28",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmtlehlx9mia1lh069tsxf9w5",
+          "date": "2026-12-01",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74jk2jp31lqu0746stzgs7",
+          "date": "2026-12-05",
+          "appearance": "substitute"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "אריאל כהן",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 11
+    },
+    {
+      "goal_player_id": "cmri8zk3hehkqlb0701084494",
+      "name": "Eithan Velblum",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "איתן ולבלום",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk5tehlwlb07grc2kbs5",
+      "name": "Fares Abu Akel",
+      "club": "Ironi Tiberias",
+      "sports_player_id": 1001794,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "פארס אבו עקל",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": {
+        "error": "SportsAPIPro returned HTTP 404."
+      },
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk2vehkelb07nuls2u57",
+      "name": "Haroun Shapso",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "הארון שפסו",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri8zk3aehkmlb07z1003mts",
+      "name": "Yonatan Teper",
+      "club": "Ironi Tiberias",
+      "sports_player_id": null,
+      "goal_appearances": [],
+      "bench_observed": false,
+      "sports_played_in_sample": false,
+      "name_he": "יונתן טפר",
+      "club_he": "עירוני טבריה",
+      "sports_season_check": null,
+      "activity_status": "no_verified_appearance",
+      "goal_appearance_count": 0
+    },
+    {
+      "goal_player_id": "cmri0gq03bspslb07222hlmgq",
+      "name": "Gabriel Simion",
+      "club": "Maccabi Netanya",
+      "sports_player_id": 849788,
+      "goal_appearances": [
+        {
+          "fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+          "date": "2026-10-10",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74evxinlh3qu07qbtdk3id",
+          "date": "2026-10-17",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74fra8nvp7qu07pr8l1pnu",
+          "date": "2026-10-24",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74gmnko5tdqu07hb1o0z7n",
+          "date": "2026-10-31",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
+          "date": "2026-11-07",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74je44p155qu07ersvqxhz",
+          "date": "2026-11-30",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jgl5p21vqu07ldkhtvnu",
+          "date": "2026-12-03",
+          "appearance": "starter"
+        },
+        {
+          "fixture_id": "cmu74jwyrp762qu07zvhf72vg",
+          "date": "2026-12-07",
+          "appearance": "substitute"
+        },
+        {
+          "fixture_id": "cmu74k1yvp8t5qu07jojrcxti",
+          "date": "2026-12-12",
+          "appearance": "starter"
+        }
+      ],
+      "bench_observed": true,
+      "sports_played_in_sample": true,
+      "name_he": "גבריאל סימיון",
+      "club_he": "מכבי נתניה",
+      "sports_season_check": null,
+      "activity_status": "confirmed_played",
+      "goal_appearance_count": 9
+    }
+  ],
+  "sports_matches_checked_for_missing_goal_lineups": [
+    16367258,
+    16367255,
+    16367251
+  ],
+  "limitations": "Three finished matches lack GOAL starting lineups. SportsAPIPro lineups for those matches were checked. An HTTP 404 or an unresolved provider identity does not prove that a player never played.",
+  "summary": {
+    "confirmed_played": 55,
+    "no_verified_appearance": 40
+  }
+}
