@@ -17,13 +17,14 @@ from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
+from sports_api_pro import SportsAPIPro
 
 
 class Server:
     MAX_CONNECTIONS = 16
 
     def __init__(self, host="127.0.0.1", port=5000, database_path=None, cert_directory=None,
-                 security_log_path=None, google_oauth=None):
+                 security_log_path=None, google_oauth=None, sports_api=None):
         self.address = (host, port)
         cert_directory = Path(cert_directory) if cert_directory is not None else Path(__file__).with_name("certs")
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -32,6 +33,7 @@ class Server:
         self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
         self.google_oauth = google_oauth or GoogleOAuth()
+        self.sports_api = sports_api if sports_api is not None else SportsAPIPro()
         log_path = security_log_path or Path(self.database.path).with_name("security.log")
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))

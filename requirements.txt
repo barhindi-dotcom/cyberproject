@@ -2,3 +2,4 @@ customtkinter==5.2.2
 cryptography
 Pillow
 google-auth[requests]==2.63.7
+keyring
