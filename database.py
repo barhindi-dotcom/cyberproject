@@ -142,6 +142,23 @@ class Database:
                     failures INTEGER NOT NULL,
                     expires_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS player_season_statistics (
+                    season_id INTEGER NOT NULL,
+                    player_id INTEGER NOT NULL,
+                    statistics TEXT NOT NULL,
+                    refreshed_at REAL NOT NULL,
+                    PRIMARY KEY (season_id, player_id)
+                );
+                CREATE TABLE IF NOT EXISTS player_match_statistics (
+                    season_id INTEGER NOT NULL,
+                    match_id INTEGER NOT NULL,
+                    player_id INTEGER NOT NULL,
+                    statistics TEXT NOT NULL,
+                    refreshed_at REAL NOT NULL,
+                    PRIMARY KEY (season_id, match_id, player_id)
+                );
+                CREATE INDEX IF NOT EXISTS player_match_statistics_history
+                    ON player_match_statistics (season_id, player_id, match_id);
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -151,6 +168,45 @@ class Database:
                 for column, definition in columns.items():
                     if column not in existing:
                         connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+    def save_player_season_statistics(self, season_id, player_id, statistics):
+        if not isinstance(statistics, dict) or not statistics:
+            raise ValueError("Missing player statistics.")
+        payload = json.dumps(statistics, allow_nan=False)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO player_season_statistics VALUES (?, ?, ?, ?)
+                ON CONFLICT(season_id, player_id) DO UPDATE SET
+                    statistics = excluded.statistics, refreshed_at = excluded.refreshed_at
+            """, (season_id, player_id, payload, time()))
+
+    def get_player_season_statistics(self, season_id, player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("""
+                SELECT statistics, refreshed_at FROM player_season_statistics
+                WHERE season_id = ? AND player_id = ?
+            """, (season_id, player_id)).fetchone()
+        return {"statistics": json.loads(row[0]), "refreshed_at": row[1]} if row else None
+
+    def save_player_match_statistics(self, season_id, match_id, players):
+        if not players:
+            raise ValueError("Missing match statistics.")
+        refreshed_at = time()
+        rows = [(season_id, match_id, player_id, json.dumps(stats, allow_nan=False), refreshed_at)
+                for player_id, stats in players.items()]
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("DELETE FROM player_match_statistics WHERE season_id = ? AND match_id = ?",
+                               (season_id, match_id))
+            connection.executemany("INSERT INTO player_match_statistics VALUES (?, ?, ?, ?, ?)", rows)
+
+    def get_player_match_statistics(self, season_id, player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT match_id, statistics, refreshed_at FROM player_match_statistics
+                WHERE season_id = ? AND player_id = ? ORDER BY match_id
+            """, (season_id, player_id)).fetchall()
+        return [{"match_id": row[0], "statistics": json.loads(row[1]), "refreshed_at": row[2]}
+                for row in rows]
 
     def create_user(self, username, salt, password_hash):
         with closing(sqlite3.connect(self.path)) as connection, connection:

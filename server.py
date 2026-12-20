@@ -52,6 +52,28 @@ class Server:
             raise ValueError("Use 3 to 32 letters, digits or underscores for the username.")
         return username
 
+    def refresh_player_statistics(self, player_id):
+        statistics = self.sports_api.player_statistics(player_id)
+        self.database.save_player_season_statistics(self.sports_api.SEASON_ID, player_id, statistics)
+        return statistics
+
+    def refresh_match_statistics(self, match_id):
+        lineup = self.sports_api.match_lineups(match_id)
+        players = {}
+        for side in ("home", "away"):
+            for row in lineup[side]["players"]:
+                stats = row.get("statistics", {})
+                if not isinstance(stats, dict):
+                    raise ValueError("Invalid match statistics.")
+                minutes = stats.get("minutesPlayed")
+                if type(minutes) is int and minutes > 0:
+                    player_id = row["player"]["id"]
+                    if type(player_id) is not int or player_id <= 0 or player_id in players:
+                        raise ValueError("Invalid or duplicate match player ID.")
+                    players[player_id] = stats
+        self.database.save_player_match_statistics(self.sports_api.SEASON_ID, match_id, players)
+        return len(players)
+
     @staticmethod
     def _password_bytes(password):
         if not 8 <= len(password) <= 12:
