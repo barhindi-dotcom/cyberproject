@@ -167,7 +167,7 @@ class HomeScreen(ctk.CTkFrame):
         self.budget.configure(text=f"{data['budget_remaining']}M" if data["budget_remaining"] is not None else "—")
         leagues = data["leagues"]
         self.rank.configure(text=f"#{leagues[0]['rank']}" if leagues else "—")
-        self.players_line.configure(text=f"שחקנים: {data['player_count']}/11")
+        self.players_line.configure(text=f"שחקנים: {data['player_count']}/11  |  שווי כולל: {data['team_value_millions']:g}M")
         self.season_line.configure(text=f"נקודות בעונה: {data['season_points']}")
         self._replace_rows(
             self.stars,

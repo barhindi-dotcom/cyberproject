@@ -146,7 +146,17 @@ def player_club(player):
 
 
 def choose_team(client, save=False):
-    by_number = dict(enumerate(read_players(), start=1))
+    players = read_players()
+    market = client.load_team() if save else client._team_request("market_prices")
+    if not market["ok"]:
+        raise ValueError(market["error"])
+    for player in players:
+        units = market["price_units"].get(player["player_id"])
+        if units is not None:
+            player["price_millions"] = units / 10
+    if save:
+        print(f"Team value: {market['team_value_units'] / 10} million; cash: {market['cash_units'] / 10} million.")
+    by_number = dict(enumerate(players, start=1))
 
     for number, player in by_number.items():
         print(

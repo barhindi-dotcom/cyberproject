@@ -41,7 +41,11 @@ class FantasyTeam:
                 raise ValueError(f"Invalid position in the catalog for player: {player_id}")
             self._players_by_id[player_id] = (price, club_id, position)
 
-    def validate(self, player_ids, captain_id):
+    @property
+    def catalog(self):
+        return self._players_by_id.copy()
+
+    def validate(self, player_ids, captain_id, *, check_budget=True):
         """Return the total price in millions, or raise ValueError for an invalid team."""
         if not isinstance(player_ids, (list, tuple)) or len(player_ids) != self.TEAM_SIZE:
             raise ValueError("Choose exactly 11 players.")
@@ -71,6 +75,6 @@ class FantasyTeam:
                 limit = str(minimum) if minimum == maximum else f"{minimum} to {maximum}"
                 raise ValueError(f"Choose {limit} {name}. Your team has {count}.")
 
-        if total > self.BUDGET_MILLIONS:
+        if check_budget and total > self.BUDGET_MILLIONS:
             raise ValueError(f"The team costs {total} million. The budget is 100 million.")
         return total

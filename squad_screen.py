@@ -19,16 +19,23 @@ class SquadDraft:
     """Keep the unsaved selection and its formation in the client."""
 
     def __init__(self, players):
-        self.players = {player["player_id"]: player for player in players}
+        self.players = {player["player_id"]: dict(player) for player in players}
+        self.base_prices = {key: round(row["price_millions"] * 10) for key, row in self.players.items()}
+        self.budget_units = 1000
         self.formation = "4-4-2"
         self.player_ids = []
         self.captain_id = None
 
     @property
     def remaining(self):
-        return FantasyTeam.BUDGET_MILLIONS - sum(
-            self.players[player_id]["price_millions"] for player_id in self.player_ids
-        )
+        return (self.budget_units - sum(round(self.players[player_id]["price_millions"] * 10)
+                                        for player_id in self.player_ids)) / 10
+
+    def apply_market(self, market):
+        self.budget_units = market["team_value_units"]
+        for key, player in self.players.items():
+            units = market["price_units"].get(key, self.base_prices[key])
+            player["price_millions"] = units / 10
 
     def limits(self, formation=None):
         defenders, midfielders, forwards = map(int, (formation or self.formation).split("-"))
@@ -43,7 +50,7 @@ class SquadDraft:
         self.formation = formation
 
     def available_budget(self, outgoing=None):
-        return self.remaining + (self.players[outgoing]["price_millions"] if outgoing else 0)
+        return round(self.remaining + (self.players[outgoing]["price_millions"] if outgoing else 0), 1)
 
     def validate_selection(self, player_id, outgoing=None):
         player = self.players[player_id]
@@ -485,7 +492,7 @@ class SquadScreen(ctk.CTkFrame):
 
     def _refresh(self):
         self.budget.configure(text=f"{self.draft.remaining}M")
-        self.count.configure(text=f"{len(self.draft.player_ids)}/11")
+        self.count.configure(text=f"{len(self.draft.player_ids)}/11  |  שווי כולל: {self.draft.budget_units / 10:g}M")
         self._draw_pitch()
 
     def _formation_changed(self, formation):
@@ -520,7 +527,9 @@ class SquadScreen(ctk.CTkFrame):
             return
         self._save(list(self.draft.player_ids), self.draft.captain_id)
 
-    def render_team(self, team):
+    def render_team(self, team, market=None):
+        if market is not None:
+            self.draft.apply_market(market)
         try:
             self.draft.load(team)
         except ValueError as error:
@@ -531,7 +540,10 @@ class SquadScreen(ctk.CTkFrame):
         self.status.configure(text="ההרכב נטען" if team else "אין הרכב שמור. בחר 11 שחקנים",
                               text_color=self.ACID)
 
-    def saved(self, total):
+    def saved(self, total, market=None):
+        if market is not None:
+            self.draft.apply_market(market)
+            self._refresh()
         self.status.configure(text=f"ההרכב נשמר · עלות: {total} מיליון", text_color=self.ACID)
 
     def show_error(self, error):

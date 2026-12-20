@@ -19,6 +19,7 @@ REQUEST_FIELDS = {
     "validate_team": ({"player_ids": list, "captain_id": str}, {}),
     "save_team": ({"token": str, "player_ids": list, "captain_id": str}, {}),
     "set_team_name": ({"token": str, "name": str}, {}),
+    "market_prices": ({}, {}),
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),
     "round_results": ({"token": str}, {"round": int}),

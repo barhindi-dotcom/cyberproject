@@ -1,0 +1,88 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from database import Database
+from squad_screen import SquadDraft
+
+
+class DynamicPricingTests(unittest.TestCase):
+    def test_nonoverlapping_pairs_and_full_market_value(self):
+        with TemporaryDirectory() as folder:
+            db = Database(Path(folder) / "prices.sqlite3")
+            season = "2026/2027"
+            catalog = {"mid": (4, "a", "MID"), "forward": (4, "b", "FWD"),
+                       "def": (4, "c", "DEF"), "gk": (4, "d", "GK"),
+                       "bad": (4, "e", "MID"), "exact": (4, "f", "MID")}
+            db.create_user("owner", b"s", b"h")
+            db.create_user("buyer", b"s", b"h")
+            owner, buyer = [db.find_user(name)[0] for name in ("owner", "buyer")]
+            db.save_team(owner, ["mid"], "mid", catalog=catalog)
+            self.assertEqual(db.market_state(owner, catalog)["cash_units"], 960)
+            fixtures = [(f"{number}-{i}", season, number, 100, "Home", "Away", "SCHEDULED", None, None)
+                        for number in range(1, 6) for i in range(7)]
+            db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+            db.update_player_prices(season, catalog)
+            for number in range(1, 5):
+                db.lock_round(season, number)
+                fixtures = [(*row[:6], "FINISHED", 0, 0) if row[2] == number else row for row in fixtures]
+                db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+                for i in range(7):
+                    points = {"mid": 8, "forward": 8, "def": 7, "gk": 7, "bad": -5, "exact": 7} if i == 0 else {}
+                    db.record_fixture(f"{number}-{i}", season, number, points)
+                db.update_player_prices(season, catalog)
+                db.update_player_prices(season, catalog)
+                self.assertEqual(db.market_state(owner, catalog)["price_units"].get("mid", 40), 40 + number // 2)
+            market = db.market_state(owner, catalog)
+            self.assertEqual(market["price_units"], {"mid": 42, "forward": 42, "def": 42, "gk": 42, "bad": 38})
+            self.assertEqual(market["team_value_units"], 1002)
+            self.assertEqual(market["cash_units"], 960)
+            self.assertIsNone(db.save_team(owner, ["exact"], "exact", catalog=catalog))
+            self.assertEqual(db.market_state(owner, catalog)["cash_units"], 962)
+            self.assertIsNone(db.save_team(buyer, ["mid"], "mid", catalog=catalog))
+            self.assertEqual(db.market_state(buyer, catalog)["cash_units"], 958)
+            self.assertEqual(Database(db.path).market_state(buyer, catalog)["cash_units"], 958)
+            draft = SquadDraft([{"player_id": p, "price_millions": row[0], "club_id": row[1], "position": row[2]}
+                                for p, row in catalog.items()])
+            draft.apply_market(market)
+            draft.add("mid")
+            self.assertEqual(draft.available_budget("mid"), 100.2)
+
+    def test_incomplete_round_and_interrupted_streak(self):
+        with TemporaryDirectory() as folder:
+            db = Database(Path(folder) / "prices.sqlite3")
+            season = "2026/2027"
+            catalog = {"mid": (4, "a", "MID")}
+            db.create_user("owner", b"s", b"h")
+            uid = db.find_user("owner")[0]
+            db.save_team(uid, ["mid"], "mid")
+            fixtures = [(f"{number}-{i}", season, number, 100, "Home", "Away",
+                         "FINISHED" if number == 1 else "SCHEDULED", 0, 0)
+                        for number in range(1, 6) for i in range(7)]
+            db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+            db.update_player_prices(season, catalog)
+            for number, points in ((2, 8), (3, 7), (4, 8), (5, 8)):
+                db.lock_round(season, number)
+                fixtures = [(*row[:6], "FINISHED", 0, 0) if row[2] == number else row for row in fixtures]
+                db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+                for i in range(6):
+                    db.record_fixture(f"{number}-{i}", season, number, {"mid": points} if i == 0 else {})
+                db.update_player_prices(season, catalog)
+                self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1000)
+                db.record_fixture(f"{number}-6", season, number, {})
+                db.update_player_prices(season, catalog)
+            self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1001)
+            db.record_fixture("5-0", season, 5, {"mid": -5})
+            db.update_player_prices(season, catalog)
+            self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1001)
+
+    def test_insufficient_cash_is_atomic(self):
+        with TemporaryDirectory() as folder:
+            db = Database(Path(folder) / "prices.sqlite3")
+            catalog = {f"p{i}": (20, str(i), "MID") for i in range(6)}
+            db.create_user("owner", b"s", b"h")
+            uid = db.find_user("owner")[0]
+            roster = list(catalog)[:5]
+            self.assertIsNone(db.save_team(uid, roster, roster[0], catalog=catalog))
+            self.assertIsNotNone(db.save_team(uid, list(catalog), roster[0], catalog=catalog))
+            self.assertEqual(db.load_team(uid)["player_ids"], roster)
+            self.assertEqual(db.market_state(uid, catalog)["cash_units"], 0)

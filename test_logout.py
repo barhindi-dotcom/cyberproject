@@ -17,6 +17,8 @@ class LogoutTests(unittest.TestCase):
         server.database = Mock()
         server.security_log = Mock()
         server.database.load_team.return_value = None
+        server.fantasy_team = Mock()
+        server.database.market_state.return_value = {"team": None, "price_units": {}, "cash_units": 1000, "team_value_units": 1000}
         expiry = monotonic() + 900
         server.sessions = {"first": (1, expiry), "second": (2, expiry)}
 

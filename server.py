@@ -188,17 +188,16 @@ class Server:
                 self.security_log.record("league_access_denied", source_ip=source_ip, user_id=user_id)
                 raise
         if action == "load_team":
-            return {"ok": True, "team": self.database.load_team(user_id)}
+            return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True)}
+        if action == "market_prices":
+            return {"ok": True, **self.database.market_state(None, self.fantasy_team.catalog)}
         if action == "home_overview":
             overview = self.database.home_overview(user_id, self.season)
             team = overview.pop("team")
             overview["player_count"] = len(team["player_ids"]) if team else 0
-            overview["budget_remaining"] = self.fantasy_team.BUDGET_MILLIONS
-            if team:
-                try:
-                    overview["budget_remaining"] -= self.fantasy_team.validate(team["player_ids"], team["captain_id"])
-                except ValueError:
-                    overview["budget_remaining"] = None
+            market = self.database.market_state(user_id, self.fantasy_team.catalog)
+            overview["budget_remaining"] = market["cash_units"] / 10
+            overview["team_value_millions"] = market["team_value_units"] / 10
             overview["leagues"] = []
             for league in self.database.list_leagues(user_id)["leagues"][:3]:
                 table = self.database.league_table(user_id, league["invite_code"])
@@ -217,12 +216,19 @@ class Server:
 
         player_ids = message.get("player_ids")
         captain_id = message.get("captain_id")
-        total = self.fantasy_team.validate(player_ids, captain_id)
+        total = self.fantasy_team.validate(player_ids, captain_id, check_budget=False)
         if action == "save_team":
-            error = self.database.save_team(user_id, player_ids, captain_id, enforce_window=True)
+            error = self.database.save_team(user_id, player_ids, captain_id, enforce_window=True, catalog=self.fantasy_team.catalog)
             if error:
                 raise ValueError(error)
-        return {"ok": True, "total_millions": total}
+            market = self.database.market_state(user_id, self.fantasy_team.catalog)
+            total = (market["team_value_units"] - market["cash_units"]) / 10
+            return {"ok": True, "total_millions": total, **market}
+        market = self.database.market_state(None, self.fantasy_team.catalog)
+        total_units = sum(market["price_units"].get(key, self.fantasy_team.catalog[key][0] * 10) for key in player_ids)
+        if total_units > 1000:
+            raise ValueError("The team exceeds the 100 million starting budget.")
+        return {"ok": True, "total_millions": total_units / 10}
 
     def _reply(self, request, source_ip=None):
         if request == b"PING\n":
@@ -284,9 +290,11 @@ class Server:
         while True:
             try:
                 self.database.advance_transfer_windows(time())
+                self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                 if monotonic() >= next_refresh:
                     next_refresh = monotonic() + 600
                     self.round_schedule.refresh(FootballAPI())
+                    self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                     print("Transfer schedule synchronized.", flush=True)
             except (FootballAPIError, ValueError, sqlite3.Error):
                 print("Transfer schedule update failed; existing deadlines are retained.", flush=True)
@@ -305,6 +313,7 @@ class Server:
                         try:
                             import_fixture(self.database, api, fixture_id, self.round_schedule.league_id)
                             retry_at.pop(fixture_id, None)
+                            self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                             print("Finished fixture scoring imported.", flush=True)
                         except FootballAPIError:
                             retry_at[fixture_id] = monotonic() + 600

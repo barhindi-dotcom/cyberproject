@@ -10,6 +10,7 @@ from pathlib import Path
 from time import time
 
 from protocol import LEAGUE_PAGE_SIZE
+from fantasy_team import FantasyTeam
 
 
 def hash_password(password_bytes, salt):
@@ -66,6 +67,20 @@ class Database:
                 )
             """)
             connection.executescript("""
+                CREATE TABLE IF NOT EXISTS pricing_start (
+                    season TEXT PRIMARY KEY, first_round INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS priced_rounds (
+                    season TEXT NOT NULL, round_number INTEGER NOT NULL,
+                    PRIMARY KEY (season, round_number)
+                );
+                CREATE TABLE IF NOT EXISTS player_prices (
+                    player_id TEXT PRIMARY KEY, price_units INTEGER NOT NULL,
+                    streak INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS team_wallets (
+                    user_id INTEGER PRIMARY KEY REFERENCES users(id), cash_units INTEGER NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS scoring_rounds (
                     season TEXT NOT NULL,
                     round_number INTEGER NOT NULL,
@@ -422,7 +437,75 @@ class Database:
             ],
         }
 
-    def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None):
+    @staticmethod
+    def _market(connection, user_id, catalog):
+        base = {key: row[0] * 10 for key, row in catalog.items()}
+        overrides = dict(connection.execute("SELECT player_id, price_units FROM player_prices"))
+        prices = {key: overrides.get(key, value) for key, value in base.items()}
+        row = connection.execute("SELECT player_ids FROM user_teams WHERE user_id = ?", (user_id,)).fetchone()
+        owned = set(json.loads(row[0])) if row else set()
+        wallet = connection.execute("SELECT cash_units FROM team_wallets WHERE user_id = ?", (user_id,)).fetchone()
+        cash = wallet[0] if wallet else 1000 - sum(base.get(key, 0) for key in owned)
+        return prices, owned, cash
+
+    def market_state(self, user_id, catalog, *, include_team=False):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            prices, owned, cash = self._market(connection, user_id, catalog)
+            market = {"price_units": {key: value for key, value in prices.items() if value != catalog[key][0] * 10},
+                      "cash_units": cash, "team_value_units": cash + sum(prices.get(key, 0) for key in owned)}
+            if include_team:
+                row = connection.execute("SELECT player_ids, captain_id FROM user_teams WHERE user_id=?", (user_id,)).fetchone()
+                market["team"] = {"player_ids": json.loads(row[0]), "captain_id": row[1]} if row else None
+            return market
+
+    def update_player_prices(self, season, catalog):
+        """Finalize each fully scored round once, in chronological order."""
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            start = connection.execute("SELECT first_round FROM pricing_start WHERE season = ?", (season,)).fetchone()
+            if start is None:
+                first = connection.execute("""
+                    SELECT MIN(round_number) FROM scheduled_fixtures WHERE season = ? AND status != 'FINISHED'
+                """, (season,)).fetchone()[0]
+                if first is None:
+                    return
+                connection.execute("INSERT INTO pricing_start VALUES (?, ?)", (season, first))
+            else:
+                first = start[0]
+            last = connection.execute("SELECT MAX(round_number) FROM priced_rounds WHERE season = ?", (season,)).fetchone()[0]
+            number = first if last is None else last + 1
+            while True:
+                rows = connection.execute("""
+                    SELECT f.status, s.player_points FROM scheduled_fixtures f
+                    LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
+                      AND s.round_number=f.round_number
+                    WHERE f.season=? AND f.round_number=?
+                """, (season, number)).fetchall()
+                if len(rows) != 7 or any(status != "FINISHED" or points is None for status, points in rows):
+                    break
+                totals = defaultdict(int)
+                for _, points in rows:
+                    for player, score in json.loads(points).items():
+                        totals[player] += score
+                previous = {row[0]: (row[1], row[2]) for row in connection.execute(
+                    "SELECT player_id, price_units, streak FROM player_prices")}
+                for player, (base, _, position) in catalog.items():
+                    price, streak = previous.get(player, (base * 10, 0))
+                    points = totals.get(player, 0)
+                    direction = 1 if points > (7 if position in ("MID", "FWD") else 6) else -1 if points <= -5 else 0
+                    streak = streak + direction if direction and streak == direction else direction
+                    if abs(streak) == 2:
+                        price = min(200, max(1, price + direction))
+                        streak = 0
+                    connection.execute("""
+                        INSERT INTO player_prices VALUES (?, ?, ?)
+                        ON CONFLICT(player_id) DO UPDATE SET price_units=excluded.price_units, streak=excluded.streak
+                    """, (player, price, streak))
+                connection.execute("INSERT INTO priced_rounds VALUES (?, ?)", (season, number))
+                number += 1
+
+    def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None, catalog=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
@@ -437,6 +520,16 @@ class Database:
                     AND (reopen_at IS NULL OR reopen_at > ?)
                 """, (current_time, current_time)).fetchone():
                     return "Transfers are closed until two hours after all matches in the round finish."
+            if catalog is not None:
+                prices, owned, cash = self._market(connection, user_id, catalog)
+                proposed = set(player_ids)
+                cash += sum(prices.get(key, 0) for key in owned - proposed)
+                cash -= sum(prices[key] for key in proposed - owned)
+                if cash < 0:
+                    return "Not enough budget at the current player prices."
+                connection.execute("""
+                    INSERT INTO team_wallets VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET cash_units=excluded.cash_units
+                """, (user_id, cash))
             connection.execute("""
                 INSERT INTO user_teams (user_id, player_ids, captain_id)
                 VALUES (?, ?, ?)
@@ -563,8 +656,9 @@ class Database:
                 LEFT JOIN scored_fixtures AS score ON score.fixture_id = fixture.fixture_id
                 WHERE fixture.season = ? AND fixture.status = 'FINISHED'
                   AND score.player_details IS NULL
-                  AND EXISTS (SELECT 1 FROM round_teams AS team
-                              WHERE team.season = fixture.season AND team.round_number = fixture.round_number)
+                  AND (EXISTS (SELECT 1 FROM pricing_start p WHERE p.season=fixture.season
+                               AND fixture.round_number>=p.first_round) OR EXISTS (SELECT 1 FROM round_teams AS team
+                              WHERE team.season = fixture.season AND team.round_number = fixture.round_number))
                 ORDER BY fixture.round_number DESC, fixture.kickoff
             """, (season,))]
 
