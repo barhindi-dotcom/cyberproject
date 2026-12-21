@@ -10,6 +10,7 @@ from home_screen import HomeScreen
 from squad_screen import SquadScreen
 from league_screen import LeagueScreen
 from results_screen import ResultsScreen
+from player_profile_screen import PlayerProfileDialog
 
 
 class App(ctk.CTk):
@@ -32,6 +33,9 @@ class App(ctk.CTk):
         self.squad = None
         self.leagues = None
         self.results = None
+        self.player_profile_dialog = None
+        self._profile_return_dialog = None
+        self._profile_retries = 0
         self.team_name_dialog = None
         self.google_setup_dialog = None
         self._google_cancel = Event()
@@ -307,7 +311,8 @@ class App(ctk.CTk):
         self._page = "squad"
         if self.squad is None:
             self.squad = SquadScreen(self, self._login_name, self._return_home,
-                                     self._load_squad, self._save_squad, self._logout, self._show_leagues, self._show_results)
+                                     self._load_squad, self._save_squad, self._logout,
+                                     self._open_player_profile, self._show_leagues, self._show_results)
             self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
             self._load_squad()
         else:
@@ -337,7 +342,7 @@ class App(ctk.CTk):
         self._page = "results"
         if self.results is None:
             self.results = ResultsScreen(self, self._login_name, self._return_home, self._show_squad,
-                                         self._show_leagues, self._logout, self._start_request)
+                                         self._show_leagues, self._logout, self._start_request, self._open_player_profile)
         self.results.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self.results.refresh()
 
@@ -361,7 +366,55 @@ class App(ctk.CTk):
         if not self._busy and self._logged_in:
             self._start_request("save_squad", player_ids, captain_id)
 
+    def _open_player_profile(self, player, actions=(), return_dialog=None):
+        if self._busy or not self._logged_in:
+            return
+        self._close_player_profile()
+        self._profile_return_dialog = return_dialog
+        if return_dialog is not None:
+            return_dialog.grab_release()
+
+        def perform(command):
+            self._close_player_profile()
+            command()
+
+        dialog = PlayerProfileDialog(self, player, self._close_player_profile, self._refresh_player_profile,
+                                     [(title, lambda command=command: perform(command)) for title, command in actions])
+        self.player_profile_dialog = dialog
+        self._profile_retries = 0
+        dialog.update_idletasks()
+        x = min(self.winfo_rootx() + max(0, (self.winfo_width() - dialog.winfo_width()) // 2),
+                max(0, self.winfo_screenwidth() - dialog.winfo_width() - 20))
+        y = min(self.winfo_rooty() + max(0, (self.winfo_height() - dialog.winfo_height()) // 2),
+                max(0, self.winfo_screenheight() - dialog.winfo_height() - 90))
+        dialog.geometry(f"+{x}+{y}")
+        dialog.grab_set()
+        dialog.lift()
+        self._refresh_player_profile()
+
+    def _close_player_profile(self):
+        dialog = self.player_profile_dialog
+        if dialog is not None:
+            self.player_profile_dialog = None
+            dialog.destroy()
+        previous = self._profile_return_dialog
+        self._profile_return_dialog = None
+        if previous is not None and previous.winfo_exists():
+            previous.grab_set()
+            previous.lift()
+
+    def _refresh_player_profile(self):
+        dialog = self.player_profile_dialog
+        if dialog is not None and not self._busy and self._logged_in:
+            dialog.set_loading(True)
+            self._start_request("player_profile", dialog.player_id)
+
+    def _retry_player_profile(self, dialog):
+        if dialog is self.player_profile_dialog and not self._closing and not self._busy:
+            self._refresh_player_profile()
+
     def _show_login(self):
+        self._close_player_profile()
         self._close_team_name()
         if self.results is not None:
             self.results.destroy()
@@ -412,6 +465,8 @@ class App(ctk.CTk):
                 response = self.client.set_team_name(*args)
             elif kind == "round_results":
                 response = self.client.round_results(*args)
+            elif kind == "player_profile":
+                response = self.client.player_profile(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
             elif kind in ("load_squad", "refresh_market"):
@@ -488,6 +543,13 @@ class App(ctk.CTk):
             self.squad._refresh()
         elif response["ok"] and kind == "save_squad":
             self.squad.saved(response["total_millions"], response)
+        elif kind == "player_profile":
+            dialog = self.player_profile_dialog
+            if dialog is not None:
+                dialog.receive(response)
+                if response.get("ok") and response["profile"]["status"] in ("pending", "partial") and self._profile_retries < 3:
+                    self._profile_retries += 1
+                    self.after(15000, lambda: self._retry_player_profile(dialog))
         elif kind == "round_results":
             self.results.receive(response)
         elif self._page == "results":

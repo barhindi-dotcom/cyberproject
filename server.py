@@ -14,6 +14,7 @@ from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
+from player_profile import read_player_profile
 from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
@@ -60,13 +61,33 @@ class Server:
         return statistics
 
     def refresh_catalog_player_statistics(self, goal_player_id):
+        sports_id = self._sports_player_id(goal_player_id)
+        if sports_id is None:
+            raise ValueError("No verified SportsAPIPro identity for this player.")
+        return self.refresh_player_statistics(sports_id)
+
+    def _sports_player_id(self, goal_player_id):
         mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
         if mapping["season"] != self.season or mapping["season_id"] != self.sports_api.SEASON_ID:
             raise ValueError("SportsAPIPro player mapping is for a different season.")
         for player in mapping["players"]:
             if player["goal_player_id"] == goal_player_id and player["status"] == "verified":
-                return self.refresh_player_statistics(player["sports_player_id"])
-        raise ValueError("No verified SportsAPIPro identity for this player.")
+                return player["sports_player_id"]
+        return None
+
+    def player_profile(self, player_id):
+        catalog = self.fantasy_team.catalog
+        player = catalog.get(player_id)
+        if player is None:
+            raise ValueError("Unknown player ID.")
+        sports_id = self._sports_player_id(player_id)
+        profile = read_player_profile(self.database, self.season, self.sports_api.SEASON_ID,
+                                      player_id, sports_id, player[2])
+        prices = self.database.market_state(None, catalog)["price_units"]
+        profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
+        if profile["status"] in ("pending", "partial"):
+            self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
+        return profile
 
     def refresh_match_statistics(self, match_id):
         lineup = self.sports_api.match_lineups(match_id)
@@ -166,7 +187,7 @@ class Server:
                 if session is not None:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
-        if action in ("load_team", "save_team", "round_score", "round_results", "home_overview",
+        if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name"):
             token = message.get("token")
             with self._sessions_lock:
@@ -235,6 +256,8 @@ class Server:
         if action == "round_score":
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}
+        if action == "player_profile":
+            return {"ok": True, "profile": self.player_profile(message["player_id"])}
         if action not in ("validate_team", "save_team"):
             raise ValueError("Unknown request.")
 

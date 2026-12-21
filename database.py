@@ -173,6 +173,7 @@ class Database:
                     target_id INTEGER NOT NULL,
                     due_at REAL NOT NULL,
                     completed_at REAL,
+                    priority INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY (season_id, kind, target_id)
                 );
                 CREATE TABLE IF NOT EXISTS sports_statistics_budget (
@@ -196,6 +197,7 @@ class Database:
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
                 ("scheduled_fixtures", {"home_score": "INTEGER", "away_score": "INTEGER"}),
+                ("sports_statistics_jobs", {"priority": "INTEGER NOT NULL DEFAULT 0"}),
             ):
                 existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
                 for column, definition in columns.items():
@@ -268,7 +270,7 @@ class Database:
                 LEFT JOIN sports_finished_matches AS match ON match.season_id=job.season_id
                     AND job.kind='match' AND match.match_id=job.target_id
                 WHERE job.season_id=? AND job.due_at<=?
-                ORDER BY CASE job.kind WHEN 'discovery' THEN 0 WHEN 'match' THEN 1 ELSE 2 END,
+                ORDER BY job.priority DESC, CASE job.kind WHEN 'discovery' THEN 0 WHEN 'match' THEN 1 ELSE 2 END,
                          COALESCE(match.kickoff, 0) DESC, job.due_at, job.target_id LIMIT 1
             """, (season_id, now)).fetchone()
             if job is None:
@@ -285,9 +287,18 @@ class Database:
     def reschedule_statistics_job(self, season_id, kind, target_id, due_at, completed_at=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("""
-                UPDATE sports_statistics_jobs SET due_at=?, completed_at=COALESCE(?, completed_at)
+                UPDATE sports_statistics_jobs SET due_at=?, completed_at=COALESCE(?, completed_at),
+                    priority=CASE WHEN ? IS NOT NULL THEN 0 ELSE priority END
                 WHERE season_id=? AND kind=? AND target_id=?
-            """, (due_at, completed_at, season_id, kind, target_id))
+            """, (due_at, completed_at, completed_at, season_id, kind, target_id))
+
+    def prioritize_profile_statistics(self, season_id, player_id, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO sports_statistics_jobs (season_id, kind, target_id, due_at, priority)
+                VALUES (?, 'player', ?, ?, 1) ON CONFLICT(season_id, kind, target_id)
+                DO UPDATE SET priority=1
+            """, (season_id, player_id, now))
 
     def pause_statistics_requests(self, retry_at):
         with closing(sqlite3.connect(self.path)) as connection, connection:

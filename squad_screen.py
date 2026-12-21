@@ -213,7 +213,9 @@ class TransferMarket(ctk.CTkToplevel):
             screen._label(row, f"{player['price_millions']}M", 17, screen.ACID, True).pack(side="left")
             details = ctk.CTkFrame(row, fg_color="transparent")
             details.pack(side="right", fill="x", expand=True, padx=10, pady=3)
-            screen._label(details, player_name(player), 16, screen.WHITE, True).pack(anchor="e")
+            ctk.CTkButton(details, text=player_name(player), command=lambda row=player: screen.open_profile(row, (), self),
+                          height=25, anchor="e", fg_color="transparent", hover_color=screen.LINE,
+                          text_color=screen.WHITE, font=("Segoe UI", 16, "bold")).pack(anchor="e")
             screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
         if not players:
             screen._label(self.rows, "לא נמצאו שחקנים", 15, screen.MUTED).pack(pady=20)
@@ -236,11 +238,12 @@ class SquadScreen(ctk.CTkFrame):
         "Maccabi Petah Tikva": "#285FCA", "Maccabi Tel Aviv": "#F6D137",
     }
 
-    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_leagues=None, open_results=None):
+    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None, open_results=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
         self._load = load_team
+        self.open_profile = open_profile
         self._busy = False
         self._dialog = None
         self.grid_columnconfigure(0, weight=1)
@@ -447,33 +450,11 @@ class SquadScreen(ctk.CTkFrame):
             return
         self._close_dialog()
         player = self.draft.players[key]
-        dialog = ctk.CTkToplevel(self)
-        dialog.title("פעולות שחקן")
-        dialog.geometry("390x320")
-        dialog.resizable(False, False)
-        dialog.configure(fg_color=self.INK)
-        dialog.transient(self.winfo_toplevel())
-        dialog.protocol("WM_DELETE_WINDOW", self._close_dialog)
-        self._label(dialog, player_name(player), 24, self.WHITE, True).pack(pady=(24, 2))
-        self._label(dialog, f"{player_club(player)} · {player['price_millions']}M", 14, self.MUTED).pack(pady=(0, 18))
-        dialog.replace_button = ctk.CTkButton(
-            dialog, text="החלפת שחקן", height=42, fg_color=self.ACID,
-            hover_color="#C9DA30", text_color=self.INK, font=("Segoe UI", 16, "bold"),
-            command=lambda: self._open_market(player["position"], key),
-        )
-        dialog.replace_button.pack(fill="x", padx=24, pady=5)
-        dialog.captain_button = ctk.CTkButton(
-            dialog, text="בחר כקפטן" if key != self.draft.captain_id else "הקפטן הנוכחי",
-            height=42, fg_color=self.PANEL, hover_color=self.LINE,
-            command=lambda: (self._captain(key), self._close_dialog()),
-        )
-        dialog.captain_button.pack(fill="x", padx=24, pady=5)
-        ctk.CTkButton(
-            dialog, text="הסר שחקן", height=36, fg_color="transparent",
-            border_width=1, border_color=self.LINE, hover_color=self.PANEL,
-            command=lambda: (self._remove(key), self._close_dialog()),
-        ).pack(fill="x", padx=24, pady=5)
-        self._show_dialog(dialog)
+        self.open_profile(player, (
+            ("החלפת שחקן", lambda: self._open_market(player["position"], key)),
+            ("בחר כקפטן" if key != self.draft.captain_id else "הקפטן הנוכחי", lambda: self._captain(key)),
+            ("הסר שחקן", lambda: self._remove(key)),
+        ))
 
     def _apply_transfer(self, incoming, outgoing=None):
         if self._busy:

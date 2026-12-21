@@ -24,6 +24,7 @@ REQUEST_FIELDS = {
     "home_overview": ({"token": str}, {}),
     "round_results": ({"token": str}, {"round": int}),
     "round_score": ({"token": str, "season": str, "round": int}, {}),
+    "player_profile": ({"token": str, "player_id": str}, {}),
     "create_league": ({"token": str, "name": str}, {}),
     "join_league": ({"token": str, "code": str}, {}),
     "list_leagues": ({"token": str}, {"offset": int}),
@@ -83,6 +84,8 @@ def validate_request(message):
         raise ValueError("Invalid Google account-setup ticket.")
     if "token" in message and not 1 <= len(message["token"]) <= 128:
         raise ValueError("Invalid session token.")
+    if "player_id" in message and not 1 <= len(message["player_id"]) <= 128:
+        raise ValueError("Invalid player ID.")
     if "player_ids" in message:
         if len(message["player_ids"]) != 11:
             raise ValueError("Choose exactly 11 players.")

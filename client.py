@@ -115,6 +115,9 @@ class Client:
             "round_score", season=season, round=round_number, token=self._token
         )
 
+    def player_profile(self, player_id):
+        return self._team_request("player_profile", token=self._token, player_id=player_id)
+
     def create_league(self, name):
         return self._team_request("create_league", name=name, token=self._token)
 

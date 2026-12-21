@@ -83,6 +83,7 @@ database.time = lambda: float(Path(sys.argv[3]).read_text(encoding='ascii'))
 server = Server(port=0, database_path=sys.argv[1], cert_directory=sys.argv[2])
 server._schedule_loop = lambda: None
 server._score_loop = lambda: None
+server._statistics_loop = lambda: None
 Thread(target=server.serve_forever, daemon=True).start()
 sys.stdin.readline()
 server.security_log.close()
@@ -127,6 +128,32 @@ server.security_log.close()
         for name, result in self.parallel(lambda name, client: client.login(name, "Good1234")).items():
             self.assertTrue(result[0], (name, result[1]))
         self.all_ok(self.parallel(lambda name, client: client.set_team_name(name + " XI")))
+
+    def test_player_profile_over_tls_uses_cache_and_requires_login(self):
+        mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
+        verified = [r for r in mapping["players"] if r["status"] == "verified"]
+        first, second, pending = verified[:3]
+        unknown = next(r for r in mapping["players"] if r["status"] != "verified")
+        season_id = mapping["season_id"]
+        self.database.save_player_season_statistics(season_id, first["sports_player_id"], {
+            "appearances": 13, "minutesPlayed": 900, "goals": 0, "rating": 7.23, "provider_private": "hidden",
+        })
+        self.database.save_player_match_statistics(season_id, 12345, {
+            second["sports_player_id"]: {"minutesPlayed": 90, "goals": 2, "goalAssist": 1, "rating": 8.1},
+        })
+        client = self.clients["alice"]
+        self.assertFalse(client._team_request("player_profile", token="invalid", player_id=first["goal_player_id"])["ok"])
+        self.register_and_login()
+        profile = client.player_profile(first["goal_player_id"])["profile"]
+        self.assertEqual(profile["status"], "season")
+        self.assertEqual(profile["statistics"]["goals"], 0)
+        self.assertNotIn("provider_private", profile["statistics"])
+        partial = client.player_profile(second["goal_player_id"])["profile"]
+        self.assertEqual((partial["status"], partial["statistics"]["appearances"], partial["statistics"]["assists"]), ("partial", 1, 1))
+        self.assertEqual(partial["matches"][0]["match_id"], 12345)
+        self.assertEqual(client.player_profile(pending["goal_player_id"])["profile"]["status"], "pending")
+        self.assertEqual(client.player_profile(unknown["goal_player_id"])["profile"]["status"], "unmapped")
+        self.assertFalse(client.player_profile("invalid-player")["ok"])
 
     def schedule(self, deadline, complete=False, postponed=False, score=0):
         kickoff = deadline + 86400

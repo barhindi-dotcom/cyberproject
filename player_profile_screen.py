@@ -1,0 +1,151 @@
+"""Hebrew player-profile dialog in the Fantasy XI desktop interface."""
+
+from datetime import datetime
+
+import customtkinter as ctk
+
+from client import player_club, player_name
+from player_profile import STAT_GROUPS
+
+
+class PlayerProfileDialog(ctk.CTkToplevel):
+    INK = "#101626"
+    PANEL = "#182435"
+    LINE = "#344359"
+    ACID = "#DFEF45"
+    WHITE = "#F7F2E4"
+    MUTED = "#ADB9C9"
+    POSITIONS = {"GK": "שוער", "DEF": "מגן", "MID": "קשר", "FWD": "חלוץ"}
+
+    def __init__(self, parent, player, close, refresh, actions=()):
+        super().__init__(parent)
+        self.player_id = player["player_id"]
+        self.player = player
+        self.title(player_name(player) + " | Fantasy XI")
+        self.geometry("850x670")
+        self.minsize(650, 520)
+        self.configure(fg_color=self.INK)
+        self.transient(parent)
+        self.protocol("WM_DELETE_WINDOW", close)
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(2, weight=1)
+
+        header = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 10))
+        header.grid_columnconfigure(1, weight=1)
+        price = ctk.CTkFrame(header, fg_color=self.INK, corner_radius=0)
+        price.grid(row=0, column=0, rowspan=2, padx=16, pady=14, sticky="ns")
+        self.label(price, "מחיר פנטזי", 12, self.MUTED).pack(padx=18, pady=(9, 0))
+        self.price_label = self.label(price, f"{player['price_millions']:g}M", 30, self.ACID, True)
+        self.price_label.pack(padx=18, pady=(0, 10))
+        self.label(header, player_name(player), 31, bold=True, anchor="e").grid(row=0, column=1, sticky="ew", padx=18, pady=(15, 0))
+        detail = f"{player_club(player)}  ·  {self.POSITIONS.get(player['position'], player['position'])}"
+        self.label(header, detail, 15, self.MUTED, anchor="e").grid(row=1, column=1, sticky="ew", padx=18, pady=(0, 15))
+        self.status = self.label(self, "טוען נתוני שחקן…", 14, self.MUTED, anchor="e", wraplength=780, justify="right")
+        self.status.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 5))
+        self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0, scrollbar_button_color=self.LINE)
+        self.body.grid(row=2, column=0, sticky="nsew", padx=16, pady=(0, 8))
+        self.body.grid_columnconfigure((0, 1), weight=1, uniform="sections")
+
+        footer = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0)
+        footer.grid(row=3, column=0, sticky="ew", padx=16, pady=(0, 16))
+        self.button(footer, "סגור", close).pack(side="left", padx=(9, 4), pady=10)
+        self.refresh_button = self.button(footer, "רענון נתונים", refresh)
+        self.refresh_button.pack(side="left", padx=4, pady=10)
+        self.action_buttons = []
+        for index, (title, command) in enumerate(actions):
+            button = self.button(footer, title, command, accent=index == 0)
+            button.pack(side="right", padx=4, pady=10)
+            self.action_buttons.append(button)
+        self.set_loading(True)
+        self.render_statistics({}, [])
+
+    def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
+        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+                            font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
+
+    def button(self, parent, text, command, accent=False):
+        return ctk.CTkButton(parent, text=text, command=command, width=95, height=36, corner_radius=3,
+                             fg_color=self.ACID if accent else self.LINE, hover_color="#BCCB38" if accent else "#495A70",
+                             text_color=self.INK if accent else self.WHITE, font=("Segoe UI", 13, "bold"))
+
+    @staticmethod
+    def display_value(key, value):
+        if value is None:
+            return "—"
+        if key == "rating":
+            return f"{value:.2f}"
+        if key.endswith("Percentage"):
+            return f"{value:.1f}%"
+        return f"{value:g}"
+
+    def set_loading(self, loading):
+        self.refresh_button.configure(state="disabled" if loading else "normal")
+        for button in self.action_buttons:
+            button.configure(state="disabled" if loading else "normal")
+
+    def receive(self, response):
+        self.set_loading(False)
+        if not response.get("ok"):
+            self.status.configure(text="לא ניתן לטעון את נתוני השחקן. אפשר לנסות שוב.", text_color="#FFB0A8")
+            return
+        profile = response["profile"]
+        if profile["player_id"] != self.player_id:
+            return
+        if "price_millions" in profile:
+            self.price_label.configure(text=f"{profile['price_millions']:g}M")
+        status = profile["status"]
+        year = profile["season"]
+        messages = {
+            "season": f"סטטיסטיקות עונת {year}",
+            "partial": f"עונת {year} · נתונים חלקיים מתוך {profile['synced_matches']} משחקים שנקלטו",
+            "pending": "נתוני העונה בתור לסנכרון. הם יופיעו בהדרגה עם קבלת הנתונים.",
+            "unmapped": "ההתאמה למאגר הסטטיסטיקות טרם אומתה עבור שחקן זה.",
+        }
+        note = messages.get(status, "נתונים טרם זמינים")
+        if profile["updated_at"] is not None:
+            note += "  ·  עדכון: " + datetime.fromtimestamp(profile["updated_at"]).strftime("%d/%m/%Y %H:%M")
+        self.status.configure(text=note, text_color=self.MUTED)
+        self.render_statistics(profile["statistics"], profile["matches"])
+
+    def render_statistics(self, stats, matches):
+        for child in self.body.winfo_children():
+            child.destroy()
+        goalkeeper = self.player["position"] == "GK"
+        highlights = (("appearances", "הופעות"), ("rating", "ציון ממוצע"),
+                      ("saves", "הצלות"), ("cleanSheet", "שערים נקיים")) if goalkeeper else (
+                      ("appearances", "הופעות"), ("rating", "ציון ממוצע"), ("goals", "שערים"), ("assists", "בישולים"))
+        cards = ctk.CTkFrame(self.body, fg_color="transparent")
+        cards.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+        cards.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="highlights")
+        for index, (key, title) in enumerate(highlights):
+            card = ctk.CTkFrame(cards, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+            card.grid(row=0, column=3-index, sticky="nsew", padx=3)
+            self.label(card, title, 13, self.MUTED).pack(pady=(12, 0))
+            self.label(card, self.display_value(key, stats.get(key)), 32, self.ACID, True).pack(pady=(4, 12))
+        groups = STAT_GROUPS if goalkeeper else STAT_GROUPS[:-1]
+        for index, (title, fields) in enumerate(groups):
+            panel = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+            panel.grid(row=1+index//2, column=1-index%2, sticky="nsew", padx=3, pady=4)
+            self.label(panel, title, 18, self.ACID, True).pack(anchor="e", padx=13, pady=(11, 6))
+            for key, label in fields:
+                if key in dict(highlights):
+                    continue
+                line = ctk.CTkFrame(panel, fg_color="transparent")
+                line.pack(fill="x", padx=13, pady=2)
+                self.label(line, label, 13, self.MUTED).pack(side="right")
+                self.label(line, self.display_value(key, stats.get(key)), 16, self.WHITE, True).pack(side="left")
+            ctk.CTkFrame(panel, fg_color="transparent", height=8).pack()
+        if matches:
+            history = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+            history.grid(row=1+(len(groups)+1)//2, column=0, columnspan=2, sticky="ew", padx=3, pady=(10, 2))
+            self.label(history, "משחקים אחרונים שנקלטו", 18, self.ACID, True).pack(anchor="e", padx=13, pady=10)
+            for match in matches:
+                line = ctk.CTkFrame(history, fg_color=self.INK, corner_radius=3)
+                line.pack(fill="x", padx=12, pady=3)
+                date = datetime.fromtimestamp(match["kickoff"]).strftime("%d/%m") if match["kickoff"] is not None else "—"
+                label = f"מחזור {match['round']}" if match["round"] is not None else "משחק"
+                self.label(line, f"{label}  ·  {date}", 14, bold=True).pack(side="right", padx=10, pady=8)
+                for key, text in (("rating", "ציון"), ("minutesPlayed", "דקות"), ("goals", "שערים"), ("goalAssist", "בישולים")):
+                    self.label(line, f"{text}  {self.display_value(key, match.get(key))}", 13, self.MUTED).pack(side="left", padx=9)
+            ctk.CTkFrame(history, fg_color="transparent", height=6).pack()

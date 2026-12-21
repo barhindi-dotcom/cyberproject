@@ -15,9 +15,10 @@ class ResultsScreen(ctk.CTkFrame):
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
 
-    def __init__(self, parent, username, home, squad, leagues, logout, request):
+    def __init__(self, parent, username, home, squad, leagues, logout, request, open_profile):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.request = request
+        self.open_profile = open_profile
         self.round_number = None
         self.busy = False
         self.players = {player["player_id"]: player for player in read_players()}
@@ -174,8 +175,12 @@ class ResultsScreen(ctk.CTkFrame):
         name = player_name(player) if player else row["id"]
         club = player_club(player) if player else "מועדון לא זמין"
         captain = row["id"] == captain_id
-        self.label(card, name + ("  (C)" if captain else ""), 16, self.WHITE, True, anchor="e", wraplength=145).grid(
-            row=0, column=2, sticky="ew", padx=8, pady=(8, 0))
+        text = name + ("  (C)" if captain else "")
+        name_widget = (ctk.CTkButton(card, text=text, command=lambda: self.open_profile(player), anchor="e",
+                                     fg_color="transparent", hover_color=self.LINE, text_color=self.WHITE,
+                                     font=("Segoe UI", 16, "bold"), height=28) if player else
+                       self.label(card, text, 16, self.WHITE, True, anchor="e", wraplength=145))
+        name_widget.grid(row=0, column=2, sticky="ew", padx=8, pady=(8, 0))
         self.label(card, club, 12, self.MUTED, anchor="e", wraplength=145).grid(row=1, column=2, sticky="ew", padx=8, pady=(0, 8))
         points = row["points"]
         self.label(card, f"{points:+d}" if points is not None else "—", 23,

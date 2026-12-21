@@ -71,3 +71,15 @@ class StatisticsSyncTests(unittest.TestCase):
                                    ("fixture", "2026/2027", 1, now, "Home", "Away", "FINISHED", 1, 0))
             db.signal_finished_statistics_matches(96740, "2026/2027", now + 60)
             self.assertIsNotNone(db.claim_statistics_job(96740, now + 60))
+
+    def test_requested_profile_has_priority_without_extra_request_budget(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            now = 1797850000
+            db.enqueue_statistics_jobs(96740, "match", [456], now)
+            db.enqueue_statistics_jobs(96740, "player", [123], now)
+            db.prioritize_profile_statistics(96740, 123, now)
+            self.assertEqual(db.claim_statistics_job(96740, now), ("player", 123))
+            self.assertIsNone(db.claim_statistics_job(96740, now + 1))
+            db.reschedule_statistics_job(96740, "player", 123, now + 86400, now)
+            self.assertEqual(db.claim_statistics_job(96740, now + 12), ("match", 456))
