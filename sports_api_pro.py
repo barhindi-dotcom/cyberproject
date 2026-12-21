@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import datetime, timezone
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -9,6 +10,36 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 class SportsAPIProError(Exception):
     """A provider failure safe to report without exposing credentials."""
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class SportsAPIProRateLimit(SportsAPIProError):
+    def __init__(self, retry_at=None):
+        super().__init__("SportsAPIPro request limit reached.", 429)
+        self.retry_at = retry_at
+
+
+def match_player_statistics(lineup):
+    players = {}
+    for side in ("home", "away"):
+        for row in lineup[side]["players"]:
+            stats = row.get("statistics") or {}
+            if not isinstance(stats, dict):
+                raise ValueError("Invalid match statistics.")
+            minutes = stats.get("minutesPlayed")
+            if type(minutes) is int and (minutes > 0 or minutes == 0 and row.get("played") is True):
+                player_id = row["player"]["id"]
+                if type(player_id) is not int or player_id <= 0 or player_id in players:
+                    raise ValueError("Invalid or duplicate match player ID.")
+                players[player_id] = stats
+            elif row.get("played") is True or row.get("substitute") is False:
+                raise ValueError("Statistics are missing for a player who appeared.")
+    if not players:
+        raise ValueError("Missing match statistics.")
+    return players
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -55,12 +86,20 @@ class SportsAPIPro:
             with self._opener.open(request, timeout=self._timeout) as response:
                 payload = json.load(response)
         except HTTPError as error:
-            error.close()
             if error.code == 429:
-                raise SportsAPIProError("SportsAPIPro request limit reached.") from None
+                retry_at = None
+                reset = error.headers.get("x-ratelimit-reset") if error.headers else None
+                if reset:
+                    try:
+                        retry_at = datetime.fromisoformat(reset.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp()
+                    except ValueError:
+                        pass
+                error.close()
+                raise SportsAPIProRateLimit(retry_at) from None
+            error.close()
             if error.code in (401, 403):
-                raise SportsAPIProError("SportsAPIPro access denied. Check the server credentials.") from None
-            raise SportsAPIProError(f"SportsAPIPro returned HTTP {error.code}.") from None
+                raise SportsAPIProError("SportsAPIPro access denied. Check the server credentials.", error.code) from None
+            raise SportsAPIProError(f"SportsAPIPro returned HTTP {error.code}.", error.code) from None
         except (OSError, HTTPException) as error:
             if isinstance(error, TimeoutError) or (
                 isinstance(error, URLError) and isinstance(error.reason, TimeoutError)

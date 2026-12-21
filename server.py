@@ -17,8 +17,9 @@ from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
-from sports_api_pro import SportsAPIPro, SportsAPIProError
+from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
 from sports_fixture_fallback import SportsFixtureFallback
+from statistics_sync import StatisticsSync
 
 
 class Server:
@@ -69,18 +70,7 @@ class Server:
 
     def refresh_match_statistics(self, match_id):
         lineup = self.sports_api.match_lineups(match_id)
-        players = {}
-        for side in ("home", "away"):
-            for row in lineup[side]["players"]:
-                stats = row.get("statistics", {})
-                if not isinstance(stats, dict):
-                    raise ValueError("Invalid match statistics.")
-                minutes = stats.get("minutesPlayed")
-                if type(minutes) is int and minutes > 0:
-                    player_id = row["player"]["id"]
-                    if type(player_id) is not int or player_id <= 0 or player_id in players:
-                        raise ValueError("Invalid or duplicate match player ID.")
-                    players[player_id] = stats
+        players = match_player_statistics(lineup)
         self.database.save_player_match_statistics(self.sports_api.SEASON_ID, match_id, players)
         return len(players)
 
@@ -360,6 +350,22 @@ class Server:
                 pass
             sleep(60)
 
+    def _statistics_loop(self):
+        try:
+            sync = StatisticsSync(self.database, self.sports_api, self.season)
+            sync.setup()
+        except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
+            print("Statistics synchronization could not be initialized.", flush=True)
+            return
+        while True:
+            try:
+                result = sync.step()
+                if result == "rate_limited":
+                    print("Statistics synchronization paused by provider quota.", flush=True)
+            except sqlite3.Error:
+                print("Statistics synchronization will retry.", flush=True)
+            sleep(12)
+
     def serve_forever(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(self.address)
@@ -367,6 +373,7 @@ class Server:
             print(f"Listening on {listener.getsockname()}", flush=True)
             Thread(target=self._schedule_loop, daemon=True).start()
             Thread(target=self._score_loop, daemon=True).start()
+            Thread(target=self._statistics_loop, daemon=True).start()
 
             while True:
                 connection, address = listener.accept()

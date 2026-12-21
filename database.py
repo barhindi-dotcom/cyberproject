@@ -167,6 +167,31 @@ class Database:
                     incidents TEXT NOT NULL,
                     refreshed_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS sports_statistics_jobs (
+                    season_id INTEGER NOT NULL,
+                    kind TEXT NOT NULL,
+                    target_id INTEGER NOT NULL,
+                    due_at REAL NOT NULL,
+                    completed_at REAL,
+                    PRIMARY KEY (season_id, kind, target_id)
+                );
+                CREATE TABLE IF NOT EXISTS sports_statistics_budget (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    utc_day TEXT NOT NULL,
+                    requests INTEGER NOT NULL,
+                    next_request_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS sports_statistics_schedule_marker (
+                    season_id INTEGER PRIMARY KEY,
+                    finished_count INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS sports_finished_matches (
+                    season_id INTEGER NOT NULL,
+                    match_id INTEGER NOT NULL,
+                    round_number INTEGER,
+                    kickoff REAL,
+                    PRIMARY KEY (season_id, match_id)
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -187,6 +212,95 @@ class Database:
                 ON CONFLICT(season_id, player_id) DO UPDATE SET
                     statistics = excluded.statistics, refreshed_at = excluded.refreshed_at
             """, (season_id, player_id, payload, time()))
+
+    def enqueue_statistics_jobs(self, season_id, kind, target_ids, due_at):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                INSERT INTO sports_statistics_jobs (season_id, kind, target_id, due_at)
+                VALUES (?, ?, ?, ?) ON CONFLICT(season_id, kind, target_id) DO NOTHING
+            """, [(season_id, kind, target_id, due_at) for target_id in target_ids])
+
+    def discover_statistics_matches(self, season_id, matches, now):
+        rows = [(season_id, row["id"], row.get("roundInfo", {}).get("round"), row.get("startTimestamp"))
+                for row in matches]
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                INSERT INTO sports_finished_matches VALUES (?, ?, ?, ?)
+                ON CONFLICT(season_id, match_id) DO UPDATE SET
+                    round_number=COALESCE(excluded.round_number, round_number),
+                    kickoff=COALESCE(excluded.kickoff, kickoff)
+            """, rows)
+            connection.executemany("""
+                INSERT INTO sports_statistics_jobs (season_id, kind, target_id, due_at)
+                VALUES (?, 'match', ?, ?) ON CONFLICT(season_id, kind, target_id) DO NOTHING
+            """, [(season_id, match_id, now) for _, match_id, _, _ in rows])
+
+    def signal_finished_statistics_matches(self, season_id, season, now):
+        """Schedule discovery when the GOAL fixture schedule gains a finished match."""
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            count = connection.execute("SELECT COUNT(*) FROM scheduled_fixtures WHERE season=? AND status='FINISHED'",
+                                       (season,)).fetchone()[0]
+            previous = connection.execute("SELECT finished_count FROM sports_statistics_schedule_marker WHERE season_id=?",
+                                          (season_id,)).fetchone()
+            if previous is not None and previous[0] == count:
+                return
+            connection.execute("""
+                INSERT INTO sports_statistics_schedule_marker VALUES (?, ?)
+                ON CONFLICT(season_id) DO UPDATE SET finished_count=excluded.finished_count
+            """, (season_id, count))
+            connection.execute("""
+                UPDATE sports_statistics_jobs SET due_at=MIN(due_at, ?)
+                WHERE season_id=? AND kind='discovery' AND target_id=0
+            """, (now, season_id))
+
+    def claim_statistics_job(self, season_id, now, daily_limit=75):
+        """Reserve a request and a job in one transaction, including across restarts."""
+        day = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            budget = connection.execute("SELECT utc_day, requests, next_request_at FROM sports_statistics_budget WHERE id=1").fetchone()
+            requests = budget[1] if budget and budget[0] == day else 0
+            if requests >= daily_limit or (budget and budget[2] > now):
+                return None
+            job = connection.execute("""
+                SELECT job.kind, job.target_id FROM sports_statistics_jobs AS job
+                LEFT JOIN sports_finished_matches AS match ON match.season_id=job.season_id
+                    AND job.kind='match' AND match.match_id=job.target_id
+                WHERE job.season_id=? AND job.due_at<=?
+                ORDER BY CASE job.kind WHEN 'discovery' THEN 0 WHEN 'match' THEN 1 ELSE 2 END,
+                         COALESCE(match.kickoff, 0) DESC, job.due_at, job.target_id LIMIT 1
+            """, (season_id, now)).fetchone()
+            if job is None:
+                return None
+            connection.execute("""
+                INSERT INTO sports_statistics_budget VALUES (1, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET utc_day=excluded.utc_day, requests=excluded.requests,
+                    next_request_at=excluded.next_request_at
+            """, (day, requests + 1, now + 12))
+            connection.execute("UPDATE sports_statistics_jobs SET due_at=? WHERE season_id=? AND kind=? AND target_id=?",
+                               (now + 600, season_id, *job))
+            return job
+
+    def reschedule_statistics_job(self, season_id, kind, target_id, due_at, completed_at=None):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                UPDATE sports_statistics_jobs SET due_at=?, completed_at=COALESCE(?, completed_at)
+                WHERE season_id=? AND kind=? AND target_id=?
+            """, (due_at, completed_at, season_id, kind, target_id))
+
+    def pause_statistics_requests(self, retry_at):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("UPDATE sports_statistics_budget SET next_request_at=MAX(next_request_at, ?) WHERE id=1",
+                               (retry_at,))
+
+    def prioritize_season_statistics(self, season_id, player_ids, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                UPDATE sports_statistics_jobs SET due_at=MIN(due_at, ?)
+                WHERE season_id=? AND kind='player' AND target_id=?
+                  AND (completed_at IS NULL OR completed_at < ?)
+            """, [(now, season_id, player_id, now) for player_id in player_ids])
 
     def save_sports_fixture_fallback(self, fixture_id, sports_match_id, lineups, incidents):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -234,10 +348,13 @@ class Database:
     def get_player_match_statistics(self, season_id, player_id):
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("""
-                SELECT match_id, statistics, refreshed_at FROM player_match_statistics
-                WHERE season_id = ? AND player_id = ? ORDER BY match_id
+                SELECT stats.match_id, stats.statistics, stats.refreshed_at, match.round_number, match.kickoff
+                FROM player_match_statistics AS stats LEFT JOIN sports_finished_matches AS match
+                    ON match.season_id=stats.season_id AND match.match_id=stats.match_id
+                WHERE stats.season_id=? AND stats.player_id=? ORDER BY match.kickoff, stats.match_id
             """, (season_id, player_id)).fetchall()
-        return [{"match_id": row[0], "statistics": json.loads(row[1]), "refreshed_at": row[2]}
+        return [{"match_id": row[0], "statistics": json.loads(row[1]), "refreshed_at": row[2],
+                 "round_number": row[3], "kickoff": row[4]}
                 for row in rows]
 
     def create_user(self, username, salt, password_hash):
