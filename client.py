@@ -101,14 +101,30 @@ class Client:
         )
 
     def load_team(self):
-        return self._team_request("load_team", token=self._token)
+        return self._with_catalog(self._team_request("load_team", token=self._token))
+
+    def catalog_updates(self):
+        players = []
+        offset = 0
+        while offset is not None:
+            response = self._team_request("catalog_updates", offset=offset)
+            if not response["ok"]:
+                raise ValueError(response["error"])
+            players.extend(response["players"])
+            offset = response["next_offset"]
+        return players
+
+    def _with_catalog(self, response):
+        if response["ok"]:
+            response["catalog_updates"] = self.catalog_updates() if response.pop("catalog_next_offset", None) is not None else []
+        return response
 
     def home_overview(self):
-        return self._team_request("home_overview", token=self._token)
+        return self._with_catalog(self._team_request("home_overview", token=self._token))
 
     def round_results(self, round_number=None):
         fields = {} if round_number is None else {"round": round_number}
-        return self._team_request("round_results", token=self._token, **fields)
+        return self._with_catalog(self._team_request("round_results", token=self._token, **fields))
 
     def round_score(self, season, round_number):
         return self._team_request(
@@ -149,10 +165,10 @@ def player_club(player):
 
 
 def choose_team(client, save=False):
-    players = read_players()
-    market = client.load_team() if save else client._team_request("market_prices")
+    market = client.load_team() if save else client._with_catalog(client._team_request("market_prices"))
     if not market["ok"]:
         raise ValueError(market["error"])
+    players = read_players() + market["catalog_updates"]
     for player in players:
         units = market["price_units"].get(player["player_id"])
         if units is not None:
@@ -194,7 +210,7 @@ def show_saved_team(client):
         print("No saved team yet.")
         return
 
-    names = {player["player_id"]: player_name(player) for player in read_players()}
+    names = {player["player_id"]: player_name(player) for player in read_players() + response.get("catalog_updates", [])}
     print("Saved lineup:")
     for player_id in team["player_ids"]:
         print(f"- {names.get(player_id, player_id)}")
@@ -210,7 +226,7 @@ def show_round_score(client, season, round_number):
     if score is None:
         print("No locked lineup for this round.")
         return
-    names = {player["player_id"]: player_name(player) for player in read_players()}
+    names = {player["player_id"]: player_name(player) for player in read_players() + client.catalog_updates()}
     for player_id, points in score["player_points"].items():
         captain = " (captain x2)" if player_id == score["captain_id"] else ""
         print(f"{names.get(player_id, player_id)}{captain}: {points}")

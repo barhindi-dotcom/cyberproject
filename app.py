@@ -312,7 +312,8 @@ class App(ctk.CTk):
         if self.squad is None:
             self.squad = SquadScreen(self, self._login_name, self._return_home,
                                      self._load_squad, self._save_squad, self._logout,
-                                     self._open_player_profile, self._show_leagues, self._show_results)
+                                     self._open_player_profile, self._show_leagues, self._show_results,
+                                     self._refresh_market)
             self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
             self._load_squad()
         else:
@@ -361,6 +362,10 @@ class App(ctk.CTk):
     def _load_squad(self):
         if not self._busy and self._logged_in:
             self._start_request("load_squad")
+
+    def _refresh_market(self):
+        if not self._busy and self._logged_in:
+            self._start_request("refresh_market")
 
     def _save_squad(self, player_ids, captain_id):
         if not self._busy and self._logged_in:
@@ -535,12 +540,12 @@ class App(ctk.CTk):
                 self._show_login()
                 self.status.configure(text="You have been logged out.", text_color=self.ACCENT)
         elif response["ok"] and kind == "overview":
+            self.home._player_names.update({row["player_id"]: row.get("name_he") or row["name"] for row in response.get("catalog_updates", [])})
             self.home.render(response["overview"])
         elif response["ok"] and kind == "load_squad":
             self.squad.render_team(response["team"], response)
         elif response["ok"] and kind == "refresh_market":
-            self.squad.draft.apply_market(response)
-            self.squad._refresh()
+            self.squad.apply_market(response)
         elif response["ok"] and kind == "save_squad":
             self.squad.saved(response["total_millions"], response)
         elif kind == "player_profile":

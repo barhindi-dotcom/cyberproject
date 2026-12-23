@@ -20,6 +20,7 @@ REQUEST_FIELDS = {
     "save_team": ({"token": str, "player_ids": list, "captain_id": str}, {}),
     "set_team_name": ({"token": str, "name": str}, {}),
     "market_prices": ({}, {}),
+    "catalog_updates": ({}, {"offset": int}),
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),
     "round_results": ({"token": str}, {"round": int}),

@@ -32,6 +32,7 @@ class StatisticsSync:
     def step(self, now=None):
         """Process at most one provider request. Jobs and quota survive a restart."""
         now = time() if now is None else now
+        self.player_ids.update(row["sports_id"] for row in self.database.catalog_players(self.season) if row["sports_id"] is not None)
         self.database.signal_finished_statistics_matches(self.season_id, self.season, now)
         job = self.database.claim_statistics_job(self.season_id, now, self.DAILY_LIMIT)
         if job is None:
@@ -50,6 +51,7 @@ class StatisticsSync:
                 lineup = self.api.match_lineups(target)
                 if lineup.get("confirmed") is not True:
                     raise ValueError("Match lineups are not confirmed.")
+                self.database.save_catalog_sports_lineup(self.season_id, target, lineup)
                 players = match_player_statistics(lineup)
                 self.database.save_player_match_statistics(self.season_id, target, players)
                 self.database.prioritize_season_statistics(self.season_id, self.player_ids & players.keys(), now)

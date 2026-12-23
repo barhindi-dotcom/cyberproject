@@ -105,6 +105,7 @@ class ResultsScreen(ctk.CTkFrame):
             if self.round_number is not None:
                 self.round_menu.set(f"מחזור {self.round_number}")
             return
+        self.players.update({row["player_id"]: row for row in response.get("catalog_updates", [])})
         self.render(response["results"])
 
     def club(self, name):

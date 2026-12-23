@@ -33,6 +33,10 @@ class SquadDraft:
 
     def apply_market(self, market):
         self.budget_units = market["team_value_units"]
+        for row in market.get("catalog_updates", []):
+            key = row["player_id"]
+            self.players[key] = dict(row)
+            self.base_prices[key] = round(row["price_millions"] * 10)
         for key, player in self.players.items():
             units = market["price_units"].get(key, self.base_prices[key])
             player["price_millions"] = units / 10
@@ -137,7 +141,8 @@ class TransferMarket(ctk.CTkToplevel):
         if outgoing:
             player = screen.draft.players[outgoing]
             screen._label(details, f"מכירה: {player_name(player)}", 15, screen.MUTED, True).pack(side="right")
-            screen._label(details, f"+{player['price_millions']}M", 15, screen.ACID, True).pack(side="left")
+            self.sale_label = screen._label(details, f"+{player['price_millions']}M", 15, screen.ACID, True)
+            self.sale_label.pack(side="left")
             screen._label(details, "זיכוי מכירה", 13, screen.MUTED).pack(side="left", padx=6)
         else:
             screen._label(details, "בחר שחקן בעמדה זו מתוך המאגר", 15, screen.MUTED, True).pack(side="right")
@@ -183,6 +188,9 @@ class TransferMarket(ctk.CTkToplevel):
 
     def _render(self):
         screen = self.screen
+        self.budget_label.configure(text=f"{screen.draft.available_budget(self.outgoing)}M")
+        if self.outgoing:
+            self.sale_label.configure(text=f"+{screen.draft.players[self.outgoing]['price_millions']}M")
         players = self.matching_players()
         pages = max(1, (len(players) + self.PAGE_SIZE - 1) // self.PAGE_SIZE)
         self.page = max(0, min(self.page, pages - 1))
@@ -238,12 +246,13 @@ class SquadScreen(ctk.CTkFrame):
         "Maccabi Petah Tikva": "#285FCA", "Maccabi Tel Aviv": "#F6D137",
     }
 
-    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None, open_results=None):
+    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None, open_results=None, refresh_market=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
         self._load = load_team
         self.open_profile = open_profile
+        self.refresh_market = refresh_market
         self._busy = False
         self._dialog = None
         self.grid_columnconfigure(0, weight=1)
@@ -444,6 +453,8 @@ class SquadScreen(ctk.CTkFrame):
         if not self._busy:
             self._close_dialog()
             self._show_dialog(TransferMarket(self, position, outgoing))
+            if self.refresh_market is not None:
+                self.refresh_market()
 
     def _open_player_actions(self, key):
         if self._busy:
@@ -526,6 +537,12 @@ class SquadScreen(ctk.CTkFrame):
             self.draft.apply_market(market)
             self._refresh()
         self.status.configure(text=f"ההרכב נשמר · עלות: {total} מיליון", text_color=self.ACID)
+
+    def apply_market(self, market):
+        self.draft.apply_market(market)
+        self._refresh()
+        if isinstance(self._dialog, TransferMarket) and self._dialog.winfo_exists():
+            self._dialog._render()
 
     def show_error(self, error):
         self.status.configure(text=error, text_color="#FFB0A8")

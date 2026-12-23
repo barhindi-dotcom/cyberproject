@@ -15,6 +15,8 @@ class LogoutTests(unittest.TestCase):
         server._sessions_lock = Lock()
         server._account_limits = RateLimiter(12, 2)
         server.database = Mock()
+        server.season = "2026/2027"
+        server.database.catalog_players.return_value = []
         server.security_log = Mock()
         server.database.load_team.return_value = None
         server.fantasy_team = Mock()

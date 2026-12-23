@@ -22,6 +22,7 @@ from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statist
 from sports_fixture_fallback import SportsFixtureFallback
 from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
+from catalog_sync import CatalogSync
 
 
 class Server:
@@ -34,7 +35,6 @@ class Server:
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.tls.minimum_version = ssl.TLSVersion.TLSv1_2
         self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
-        self.fantasy_team = FantasyTeam()
         self.database = Database(database_path)
         self.google_oauth = google_oauth or GoogleOAuth()
         self.sports_api = sports_api if sports_api is not None else SportsAPIPro()
@@ -42,6 +42,8 @@ class Server:
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
         self.season = catalog["season"]
+        self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
+        self._catalog_data = catalog
         self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
         self.catalog_appearances = {row["player_id"]: (row.get("season_appearances", 0), row.get("season_starts", 0)) for row in catalog["players"]}
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
@@ -70,6 +72,9 @@ class Server:
         return self.refresh_player_statistics(sports_id)
 
     def _sports_player_id(self, goal_player_id):
+        for row in self.database.catalog_players(self.season):
+            if row["player_id"] == goal_player_id:
+                return row["sports_id"]
         mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
         if mapping["season"] != self.season or mapping["season_id"] != self.sports_api.SEASON_ID:
             raise ValueError("SportsAPIPro player mapping is for a different season.")
@@ -84,11 +89,17 @@ class Server:
         if player is None:
             raise ValueError("Unknown player ID.")
         sports_id = self._sports_player_id(player_id)
+        appearances, starts = self.catalog_appearances.get(player_id, (0, 0))
+        new_appearances, new_starts = self.database.catalog_appearance_counts(self.season, player_id)
+        appearances += new_appearances
+        starts += new_starts
+        bench_only = (player_id in self.bench_only_players or player_id not in self.catalog_appearances) and not appearances
         profile = read_player_profile(self.database, self.season, self.sports_api.SEASON_ID,
-                                      player_id, sports_id, player[2], player_id in self.bench_only_players)
-        appearances, starts = self.catalog_appearances[player_id]
-        if appearances and profile["status"] in ("pending", "unmapped"):
+                                      player_id, sports_id, player[2], bench_only)
+        if appearances and (profile["status"] in ("pending", "unmapped") or player_id not in self.catalog_appearances and appearances > profile["statistics"].get("appearances", 0)):
             profile["statistics"].update(appearances=appearances, matchesStarted=starts)
+            if profile["status"] in ("season", "history"):
+                profile["status"] = "partial"
         prices = self.database.market_state(None, catalog)["price_units"]
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
         if profile["status"] in ("pending", "partial", "history"):
@@ -239,9 +250,18 @@ class Server:
                 self.security_log.record("league_access_denied", source_ip=source_ip, user_id=user_id)
                 raise
         if action == "load_team":
-            return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True)}
+            return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True),
+                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
         if action == "market_prices":
-            return {"ok": True, **self.database.market_state(None, self.fantasy_team.catalog)}
+            return {"ok": True, **self.database.market_state(None, self.fantasy_team.catalog),
+                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+        if action == "catalog_updates":
+            offset = message.get("offset", 0)
+            if not 0 <= offset <= 1_000_000:
+                raise ValueError("Invalid page offset.")
+            rows = self.database.catalog_players(self.season)
+            public = [{key: value for key, value in row.items() if key != "sports_id"} for row in rows[offset:offset+30]]
+            return {"ok": True, "players": public, "next_offset": offset + 30 if offset + 30 < len(rows) else None}
         if action == "home_overview":
             overview = self.database.home_overview(user_id, self.season)
             team = overview.pop("team")
@@ -256,9 +276,10 @@ class Server:
                     "name": table["name"], "rank": table["viewer"]["rank"],
                     "points": table["viewer"]["points"],
                 })
-            return {"ok": True, "overview": overview}
+            return {"ok": True, "overview": overview, "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
         if action == "round_results":
-            return {"ok": True, "results": self.database.round_results(user_id, self.season, message.get("round"))}
+            return {"ok": True, "results": self.database.round_results(user_id, self.season, message.get("round")),
+                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
         if action == "round_score":
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}
@@ -383,14 +404,28 @@ class Server:
         try:
             sync = StatisticsSync(self.database, self.sports_api, self.season)
             sync.setup()
+            mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
+            audit = json.loads(Path(__file__).with_name("player_activity_audit.json").read_text(encoding="utf-8"))
+            recheck = audit.get("latest_full_season_recheck", {}) if audit.get("season") == self.season else {}
+            audited = recheck.get("fixture_ids", [])
         except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
             print("Statistics synchronization could not be initialized.", flush=True)
             return
         discipline = None
         discipline_retry = {}
+        catalog_sync = None
         while True:
             try:
                 result = sync.step()
+                try:
+                    if catalog_sync is None:
+                        catalog_sync = CatalogSync(self.database, FootballAPI(), self._catalog_data,
+                                                   self.sports_api.SEASON_ID, mapping["players"], audited,
+                                                   recheck.get("removed_players", []),
+                                                   [recheck.get("duplicate_removed", {}).get("alias_id")])
+                    catalog_sync.step()
+                except (FootballAPIError, ValueError, KeyError, TypeError, AttributeError):
+                    pass
                 if result == "rate_limited":
                     print("Statistics synchronization paused by provider quota.", flush=True)
                 pending = self.database.pending_discipline_fixtures(self.season)

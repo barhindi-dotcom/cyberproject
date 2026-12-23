@@ -162,6 +162,9 @@ class SportsFixtureFallback:
         if lineups.get("confirmed") is True and statistics:
             self.database.save_player_match_statistics(self.api.SEASON_ID, fixture["id"], statistics)
         identities = {row["sports_player_id"]: row["goal_player_id"] for row in self.mapping["players"] if row["status"] == "verified"}
+        for row in self.database.catalog_players(self.mapping["season"]):
+            if row["sports_id"] is not None:
+                identities.setdefault(row["sports_id"], row["player_id"])
         try:
             goal_lineup = self.goal_api.fixture_lineups(fixture_id)["data"]
             observed = match_lineup_identities(goal_lineup, lineups)

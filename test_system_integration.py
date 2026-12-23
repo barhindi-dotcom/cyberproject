@@ -157,6 +157,24 @@ server.security_log.close()
         self.assertEqual(bench["statistics"], {})
         self.assertFalse(client.player_profile("invalid-player")["ok"])
 
+    def test_discovered_player_is_available_to_running_clients_and_after_restart(self):
+        self.register_and_login()
+        self.schedule(self.now + 600)
+        alice = self.clients["alice"]
+        original = self.teams["alice"][0]
+        player = {**self.players[original], "player_id": "new-season-player", "name": "New Player"}
+        self.assertFalse(alice.player_profile(player["player_id"])["ok"])
+        self.database.record_catalog_lineup(self.season, "new-fixture", "FINISHED", {}, [player], {})
+        self.assertEqual(alice.load_team()["catalog_updates"][0]["player_id"], player["player_id"])
+        self.assertEqual(alice.player_profile(player["player_id"])["profile"]["status"], "bench_only")
+        team = [player["player_id"] if key == original else key for key in self.teams["alice"]]
+        self.assertTrue(alice.save_team(team, player["player_id"])["ok"])
+        self.stop_server()
+        self.start_server()
+        alice = self.clients["alice"]
+        self.assertTrue(alice.login("alice", "Good1234")[0])
+        self.assertEqual(alice.load_team()["team"]["player_ids"], team)
+
     def schedule(self, deadline, complete=False, postponed=False, score=0):
         kickoff = deadline + 86400
         home = self.players[self.captains["alice"]]["club"]

@@ -14,7 +14,7 @@ class FantasyTeam:
         "FWD": (1, 3, "forwards"),
     }
 
-    def __init__(self, catalog_path=None):
+    def __init__(self, catalog_path=None, dynamic_players=None):
         if catalog_path is None:
             catalog_path = Path(__file__).with_name("players.json")
 
@@ -22,6 +22,7 @@ class FantasyTeam:
             catalog = json.load(catalog_file)
 
         self._players_by_id = {}
+        self._dynamic_players = dynamic_players
         for player in catalog["players"]:
             player_id = player["player_id"]
             price = player["price_millions"]
@@ -43,7 +44,11 @@ class FantasyTeam:
 
     @property
     def catalog(self):
-        return self._players_by_id.copy()
+        players = self._players_by_id.copy()
+        if self._dynamic_players is not None:
+            for row in self._dynamic_players():
+                players.setdefault(row["player_id"], (row["price_millions"], row["club_id"], row["position"]))
+        return players
 
     def validate(self, player_ids, captain_id, *, check_budget=True):
         """Return the total price in millions, or raise ValueError for an invalid team."""
@@ -57,12 +62,13 @@ class FantasyTeam:
             raise ValueError("Choose a captain from the selected players.")
 
         total = 0
+        catalog = self.catalog
         players_per_club = {}
         players_per_position = dict.fromkeys(self.POSITION_LIMITS, 0)
         for player_id in player_ids:
-            if player_id not in self._players_by_id:
+            if player_id not in catalog:
                 raise ValueError(f"Unknown player ID: {player_id}")
-            price, club_id, position = self._players_by_id[player_id]
+            price, club_id, position = catalog[player_id]
             players_per_club[club_id] = players_per_club.get(club_id, 0) + 1
             if players_per_club[club_id] > self.MAX_PLAYERS_PER_CLUB:
                 raise ValueError(f"Choose at most {self.MAX_PLAYERS_PER_CLUB} players from the same club.")

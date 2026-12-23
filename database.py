@@ -209,11 +209,28 @@ class Database:
                     refreshed_at REAL NOT NULL,
                     PRIMARY KEY (season, fixture_id)
                 );
+                CREATE TABLE IF NOT EXISTS season_catalog_players (
+                    season TEXT NOT NULL, player_id TEXT NOT NULL, metadata TEXT NOT NULL,
+                    sports_id INTEGER, PRIMARY KEY(season, player_id), UNIQUE(season, sports_id)
+                );
+                CREATE TABLE IF NOT EXISTS catalog_lineups (
+                    season TEXT NOT NULL, fixture_id TEXT NOT NULL, status TEXT NOT NULL,
+                    lineup TEXT NOT NULL, checked_at REAL NOT NULL, PRIMARY KEY(season, fixture_id)
+                );
+                CREATE TABLE IF NOT EXISTS catalog_appearances (
+                    season TEXT NOT NULL, fixture_id TEXT NOT NULL, player_id TEXT NOT NULL,
+                    started INTEGER NOT NULL, PRIMARY KEY(season, fixture_id, player_id)
+                );
+                CREATE TABLE IF NOT EXISTS catalog_sports_lineups (
+                    season_id INTEGER NOT NULL, match_id INTEGER NOT NULL, lineup TEXT NOT NULL,
+                    PRIMARY KEY(season_id, match_id)
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
                 ("scheduled_fixtures", {"home_score": "INTEGER", "away_score": "INTEGER"}),
                 ("sports_statistics_jobs", {"priority": "INTEGER NOT NULL DEFAULT 0"}),
+                ("sports_finished_matches", {"home_team_id": "INTEGER", "away_team_id": "INTEGER"}),
             ):
                 existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
                 for column, definition in columns.items():
@@ -239,19 +256,22 @@ class Database:
             """, [(season_id, kind, target_id, due_at) for target_id in target_ids])
 
     def discover_statistics_matches(self, season_id, matches, now):
-        rows = [(season_id, row["id"], row.get("roundInfo", {}).get("round"), row.get("startTimestamp"))
+        rows = [(season_id, row["id"], row.get("roundInfo", {}).get("round"), row.get("startTimestamp"),
+                 row.get("homeTeam", {}).get("id"), row.get("awayTeam", {}).get("id"))
                 for row in matches]
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.executemany("""
-                INSERT INTO sports_finished_matches VALUES (?, ?, ?, ?)
+                INSERT INTO sports_finished_matches (season_id, match_id, round_number, kickoff, home_team_id, away_team_id) VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(season_id, match_id) DO UPDATE SET
                     round_number=COALESCE(excluded.round_number, round_number),
-                    kickoff=COALESCE(excluded.kickoff, kickoff)
+                    kickoff=COALESCE(excluded.kickoff, kickoff),
+                    home_team_id=COALESCE(excluded.home_team_id, home_team_id),
+                    away_team_id=COALESCE(excluded.away_team_id, away_team_id)
             """, rows)
             connection.executemany("""
                 INSERT INTO sports_statistics_jobs (season_id, kind, target_id, due_at)
                 VALUES (?, 'match', ?, ?) ON CONFLICT(season_id, kind, target_id) DO NOTHING
-            """, [(season_id, match_id, now) for _, match_id, _, _ in rows])
+            """, [(season_id, row[1], now) for row in rows])
 
     def signal_finished_statistics_matches(self, season_id, season, now):
         """Schedule discovery when the GOAL fixture schedule gains a finished match."""
@@ -390,6 +410,81 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("SELECT player_details FROM scored_fixtures WHERE season=? AND player_details IS NOT NULL", (season,))
             return any(json.loads(row[0]).get(goal_player_id, {}).get("appeared") is True for row in rows)
+
+    def catalog_players(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("SELECT metadata, sports_id FROM season_catalog_players WHERE season=? ORDER BY player_id", (season,))
+            return [{**json.loads(metadata), "sports_id": sports_id} for metadata, sports_id in rows]
+
+    def catalog_appearance_counts(self, season, player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return connection.execute("SELECT COUNT(*), COALESCE(SUM(started), 0) FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)).fetchone()
+
+    def pending_catalog_fixtures(self, season, now):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [row[0] for row in connection.execute("""
+                SELECT f.fixture_id FROM scheduled_fixtures f LEFT JOIN catalog_lineups c
+                  ON c.season=f.season AND c.fixture_id=f.fixture_id
+                WHERE f.season=? AND (f.status='FINISHED' AND (c.status IS NULL OR c.status!='FINISHED')
+                  OR f.status NOT IN ('FINISHED','POSTPONED','CANCELLED','CANCELED')
+                  AND f.kickoff BETWEEN ? AND ? AND (c.checked_at IS NULL OR c.checked_at <= ?))
+                ORDER BY f.kickoff DESC
+            """, (season, now - 10800, now + 3600, now - 600))]
+
+    def record_catalog_lineup(self, season, fixture_id, status, lineup, players, appearances):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                INSERT INTO season_catalog_players (season, player_id, metadata) VALUES (?, ?, ?)
+                ON CONFLICT(season, player_id) DO NOTHING
+            """, [(season, row['player_id'], json.dumps(row, ensure_ascii=False)) for row in players])
+            if appearances is not None:
+                if status == 'FINISHED':
+                    connection.execute("DELETE FROM catalog_appearances WHERE season=? AND fixture_id=?", (season, fixture_id))
+                connection.executemany("INSERT INTO catalog_appearances VALUES (?, ?, ?, ?) ON CONFLICT(season, fixture_id, player_id) DO UPDATE SET started=MAX(started, excluded.started)",
+                    [(season, fixture_id, player_id, int(started)) for player_id, started in appearances.items()])
+            connection.execute("""
+                INSERT INTO catalog_lineups VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(season, fixture_id) DO UPDATE SET status=excluded.status, lineup=excluded.lineup, checked_at=excluded.checked_at
+            """, (season, fixture_id, status, json.dumps(lineup), time()))
+
+    def save_catalog_sports_lineup(self, season_id, match_id, lineup):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("INSERT INTO catalog_sports_lineups VALUES (?, ?, ?) ON CONFLICT(season_id, match_id) DO UPDATE SET lineup=excluded.lineup",
+                               (season_id, match_id, json.dumps(lineup)))
+
+    def catalog_lineup_pairs(self, season, season_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT c.lineup, s.lineup, m.home_team_id, m.away_team_id
+                FROM catalog_lineups c JOIN scheduled_fixtures f ON c.fixture_id=f.fixture_id AND c.season=f.season
+                JOIN sports_finished_matches m ON m.season_id=? AND ABS(m.kickoff-f.kickoff)<86400
+                JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
+                WHERE c.season=? AND c.status IN ('FINISHED', 'INCOMPLETE')
+            """, (season_id, season)).fetchall()
+        pairs = []
+        for goal, sports, home, away in rows:
+            lineup = json.loads(goal)
+            if home is not None and away is not None and lineup.get('sports_teams') == [home, away]:
+                pairs.append((lineup, json.loads(sports)))
+        return pairs
+
+    def catalog_sports_fixture(self, season_id, fixture_id, home_id, away_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT s.lineup FROM scheduled_fixtures f JOIN sports_finished_matches m
+                  ON m.season_id=? AND ABS(m.kickoff-f.kickoff)<86400
+                JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
+                WHERE f.fixture_id=? AND m.home_team_id=? AND m.away_team_id=?
+            """, (season_id, fixture_id, home_id, away_id)).fetchall()
+        return json.loads(rows[0][0]) if len(rows) == 1 else None
+
+    def map_catalog_player(self, season, season_id, player_id, sports_id, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            updated = connection.execute("UPDATE season_catalog_players SET sports_id=? WHERE season=? AND player_id=? AND sports_id IS NULL AND NOT EXISTS (SELECT 1 FROM season_catalog_players WHERE season=? AND sports_id=?)",
+                                         (sports_id, season, player_id, season, sports_id)).rowcount
+            if updated:
+                connection.execute("INSERT INTO sports_statistics_jobs (season_id, kind, target_id, due_at, priority) VALUES (?, 'player', ?, ?, 1) ON CONFLICT(season_id, kind, target_id) DO UPDATE SET due_at=MIN(due_at, excluded.due_at), priority=1", (season_id, sports_id, now))
+            return bool(updated)
 
     def pending_discipline_fixtures(self, season):
         with closing(sqlite3.connect(self.path)) as connection:
