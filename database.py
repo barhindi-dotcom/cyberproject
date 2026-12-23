@@ -193,6 +193,14 @@ class Database:
                     kickoff REAL,
                     PRIMARY KEY (season_id, match_id)
                 );
+                CREATE TABLE IF NOT EXISTS goal_historical_match_statistics (
+                    season_id INTEGER NOT NULL,
+                    match_id INTEGER NOT NULL,
+                    goal_fixture_id TEXT NOT NULL,
+                    player_details TEXT NOT NULL,
+                    refreshed_at REAL NOT NULL,
+                    PRIMARY KEY (season_id, match_id)
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -270,8 +278,10 @@ class Database:
                 LEFT JOIN sports_finished_matches AS match ON match.season_id=job.season_id
                     AND job.kind='match' AND match.match_id=job.target_id
                 WHERE job.season_id=? AND job.due_at<=?
-                ORDER BY job.priority DESC, CASE job.kind WHEN 'discovery' THEN 0 WHEN 'match' THEN 1 ELSE 2 END,
-                         COALESCE(match.kickoff, 0) DESC, job.due_at, job.target_id LIMIT 1
+                ORDER BY CASE WHEN job.kind='discovery' THEN 0
+                              WHEN job.kind='match' AND job.completed_at IS NULL THEN 1
+                              WHEN job.priority>0 THEN 2 WHEN job.kind='match' THEN 3 ELSE 4 END,
+                         COALESCE(match.kickoff, 0) ASC, job.due_at, job.target_id LIMIT 1
             """, (season_id, now)).fetchone()
             if job is None:
                 return None
@@ -345,16 +355,28 @@ class Database:
             """, (season_id, player_id)).fetchone()
         return {"statistics": json.loads(row[0]), "refreshed_at": row[1]} if row else None
 
-    def save_player_match_statistics(self, season_id, match_id, players):
+    def save_player_match_statistics(self, season_id, match_id, players, refreshed_at=None, *, replace=True):
         if not players:
             raise ValueError("Missing match statistics.")
-        refreshed_at = time()
+        refreshed_at = time() if refreshed_at is None else refreshed_at
         rows = [(season_id, match_id, player_id, json.dumps(stats, allow_nan=False), refreshed_at)
                 for player_id, stats in players.items()]
         with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if not replace and connection.execute("SELECT 1 FROM player_match_statistics WHERE season_id=? AND match_id=? LIMIT 1",
+                                                  (season_id, match_id)).fetchone():
+                return
             connection.execute("DELETE FROM player_match_statistics WHERE season_id = ? AND match_id = ?",
                                (season_id, match_id))
             connection.executemany("INSERT INTO player_match_statistics VALUES (?, ?, ?, ?, ?)", rows)
+
+    def save_goal_historical_match_statistics(self, season_id, match_id, goal_fixture_id, player_details):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO goal_historical_match_statistics VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(season_id, match_id) DO UPDATE SET goal_fixture_id=excluded.goal_fixture_id,
+                    player_details=excluded.player_details, refreshed_at=excluded.refreshed_at
+            """, (season_id, match_id, goal_fixture_id, json.dumps(player_details, allow_nan=False), time()))
 
     def get_player_match_statistics(self, season_id, player_id):
         with closing(sqlite3.connect(self.path)) as connection:
@@ -367,6 +389,24 @@ class Database:
         return [{"match_id": row[0], "statistics": json.loads(row[1]), "refreshed_at": row[2],
                  "round_number": row[3], "kickoff": row[4]}
                 for row in rows]
+
+    def statistics_season_coverage(self, season_id, season=None):
+        with closing(sqlite3.connect(self.path)) as connection:
+            total, received, advanced = connection.execute("""
+                SELECT COUNT(*), COUNT(CASE WHEN EXISTS (
+                    SELECT 1 FROM player_match_statistics AS stats
+                    WHERE stats.season_id=match.season_id AND stats.match_id=match.match_id
+                ) THEN 1 END), COUNT(CASE WHEN EXISTS (
+                    SELECT 1 FROM player_match_statistics AS stats
+                    WHERE stats.season_id=match.season_id AND stats.match_id=match.match_id
+                      AND COALESCE(json_extract(stats.statistics, '$.source'), 'SportsAPIPro')='SportsAPIPro'
+                ) THEN 1 END) FROM sports_finished_matches AS match WHERE season_id=?
+            """, (season_id,)).fetchone()
+            if season is not None:
+                goal_total = connection.execute("SELECT COUNT(*) FROM scheduled_fixtures WHERE season=? AND status='FINISHED'",
+                                                (season,)).fetchone()[0]
+                total = max(total, goal_total)
+        return {"finished_matches": total, "received_matches": received, "advanced_matches": advanced}
 
     def create_user(self, username, salt, password_hash):
         with closing(sqlite3.connect(self.path)) as connection, connection:

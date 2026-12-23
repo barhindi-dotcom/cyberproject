@@ -85,7 +85,7 @@ class Server:
                                       player_id, sports_id, player[2])
         prices = self.database.market_state(None, catalog)["price_units"]
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
-        if profile["status"] in ("pending", "partial"):
+        if profile["status"] in ("pending", "partial", "history"):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile
 

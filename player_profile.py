@@ -60,7 +60,8 @@ def summarize_matches(matches):
 
 def read_player_profile(database, season, season_id, goal_player_id, sports_player_id, position):
     profile = {"player_id": goal_player_id, "season": season, "status": "unmapped", "statistics": {},
-               "updated_at": None, "matches": [], "synced_matches": 0}
+               "updated_at": None, "matches": [], "synced_matches": 0,
+               "coverage": database.statistics_season_coverage(season_id, season)}
     if sports_player_id is None:
         return profile
     snapshot = database.get_player_season_statistics(season_id, sports_player_id)
@@ -69,10 +70,12 @@ def read_player_profile(database, season, season_id, goal_player_id, sports_play
     stats = numeric_stats(snapshot["statistics"], fields) if snapshot else {}
     if "penaltiesTaken" in stats and "penaltyGoals" in stats:
         stats["penaltyMisses"] = max(0, stats["penaltiesTaken"] - stats["penaltyGoals"])
-    if stats:
+    coverage = profile["coverage"]
+    complete_history = coverage["finished_matches"] > 0 and coverage["received_matches"] == coverage["finished_matches"]
+    if stats and not (complete_history and history and len(history) > stats.get("appearances", len(history))):
         profile.update(status="season", statistics=stats, updated_at=snapshot["refreshed_at"])
     elif history:
-        profile.update(status="partial", statistics=numeric_stats(summarize_matches(history), fields),
+        profile.update(status="history" if complete_history else "partial", statistics=numeric_stats(summarize_matches(history), fields),
                        updated_at=max(row["refreshed_at"] for row in history))
     else:
         profile["status"] = "pending"

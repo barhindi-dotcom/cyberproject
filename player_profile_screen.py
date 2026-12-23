@@ -98,6 +98,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         year = profile["season"]
         messages = {
             "season": f"סטטיסטיקות עונת {year}",
+            "history": f"עונת {year} · נתונים מחושבים מכל המשחקים שנקלטו בליגה",
             "partial": f"עונת {year} · נתונים חלקיים מתוך {profile['synced_matches']} משחקים שנקלטו",
             "pending": "נתוני העונה בתור לסנכרון. הם יופיעו בהדרגה עם קבלת הנתונים.",
             "unmapped": "ההתאמה למאגר הסטטיסטיקות טרם אומתה עבור שחקן זה.",
@@ -105,6 +106,11 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         note = messages.get(status, "נתונים טרם זמינים")
         if profile["updated_at"] is not None:
             note += "  ·  עדכון: " + datetime.fromtimestamp(profile["updated_at"]).strftime("%d/%m/%Y %H:%M")
+        coverage = profile.get("coverage", {})
+        if coverage.get("finished_matches"):
+            note += f"  ·  היסטוריית הליגה: {coverage['received_matches']}/{coverage['finished_matches']} משחקים"
+            if coverage.get("advanced_matches", coverage['received_matches']) < coverage['received_matches']:
+                note += f" ({coverage['advanced_matches']} עם נתונים מתקדמים)"
         self.status.configure(text=note, text_color=self.MUTED)
         self.render_statistics(profile["statistics"], profile["matches"])
 

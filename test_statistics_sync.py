@@ -7,11 +7,38 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from database import Database
+from player_profile import read_player_profile
 from sports_api_pro import SportsAPIProRateLimit
 from statistics_sync import StatisticsSync
 
 
 class StatisticsSyncTests(unittest.TestCase):
+    def test_basic_history_counts_separately_and_does_not_overwrite_advanced_data(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            db.discover_statistics_matches(96740, [{"id": 1}], 100)
+            db.save_player_match_statistics(96740, 1, {123: {"source": "GOAL API", "minutesPlayed": 90}}, replace=False)
+            self.assertEqual(db.statistics_season_coverage(96740), {"finished_matches": 1, "received_matches": 1, "advanced_matches": 0})
+            db.save_player_match_statistics(96740, 1, {123: {"minutesPlayed": 90, "totalShots": 2}})
+            db.save_player_match_statistics(96740, 1, {123: {"source": "GOAL API", "minutesPlayed": 90}}, replace=False)
+            self.assertEqual(db.statistics_season_coverage(96740)["advanced_matches"], 1)
+            self.assertEqual(db.get_player_match_statistics(96740, 123)[0]["statistics"]["totalShots"], 2)
+
+    def test_full_history_supersedes_older_incomplete_season_snapshot(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            db.discover_statistics_matches(96740, [{"id": 1}, {"id": 2}], 100)
+            db.save_player_season_statistics(96740, 123, {"appearances": 1, "goals": 1})
+            db.save_player_match_statistics(96740, 1, {123: {"minutesPlayed": 90, "goals": 1}})
+            db.save_player_match_statistics(96740, 2, {123: {"minutesPlayed": 45, "goals": 2}})
+            profile = read_player_profile(db, "2026/2027", 96740, "goal123", 123, "FWD")
+            self.assertEqual(profile["status"], "history")
+            self.assertEqual(profile["statistics"]["goals"], 3)
+            db.discover_statistics_matches(96740, [{"id": 3}], 101)
+            profile = read_player_profile(db, "2026/2027", 96740, "goal123", 123, "FWD")
+            self.assertEqual(profile["status"], "season")
+            self.assertEqual(profile["coverage"], {"finished_matches": 3, "received_matches": 2, "advanced_matches": 2})
+
     def test_resume_quota_and_cache_updates(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -32,10 +59,12 @@ class StatisticsSyncTests(unittest.TestCase):
             sync = StatisticsSync(Database(path), api, "2026/2027", mapping)
             sync.setup(now)
             self.assertEqual(sync.step(now), "discovery")
+            self.assertEqual(sync.database.statistics_season_coverage(96740), {"finished_matches": 1, "received_matches": 0, "advanced_matches": 0})
             self.assertIsNone(sync.step(now + 1))
             sync = StatisticsSync(Database(path), api, "2026/2027", mapping)
             sync.setup(now + 12)
             self.assertEqual(sync.step(now + 12), "match")
+            self.assertEqual(sync.database.statistics_season_coverage(96740), {"finished_matches": 1, "received_matches": 1, "advanced_matches": 1})
             self.assertEqual(sync.step(now + 24), "player")
             self.assertEqual(sync.database.get_player_season_statistics(96740, 123)["statistics"]["goals"], 1)
             self.assertEqual(len(sync.database.get_player_match_statistics(96740, 123)), 1)
@@ -79,7 +108,7 @@ class StatisticsSyncTests(unittest.TestCase):
             db.enqueue_statistics_jobs(96740, "match", [456], now)
             db.enqueue_statistics_jobs(96740, "player", [123], now)
             db.prioritize_profile_statistics(96740, 123, now)
-            self.assertEqual(db.claim_statistics_job(96740, now), ("player", 123))
+            self.assertEqual(db.claim_statistics_job(96740, now), ("match", 456))
             self.assertIsNone(db.claim_statistics_job(96740, now + 1))
-            db.reschedule_statistics_job(96740, "player", 123, now + 86400, now)
-            self.assertEqual(db.claim_statistics_job(96740, now + 12), ("match", 456))
+            db.reschedule_statistics_job(96740, "match", 456, now + 86400, now)
+            self.assertEqual(db.claim_statistics_job(96740, now + 12), ("player", 123))
