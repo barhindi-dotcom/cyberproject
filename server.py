@@ -42,6 +42,8 @@ class Server:
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
         self.season = catalog["season"]
+        self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
+        self.catalog_appearances = {row["player_id"]: (row.get("season_appearances", 0), row.get("season_starts", 0)) for row in catalog["players"]}
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
         self.sessions = {}
         self._sessions_lock = Lock()
@@ -83,7 +85,10 @@ class Server:
             raise ValueError("Unknown player ID.")
         sports_id = self._sports_player_id(player_id)
         profile = read_player_profile(self.database, self.season, self.sports_api.SEASON_ID,
-                                      player_id, sports_id, player[2])
+                                      player_id, sports_id, player[2], player_id in self.bench_only_players)
+        appearances, starts = self.catalog_appearances[player_id]
+        if appearances and profile["status"] in ("pending", "unmapped"):
+            profile["statistics"].update(appearances=appearances, matchesStarted=starts)
         prices = self.database.market_state(None, catalog)["price_units"]
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
         if profile["status"] in ("pending", "partial", "history"):

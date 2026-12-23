@@ -72,21 +72,28 @@ def summarize_matches(matches):
     return {"appearances": len(matches), **stats}
 
 
-def read_player_profile(database, season, season_id, goal_player_id, sports_player_id, position):
+def read_player_profile(database, season, season_id, goal_player_id, sports_player_id, position, bench_only=False):
     profile = {"player_id": goal_player_id, "season": season, "status": "unmapped", "statistics": {},
                "updated_at": None, "matches": [], "synced_matches": 0,
                "coverage": database.statistics_season_coverage(season_id, season)}
     if sports_player_id is None:
+        if bench_only and not database.has_scored_appearance(season, goal_player_id):
+            profile["status"] = "bench_only"
         return profile
     snapshot = database.get_player_season_statistics(season_id, sports_player_id)
     history = database.get_player_match_statistics(season_id, sports_player_id)
-    if position == "GK":
-        correction = json.loads(Path(__file__).with_name("historical_goalkeeper_corrections.json").read_text(encoding="utf-8"))
-        if correction["season_id"] == season_id:
-            for row in history:
-                if row["match_id"] == correction["sports_match_id"] and row["statistics"].get("source") == "GOAL API":
-                    for key, value in correction["goalkeepers"].get(str(sports_player_id), {}).items():
-                        row["statistics"].setdefault(key, value)
+    if bench_only and not history and not (snapshot and snapshot["statistics"].get("appearances", 0)) and not database.has_scored_appearance(season, goal_player_id):
+        profile["status"] = "bench_only"
+        return profile
+    correction = json.loads(Path(__file__).with_name("historical_goalkeeper_corrections.json").read_text(encoding="utf-8"))
+    if correction["season_id"] == season_id:
+        for row in history:
+            if row["match_id"] == correction["sports_match_id"] and row["statistics"].get("source") == "GOAL API":
+                extra = correction.get("player_statistics", {}).get(str(sports_player_id), {})
+                if position == "GK":
+                    extra = {**extra, **correction["goalkeepers"].get(str(sports_player_id), {})}
+                for key, value in extra.items():
+                    row["statistics"].setdefault(key, value)
     fields = SEASON_FIELDS if position == "GK" else SEASON_FIELDS - {key for key, _ in STAT_GROUPS[-1][1]}
     stats = numeric_stats(snapshot["statistics"], fields) if snapshot else {}
     if "penaltiesTaken" in stats and "penaltyGoals" in stats:

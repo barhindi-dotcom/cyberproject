@@ -102,6 +102,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             "partial": f"עונת {year} · נתונים חלקיים מתוך {profile['synced_matches']} משחקים שנקלטו",
             "pending": "נתוני העונה בתור לסנכרון. הם יופיעו בהדרגה עם קבלת הנתונים.",
             "unmapped": "ההתאמה למאגר הסטטיסטיקות טרם אומתה עבור שחקן זה.",
+            "bench_only": "השחקן נכלל בסגל העונה וטרם שותף במשחק.",
         }
         note = messages.get(status, "נתונים טרם זמינים")
         if profile["updated_at"] is not None:
@@ -112,6 +113,14 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             if coverage.get("advanced_matches", coverage['received_matches']) < coverage['received_matches']:
                 note += f" ({coverage['advanced_matches']} עם נתונים מתקדמים)"
         self.status.configure(text=note, text_color=self.MUTED)
+        if status == "bench_only":
+            for child in self.body.winfo_children():
+                child.destroy()
+            panel = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+            panel.grid(row=0, column=0, columnspan=2, sticky="ew", padx=3, pady=12)
+            self.label(panel, "עדיין אין לשחקן משחק פעיל העונה", 23, self.ACID, True).pack(pady=(36, 10))
+            self.label(panel, "הנתונים יוצגו לאחר שישותף במשחק הראשון שלו.", 15, self.MUTED).pack(pady=(0, 36))
+            return
         self.render_statistics(profile["statistics"], profile["matches"])
 
     def render_statistics(self, stats, matches):

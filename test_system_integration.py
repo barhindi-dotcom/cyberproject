@@ -152,7 +152,9 @@ server.security_log.close()
         self.assertEqual((partial["status"], partial["statistics"]["appearances"], partial["statistics"]["assists"]), ("partial", 1, 1))
         self.assertEqual(partial["matches"][0]["match_id"], 12345)
         self.assertEqual(client.player_profile(pending["goal_player_id"])["profile"]["status"], "pending")
-        self.assertEqual(client.player_profile(unknown["goal_player_id"])["profile"]["status"], "unmapped")
+        bench = client.player_profile(unknown["goal_player_id"])["profile"]
+        self.assertEqual(bench["status"], "bench_only")
+        self.assertEqual(bench["statistics"], {})
         self.assertFalse(client.player_profile("invalid-player")["ok"])
 
     def schedule(self, deadline, complete=False, postponed=False, score=0):

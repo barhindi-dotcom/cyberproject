@@ -315,17 +315,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtfaqn8o5lwco807pxj72sv4",
-      "name": "Ilay Haddad",
-      "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk8wehnilb07th2i9qlm",
       "name": "Liel Deri",
       "club": "Beitar Jerusalem",
@@ -413,22 +402,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri0gu2sbu6wlb072xgpab9w",
-      "name": "Yarden Cohen",
-      "club": "Beitar Jerusalem",
-      "sports_player_id": 829737,
-      "status": "verified",
-      "sports_name": "Yarden Cohen",
-      "birthdate": "1997-03-26",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zk79ehmklb07hsycjei9",
@@ -558,21 +531,6 @@
       "sports_played_in_sample": true
     },
     {
-      "goal_player_id": "cmri0h8wcbzy5lb07wtvhj9qi",
-      "name": "Yan Shikut",
-      "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "ambiguous",
-      "candidate_ids": [
-        2469382,
-        2733020
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri0gu1sbu6klb07lx5ehzek",
       "name": "Yarden Shua",
       "club": "Beitar Jerusalem",
@@ -594,17 +552,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri0h8wmbzyalb078rc1lp9p",
-      "name": "Amit Korenfine",
-      "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cms1b5ozaamkgkw06lphdi84r",
       "name": "Dvir Nir",
       "club": "Beitar Jerusalem",
@@ -622,17 +569,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri0h8xbbzyplb07nym2tpzb",
-      "name": "Ido Zavaro",
-      "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri0h8wybzyhlb075gmap93j",
@@ -844,20 +780,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zk23ehjwlb07pxszznpr",
-      "name": "Akram Zbedat",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2220749
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmsvbmf8we8rjpg074pn5v9ve",
       "name": "Ali Gnameh",
       "club": "Bnei Sakhnin",
@@ -1026,17 +948,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtfaqnso5m05o807xaik9p7j",
-      "name": "Nasim Abu Yunes",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri0h8ynbzzblb0733gw9qtz",
       "name": "Ori Dahan",
       "club": "Bnei Sakhnin",
@@ -1146,17 +1057,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zk0yehjilb07c5bopnqn",
-      "name": "Ibrahima Drame",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk5oehlslb07n3wypgwc",
       "name": "Itamar Shviro",
       "club": "Bnei Sakhnin",
@@ -1222,53 +1122,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cms1b5ph8amomkw06sgph3145",
-      "name": "Shaker Abu Husein",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2204312
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmtyvhh5x1pltpf071590ezzg",
-      "name": "Abdelhadi Yassin",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cms1b5pg5amoakw06jug9v66b",
-      "name": "David Ben Lulu",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zjzmehiqlb071njeww0a",
-      "name": "Majid Suleiman",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjzfehimlb07hnguqsu6",
@@ -1340,17 +1193,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmrikynycf6nts1072a6f16mk",
-      "name": "Carlitos",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk2fehk4lb076406owip",
       "name": "Matthew Cudjoe",
       "club": "Bnei Sakhnin",
@@ -1394,33 +1236,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsvbmfgwe8slpg07jkrofx8e",
-      "name": "Mohamed Abu Riya",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": 2593203,
-      "status": "verified",
-      "sports_name": "Mohamed Abu Riya",
-      "birthdate": "2008-06-01",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cms1b5pfgamo4kw060z07f47l",
-      "name": "Niv Livnat",
-      "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zkegehqclb07bdfgvqaf",
@@ -1579,22 +1394,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjlbehbclb07l5hxcukb",
-      "name": "Dan Biton",
-      "club": "Hapoel Be'er Sheva",
-      "sports_player_id": 796187,
-      "status": "verified",
-      "sports_name": "Dan Biton",
-      "birthdate": "1995-07-20",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjl9ehbalb071zkidzjf",
@@ -1868,17 +1667,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtyvhlkl2ycspf07huh2lrbf",
-      "name": "Lior Shugar",
-      "club": "Hapoel Be'er Sheva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zjimehablb07j9h686of",
       "name": "Ventura Lucas",
       "club": "Hapoel Be'er Sheva",
@@ -2030,17 +1818,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjwsehhclb07fjg70a8l",
-      "name": "Naftali Balay",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkljehtwlb07h9ap90so",
       "name": "Noam Cohen",
       "club": "Hapoel Haifa",
@@ -2189,28 +1966,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmw7bmj539pjznp07sac2yffu",
-      "name": "Roei Zikri",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zjujehgalb07w77ctmxs",
-      "name": "Roi Zikri",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmsvbmiq3e94tpg07yn51bckr",
       "name": "Saar Elkayam",
       "club": "Hapoel Haifa",
@@ -2229,17 +1984,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjugehg8lb075d4mye0p",
-      "name": "Shay Balahssan",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zk6xehmelb07rp1t1flx",
@@ -2307,20 +2051,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjt6ehfglb07mlcndooa",
-      "name": "Ahmad Mahajne",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2201653
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cms1b5pf1amo0kw064g1oyqbl",
       "name": "Cheick Keita",
       "club": "Hapoel Haifa",
@@ -2343,31 +2073,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjtdehfklb073nv57h1f",
-      "name": "Haim Makonen",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2200961
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cms1b5pelamnukw06bw39gfqc",
-      "name": "Idan Dadia",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmsvbmitce95hpg07c3k61hkf",
       "name": "Liam Nahum",
       "club": "Hapoel Haifa",
@@ -2382,17 +2087,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": false,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zju3ehg0lb07v790y7kj",
-      "name": "Liran Sardal",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjtpehfslb07i35ryj9l",
@@ -2416,28 +2110,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjwyehhflb071m9kzaft",
-      "name": "Ofek Biton",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zjxbehhmlb07tve0ukm1",
-      "name": "Ramires Bruno",
-      "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cms1b5p9uammqkw06rjho6pfg",
@@ -2521,17 +2193,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zkhbehrulb07cu8i23ok",
-      "name": "Inon Eliyahu",
-      "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zkj2ehsolb07sm0ypgea",
@@ -2755,31 +2416,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cms1b5kkham4akw06faa194tj",
-      "name": "Maor Shimon",
-      "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zki5ehs4lb073qvb61kg",
-      "name": "Mohamed Diab",
-      "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2683356
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkjseht4lb07sve0azcc",
       "name": "Nadim Warsana",
       "club": "Hapoel Jerusalem",
@@ -2846,20 +2482,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cms1b5k3xam3akw062b1358il",
-      "name": "Guy Bar",
-      "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2665243
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zkgrehrilb07g28ychn6",
@@ -2981,20 +2603,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsvbmky4e9hvpg07xns2cizf",
-      "name": "Okon Raymond",
-      "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2680658
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zk29ehk0lb0722gtf0br",
@@ -3304,17 +2912,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtfaqmu65lpqo807zbnzb6l5",
-      "name": "Kouassi Kouadio",
-      "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkjyeht8lb0748lsuw59",
       "name": "Omri Cohen",
       "club": "Hapoel Petah Tikva",
@@ -3517,17 +3114,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmsba50ypl3u9kw0639v71mt4",
-      "name": "Tedros Demelash",
-      "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkilehselb074usaazh8",
       "name": "Tomer Altman",
       "club": "Hapoel Petah Tikva",
@@ -3550,20 +3136,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsfl185t7ou1ny0771emp90m",
-      "name": "Amit Tzur",
-      "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2636004
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zmc2ei8dlb07f5vd9grs",
@@ -3725,17 +3297,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zmqueic9lb073bz34kek",
-      "name": "Hod Messika",
-      "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri0h9uqc0g7lb07u95dnd4c",
       "name": "Idan Baranes",
       "club": "Hapoel Ramat Gan",
@@ -3811,28 +3372,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zmr6eichlb079j31wkgb",
-      "name": "Omer Senior",
-      "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmsfl187q7oujny07a2vsq7jh",
-      "name": "Sodiq Olamilekan Fatai",
-      "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zmoheib9lb07qxwgpcyf",
@@ -3993,20 +3532,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zmp4eibllb07wa01ewbb",
-      "name": "Ollie Cohen Bergman",
-      "club": "Hapoel Ramat Gan",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2672788
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmrib682vfsmslb07kifypp1q",
       "name": "Srdjan Mijailovic",
       "club": "Hapoel Ramat Gan",
@@ -4131,17 +3656,6 @@
       ]
     },
     {
-      "goal_player_id": "cmri0h9v5c0ghlb07ts8oy01u",
-      "name": "Gyorgei Kopraba",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmr7ob6846stgrx06w9guiven",
       "name": "Marcus Coco",
       "club": "Hapoel Tel Aviv",
@@ -4162,17 +3676,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri0h9unc0g5lb07urjg6u2a",
-      "name": "Ofer Gelbard",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri0h9wuc0h9lb07uh2vh0z3",
@@ -4240,17 +3743,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri0h9u2c0ftlb074z0mtozm",
-      "name": "Yishay Brosh",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri0h9uec0fzlb0793pybj58",
@@ -4408,20 +3900,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtyvhu774shgpf07l962208v",
-      "name": "Assaf Tzur",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        842008
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": true,
-      "season_lineup_confirmed": true
-    },
-    {
       "goal_player_id": "cmri0h9trc0fllb07odmgakkm",
       "name": "Dor Benyamini",
       "club": "Hapoel Tel Aviv",
@@ -4443,55 +3921,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmtyvhufc4uhppf07mq1wipyh",
-      "name": "Emilijus Zubas",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zn8deihnlb07uevn9l9p",
-      "name": "Roy Baranes",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri0h9tlc0fhlb07izzhjxgk",
-      "name": "Shon Ben Nesher",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmsfl1ch87p9bny079zr2lyg3",
-      "name": "Yanal Bazdog",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": 2667122,
-      "status": "verified",
-      "sports_name": "Yanal Bazdog",
-      "birthdate": "2009-06-04",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri0h9u1c0frlb07l1ve0wjo",
@@ -4608,22 +4037,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cms1b5pnpamqukw06z3fq7kan",
-      "name": "Yonatan Farber",
-      "club": "Hapoel Tel Aviv",
-      "sports_player_id": null,
-      "status": "ambiguous",
-      "sports_name": "Yonatan Ferber",
-      "birthdate": "2001-10-02",
-      "candidate_ids": [
-        1899816
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zjxnehhulb07frz7c76z",
       "name": "Yonatan Ferber",
       "club": "Hapoel Tel Aviv",
@@ -4684,20 +4097,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zk9pehnslb07ct6sycnf",
-      "name": "Harel Goldenberg",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2086869
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zkavehoilb078wksy6uk",
@@ -4875,17 +4274,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmvxbhk7423o6p707nxfk1kh8",
-      "name": "Yoav Karadi",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmr7oa4a26gtkrx06opqesog0",
       "name": "Amadou Sagna",
       "club": "Ironi Kiryat Shmona",
@@ -4995,20 +4383,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zka5eho2lb07pbb04ahd",
-      "name": "Ori Shnaper",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        1917232
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk7wehmylb07hjgo45hs",
       "name": "Daniel Tenenbaum",
       "club": "Ironi Kiryat Shmona",
@@ -5032,17 +4406,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zk84ehn2lb07v8w6lhk3",
-      "name": "Matan Zalmanovich",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmsfl1a0f7p17ny07hq3u62to",
       "name": "Nikola Djurkovic",
       "club": "Ironi Kiryat Shmona",
@@ -5064,50 +4427,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsfl1a057p15ny074sokqepg",
-      "name": "Ofri Boaron",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        1502085
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zk7tehmwlb070eleryce",
-      "name": "Roy Shedo",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        1489171
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmujbiwtmwha2pv07fz73026j",
-      "name": "Tomer Alon",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": 1155170,
-      "status": "verified",
-      "sports_name": "Tomer Alon",
-      "birthdate": "2003-09-24",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmr7uphv68xhzrx06z8t77uoz",
@@ -5154,17 +4473,6 @@
       ],
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zk86ehn4lb07a4d5vd30",
-      "name": "Aviv Avraham",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmsfl1aa77p27ny07z9as3z40",
@@ -5233,17 +4541,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zk7zehn0lb07pqtgj48d",
-      "name": "Yaw Ackah",
-      "club": "Ironi Kiryat Shmona",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk8fehn8lb07oa4yavfp",
       "name": "Yehonatan Malka",
       "club": "Ironi Kiryat Shmona",
@@ -5284,17 +4581,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zk38ehkklb07bvki744l",
-      "name": "Eli Balilti",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zoubeiv5lb07rcoek2z6",
@@ -5339,17 +4625,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsvbmmlwe9t9pg07h03obv8q",
-      "name": "Itamar Guetta",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zk3nehkslb073x0f3cqa",
@@ -5426,17 +4701,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zk49ehkylb07fgiesbs6",
-      "name": "Yehonatan Hasson",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmtfaqnxk5m2jo807lxpad5eh",
@@ -5638,20 +4902,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmsvbmmile9shpg07fjqs7val",
-      "name": "Amit Sara",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2673589
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkizehsmlb07b6f5zdi2",
       "name": "Ariel Cohen",
       "club": "Ironi Tiberias",
@@ -5785,20 +5035,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmsvbmmj5e9slpg0718vx17yu",
-      "name": "Roee Shahar",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        1903389
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmtyvhpi23vxlpf0774e2buxq",
       "name": "Yarin Sardal",
       "club": "Ironi Tiberias",
@@ -5818,17 +5054,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmsvbmmkoe9svpg07bbtucu4z",
-      "name": "Yarin Shyovitz",
-      "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zk32ehkilb074gmmxbjr",
       "name": "Yarin Swisa",
       "club": "Ironi Tiberias",
@@ -5846,28 +5071,6 @@
       ],
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjmaehc2lb07v2m889us",
-      "name": "Eylon Baruch",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmsvbmnkee9yrpg07zau02zd9",
-      "name": "Gaist Arad",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjrbehemlb07as6zzde6",
@@ -5948,22 +5151,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjmnehcalb07l84cj2zz",
-      "name": "Pierre Cornud",
-      "club": "Maccabi Haifa",
-      "sports_player_id": 900697,
-      "status": "verified",
-      "sports_name": "Pierre Cornud",
-      "birthdate": "1996-12-12",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmr7fpui22x79rx06p7zzdpp1",
       "name": "Shon Goldberg",
       "club": "Maccabi Haifa",
@@ -5999,22 +5186,6 @@
       ],
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjnrehcqlb07dhld2hyz",
-      "name": "Yinon Faingezicht",
-      "club": "Maccabi Haifa",
-      "sports_player_id": 2076757,
-      "status": "verified",
-      "sports_name": "Yinon Faingezicht",
-      "birthdate": "2007-05-01",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjpeehdqlb07pawp0pv3",
@@ -6115,17 +5286,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjmhehc6lb07qaplh747",
-      "name": "Liam Lusky",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri0f0djb7b4lb07rod7o4wg",
       "name": "Pedro Brazao",
       "club": "Maccabi Haifa",
@@ -6180,22 +5340,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmtfaqmcg5lj4o807ba21wtjw",
-      "name": "Mark Golenkov",
-      "club": "Maccabi Haifa",
-      "sports_player_id": 2324731,
-      "status": "verified",
-      "sports_name": "Mark Golenkov",
-      "birthdate": "2008-07-02",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkd7ehpmlb07bxej78fh",
       "name": "Omer Nir On",
       "club": "Maccabi Haifa",
@@ -6215,33 +5359,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjm6ehc0lb077ovbj4gj",
-      "name": "Royie Fucs",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zjluehbslb07tzt1liyj",
-      "name": "Sharif Kaiuf",
-      "club": "Maccabi Haifa",
-      "sports_player_id": 1133175,
-      "status": "verified",
-      "sports_name": "Sharif Kaiuf",
-      "birthdate": "2001-06-25",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjrveheylb07q9dh6eco",
@@ -6285,33 +5402,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjrpeheulb07516fmdjn",
-      "name": "Daniel Darzi",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri2kezscao9lb07z12moerq",
-      "name": "Elad Amir",
-      "club": "Maccabi Haifa",
-      "sports_player_id": 1562401,
-      "status": "verified",
-      "sports_name": "Elad Amir",
-      "birthdate": "2006-01-24",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zjn2ehcklb07lzx4s2oy",
       "name": "Franck Don Cedric",
       "club": "Maccabi Haifa",
@@ -6334,17 +5424,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zjmdehc4lb077ssbk8gp",
-      "name": "Itay Solomon",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zjmvehcglb07ooym3txc",
       "name": "Kenny Saief",
       "club": "Maccabi Haifa",
@@ -6364,17 +5443,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zjlwehbulb078hn18zbu",
-      "name": "Michael Ohana",
-      "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zjzzehiylb073y530998",
@@ -6413,17 +5481,6 @@
       "sports_played_in_sample": false,
       "sports_observed_in_lineup": false,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zkdwehq0lb07eqf16h96",
-      "name": "Amit Gertel",
-      "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zkebehqalb07g1jfz8hk",
@@ -6485,22 +5542,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmri8zkdkehpulb07ehmao4e2",
-      "name": "Itay Ben Shabat",
-      "club": "Maccabi Netanya",
-      "sports_player_id": 1063155,
-      "status": "verified",
-      "sports_name": "Itay Ben Shabat",
-      "birthdate": "2000-07-09",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "sports_current_squad": true,
-      "sports_played_in_sample": false,
-      "sports_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zke3ehq4lb07qw83a14g",
@@ -6688,17 +5729,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmrib5ixifj4clb07bxnem5dh",
-      "name": "Isaac Tshibangu",
-      "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zkg0ehr2lb070jqplsca",
       "name": "Liam Cohen",
       "club": "Maccabi Netanya",
@@ -6866,17 +5896,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zkesehqklb07xskg88xq",
-      "name": "Daniel Atlan",
-      "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri0gq03bspslb07222hlmgq",
       "name": "Gabriel Simion",
       "club": "Maccabi Netanya",
@@ -6897,17 +5916,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cms1b5ot6amiukw06du5i15w2",
-      "name": "Itay Mehager",
-      "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmu2aftdm3ac5ob0773nm46nf",
@@ -7005,17 +6013,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsvbmjg8e99rpg07v4q90kte",
-      "name": "Amos Dezent",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zoukeiv9lb07e7i45hnk",
@@ -7267,17 +6264,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zougeiv7lb079xiyjzqf",
-      "name": "Idan Dahan",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zou7eiv3lb07yh8fj3ww",
       "name": "Jose Cortes",
       "club": "Maccabi Petah Tikva",
@@ -7366,17 +6352,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zouueivflb07rhbccpv2",
-      "name": "Yuval Kretzo",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmsvbmjc0e98vpg072un3yjv7",
       "name": "Maor Erlich",
       "club": "Maccabi Petah Tikva",
@@ -7419,17 +6394,6 @@
       "identity_evidence": "matching lineup, shirt and role or date of birth",
       "sports_observed_in_lineup": true,
       "sports_played_in_sample": false
-    },
-    {
-      "goal_player_id": "cmri8zovneivtlb07jbtufzwn",
-      "name": "Eyal Golasa",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri8zoumeivblb077vbga0yw",
@@ -7502,17 +6466,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmri8zoveeivplb07sk6k3yc0",
-      "name": "Idan Vered",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zouseivdlb07x959qwrn",
       "name": "Ido Cohen",
       "club": "Maccabi Petah Tikva",
@@ -7535,28 +6488,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cmsvbmje2e99bpg07y2wk6e6c",
-      "name": "Noam Shemesh",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
-      "goal_player_id": "cmri8zouzeivhlb077998f82b",
-      "name": "Tamir Glezer",
-      "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmtfaqo5j5m69o807covpapsi",
@@ -7852,20 +6783,6 @@
       "season_lineup_confirmed": true
     },
     {
-      "goal_player_id": "cmsvbmiese92npg0788jr0aol",
-      "name": "Idan Trau",
-      "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        1566242
-      ],
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
-    },
-    {
       "goal_player_id": "cmri8zj93eh8qlb0704uvnnsi",
       "name": "Roi Mishpati",
       "club": "Maccabi Tel Aviv",
@@ -7956,17 +6873,6 @@
       "sports_played_in_sample": true,
       "sports_observed_in_lineup": true,
       "season_lineup_confirmed": true
-    },
-    {
-      "goal_player_id": "cms1b5ksbam5okw06x1jvyzkz",
-      "name": "Eran Ginat",
-      "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unverified",
-      "goal_current_squad": true,
-      "goal_active_flag": true,
-      "goal_observed_in_lineup": false,
-      "season_lineup_confirmed": false
     },
     {
       "goal_player_id": "cmri0gpmcbsj2lb0751pkiokj",
@@ -8105,7 +7011,15 @@
     "season_lineup_confirmed": 329,
     "additional_requests_blocked": "SportsAPIPro HTTP 429: daily quota 100/100, resets 2026-12-21T00:00:00Z",
     "active_verified": 323,
-    "active_unresolved": 6
+    "active_unresolved": 6,
+    "latest_season_lineup_recheck": {
+      "finished_matches": 105,
+      "catalog_players": 328,
+      "verified": 323,
+      "unresolved": 5,
+      "removed_inactive": 88,
+      "duplicate_alias_removed": 1
+    }
   },
   "audit": {
     "goal_squad_absent": 60,

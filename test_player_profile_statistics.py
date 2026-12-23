@@ -1,10 +1,36 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+from database import Database
 from discipline_sync import sports_discipline
-from player_profile import summarize_matches
+from player_profile import read_player_profile, summarize_matches
 
 
 class ProfileStatisticsTests(unittest.TestCase):
+    def test_bench_only_transitions_after_first_appearance(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            before = read_player_profile(db, "2026/2027", 96740, "goal123", 123, "MID", True)
+            self.assertEqual(before["status"], "bench_only")
+            self.assertEqual(before["statistics"], {})
+            db.save_player_match_statistics(96740, 1, {123: {"minutesPlayed": 26, "rating": 6.5}})
+            after = read_player_profile(db, "2026/2027", 96740, "goal123", 123, "MID", True)
+            self.assertEqual(after["statistics"]["appearances"], 1)
+            self.assertNotEqual(after["status"], "bench_only")
+
+    def test_missing_match_uses_verified_external_fields_without_rating(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            db.save_player_match_statistics(96740, 16364252, {965235: {"source": "GOAL API", "minutesPlayed": 90}})
+            profile = read_player_profile(db, "2026/2027", 96740, "goal123", 965235, "DEF")
+            self.assertEqual(profile["statistics"]["keyPasses"], 1)
+            self.assertNotIn("rating", profile["statistics"])
+            db.save_player_match_statistics(96740, 16364252, {965235: {"keyPass": 2, "minutesPlayed": 90, "rating": 7.2}})
+            profile = read_player_profile(db, "2026/2027", 96740, "goal123", 965235, "DEF")
+            self.assertEqual(profile["statistics"]["keyPasses"], 2)
+            self.assertEqual(profile["statistics"]["rating"], 7.2)
+
     def test_sparse_key_passes_and_clean_sheets(self):
         matches = [
             {"statistics": {"minutesPlayed": 90, "totalPass": 15, "accuratePass": 10, "keyPass": 2, "goalsConceded": 0, "rating": 8}},

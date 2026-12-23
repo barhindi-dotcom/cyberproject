@@ -14,7 +14,10 @@
       "price_millions": 10,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 8
     },
     {
       "player_id": "cmtyvhfzn1drvpf07u0vr3rvv",
@@ -27,7 +30,10 @@
       "price_millions": 9,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zjl5ehb8lb07rur78osk",
@@ -40,7 +46,10 @@
       "price_millions": 8,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
-      "appearance_date": "2026-11-08"
+      "appearance_date": "2026-11-08",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zjv3ehgmlb07opc77330",
@@ -53,7 +62,10 @@
       "price_millions": 9,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 11
     },
     {
       "player_id": "cmri8zkhnehs2lb0720vhx8v6",
@@ -66,7 +78,10 @@
       "price_millions": 10,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hd6yoe31qu07wlgc9uzo",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zkj8ehsslb07y9hyrncx",
@@ -79,7 +94,10 @@
       "price_millions": 9,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 4
     },
     {
       "player_id": "cms1b5kuqam62kw065lg8awf0",
@@ -92,7 +110,10 @@
       "price_millions": 8,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74h842oc9cqu07tovsw6in",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 9
     },
     {
       "player_id": "cmri0h9vzc0grlb07nf5qb4wm",
@@ -105,7 +126,10 @@
       "price_millions": 10,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hoh0oi1kqu07shj00xu3",
-      "appearance_date": "2026-11-08"
+      "appearance_date": "2026-11-08",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zk8hehnalb07h0k7ifs1",
@@ -118,7 +142,10 @@
       "price_millions": 8,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hd7coe33qu07865x5i0r",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zk69ehm6lb07nd8rs814",
@@ -131,7 +158,10 @@
       "price_millions": 9,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74helxoejvqu07y0qjyyai",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zjm2ehbylb0771wht878",
@@ -144,7 +174,10 @@
       "price_millions": 9,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zkdpehpwlb071odslsvs",
@@ -157,7 +190,10 @@
       "price_millions": 8,
       "squad_status": "active",
       "appearance_fixture_id": "cmu74hbzdodpoqu07zfhfrhyo",
-      "appearance_date": "2026-11-07"
+      "appearance_date": "2026-11-07",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmri0h8xpbzyxlb07qrxcjjcf",
@@ -168,7 +204,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri0h8xwbzz1lb070dlbgz5m",
@@ -179,18 +218,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtfaqn8o5lwco807pxj72sv4",
-      "name": "Ilay Haddad",
-      "name_he": "עילאי חדד",
-      "club_id": "cmri0gzppbwt7lb0714nsowou",
-      "club": "Beitar Jerusalem",
-      "club_he": "בית״ר ירושלים",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zk8wehnilb07th2i9qlm",
@@ -201,7 +232,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 1
     },
     {
       "player_id": "cmri0gvcybusylb0795giv7wc",
@@ -212,7 +246,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri0h8xjbzyulb078eemw68m",
@@ -223,7 +260,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 11
     },
     {
       "player_id": "cmri8zjz0ehielb07shcfeezh",
@@ -234,18 +274,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0gu2sbu6wlb072xgpab9w",
-      "name": "Yarden Cohen",
-      "name_he": "ירדן כהן",
-      "club_id": "cmri0gzppbwt7lb0714nsowou",
-      "club": "Beitar Jerusalem",
-      "club_he": "בית״ר ירושלים",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zk79ehmklb07hsycjei9",
@@ -256,7 +288,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 8
     },
     {
       "player_id": "cmri0h8vybzxxlb07156i6s7i",
@@ -267,7 +302,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 5
     },
     {
       "player_id": "cmri0h8v6bzxplb07hxm4rkym",
@@ -278,7 +316,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cmsfl1bnc7p6hny073knogru1",
@@ -289,7 +330,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h8whbzy7lb07v8o5zdsd",
@@ -300,7 +344,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmtfaqn7g5lvko807gtv6wqb2",
@@ -311,18 +358,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h8wcbzy5lb07wtvhj9qi",
-      "name": "Yan Shikut",
-      "name_he": "יאן שיקוט",
-      "club_id": "cmri0gzppbwt7lb0714nsowou",
-      "club": "Beitar Jerusalem",
-      "club_he": "בית״ר ירושלים",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0gu1sbu6klb07lx5ehzek",
@@ -333,18 +372,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h8wmbzyalb078rc1lp9p",
-      "name": "Amit Korenfine",
-      "name_he": "עמית קורנפיין",
-      "club_id": "cmri0gzppbwt7lb0714nsowou",
-      "club": "Beitar Jerusalem",
-      "club_he": "בית״ר ירושלים",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 7
     },
     {
       "player_id": "cms1b5ozaamkgkw06lphdi84r",
@@ -355,18 +386,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h8xbbzyplb07nym2tpzb",
-      "name": "Ido Zavaro",
-      "name_he": "עידו זוארו",
-      "club_id": "cmri0gzppbwt7lb0714nsowou",
-      "club": "Beitar Jerusalem",
-      "club_he": "בית״ר ירושלים",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h8wybzyhlb075gmap93j",
@@ -377,7 +400,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri0h8x4bzyllb07pdhewl1r",
@@ -388,7 +414,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 2
     },
     {
       "player_id": "cmr7bf25313anrx06uq0ywjey",
@@ -399,7 +428,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zmq3eic3lb07g4azutdu",
@@ -410,7 +442,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 7
     },
     {
       "player_id": "cmri0h8u6bzx3lb07ecfh64or",
@@ -421,7 +456,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zk7gehmolb072riynsoj",
@@ -432,7 +470,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zk57ehlilb077hvm5xz5",
@@ -443,7 +484,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 3
     },
     {
       "player_id": "cmri0h7dobz95lb070kuaanm4",
@@ -454,7 +498,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 10
     },
     {
       "player_id": "cmri0h8u2bzx1lb071h6pq0sn",
@@ -465,18 +512,10 @@
       "club_he": "בית״ר ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk23ehjwlb07pxszznpr",
-      "name": "Akram Zbedat",
-      "name_he": "אכרם זבידאת",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 1
     },
     {
       "player_id": "cmsvbmf8we8rjpg074pn5v9ve",
@@ -487,7 +526,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cms1b5pi9amoykw06ije6mvyh",
@@ -498,7 +540,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zjztehiulb07njoez1r6",
@@ -509,7 +554,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0f17eb7lylb07vot07teq",
@@ -520,7 +568,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjvwehgulb074urqeimj",
@@ -531,7 +582,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 11
     },
     {
       "player_id": "cmtyvhtrq4pv6pf07bn35mpl2",
@@ -542,7 +596,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zk0qehjclb075rbym9r8",
@@ -553,7 +610,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zk0jehj8lb07g1kdpbci",
@@ -564,18 +624,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtfaqnso5m05o807xaik9p7j",
-      "name": "Nasim Abu Yunes",
-      "name_he": "נסים אבו יונס",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h8ynbzzblb0733gw9qtz",
@@ -586,7 +638,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zjw3ehgylb07j8v9rys6",
@@ -597,7 +652,10 @@
       "club_he": "בני סכנין",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zk24ehjylb0781to7s75",
@@ -608,7 +666,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zk1kehjmlb07idriwwfx",
@@ -619,7 +680,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmtfaqnue5m13o807a8asisf4",
@@ -630,18 +694,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk0yehjilb07c5bopnqn",
-      "name": "Ibrahima Drame",
-      "name_he": "איברהימה דראמה",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zk5oehlslb07n3wypgwc",
@@ -652,7 +708,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zk0sehjelb07w91dmtr5",
@@ -663,7 +722,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkg7ehr6lb07ysjhlb1l",
@@ -674,51 +736,10 @@
       "club_he": "בני סכנין",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5ph8amomkw06sgph3145",
-      "name": "Shaker Abu Husein",
-      "name_he": "שאקר אבו חוסיין",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtyvhh5x1pltpf071590ezzg",
-      "name": "Abdelhadi Yassin",
-      "name_he": "עבד אלהאדי יאסין",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5pg5amoakw06jug9v66b",
-      "name": "David Ben Lulu",
-      "name_he": "דוד בן לולו",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjzmehiqlb071njeww0a",
-      "name": "Majid Suleiman",
-      "name_he": "מג'ד סולימאן",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjzfehimlb07hnguqsu6",
@@ -729,7 +750,10 @@
       "club_he": "בני סכנין",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cms1b5pfuamo8kw06h0nc85fz",
@@ -740,7 +764,10 @@
       "club_he": "בני סכנין",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zjywehiclb075lhi770p",
@@ -751,18 +778,10 @@
       "club_he": "בני סכנין",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmrikynycf6nts1072a6f16mk",
-      "name": "Carlitos",
-      "name_he": "קרליטוס",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 11
     },
     {
       "player_id": "cmri8zk2fehk4lb076406owip",
@@ -773,7 +792,10 @@
       "club_he": "בני סכנין",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmr7djx911r9mrx06ccji8asp",
@@ -784,29 +806,10 @@
       "club_he": "בני סכנין",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmfgwe8slpg07jkrofx8e",
-      "name": "Mohamed Abu Riya",
-      "name_he": "מוחמד אבו ריא",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5pfgamo4kw060z07f47l",
-      "name": "Niv Livnat",
-      "name_he": "ניב לבנת",
-      "club_id": "cmri8zijfegzvlb07v2njk69i",
-      "club": "Bnei Sakhnin",
-      "club_he": "בני סכנין",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zkegehqclb07bdfgvqaf",
@@ -817,7 +820,10 @@
       "club_he": "בני סכנין",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmtfaqnut5m1do807j609v5tg",
@@ -828,7 +834,10 @@
       "club_he": "בני סכנין",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0gu2jbu6qlb07qvii36hr",
@@ -839,7 +848,10 @@
       "club_he": "הפועל באר שבע",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zjjeehailb07z8d70psk",
@@ -850,7 +862,10 @@
       "club_he": "הפועל באר שבע",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zjjvehaslb07gj1b1313",
@@ -861,7 +876,10 @@
       "club_he": "הפועל באר שבע",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 1
     },
     {
       "player_id": "cmr7skt2j888krx06zvi9qkf2",
@@ -872,7 +890,10 @@
       "club_he": "הפועל באר שבע",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zjk2ehawlb07fkh534cg",
@@ -883,7 +904,10 @@
       "club_he": "הפועל באר שבע",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 9
     },
     {
       "player_id": "cmsvbmj6pe97xpg071powp20h",
@@ -894,18 +918,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjlbehbclb07l5hxcukb",
-      "name": "Dan Biton",
-      "name_he": "דן ביטון",
-      "club_id": "cmri8ziiqegzklb07hl0v66rk",
-      "club": "Hapoel Be'er Sheva",
-      "club_he": "הפועל באר שבע",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjl9ehbalb071zkidzjf",
@@ -916,7 +932,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zjk5ehaylb07lhr0d3mm",
@@ -927,7 +946,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zjjqehaqlb07fpg1lc8j",
@@ -938,7 +960,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 6
     },
     {
       "player_id": "cms1b5l3zam78kw06qxbl8zvz",
@@ -949,7 +974,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zompeirjlb075ic5uqof",
@@ -960,7 +988,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zjcseh9klb076mmaju5n",
@@ -971,7 +1002,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zjjxehaulb07rb02wbws",
@@ -982,7 +1016,10 @@
       "club_he": "הפועל באר שבע",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zotseiuvlb077zkueoxu",
@@ -993,7 +1030,10 @@
       "club_he": "הפועל באר שבע",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zjivehaelb07me4v2at4",
@@ -1004,7 +1044,10 @@
       "club_he": "הפועל באר שבע",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 10
     },
     {
       "player_id": "cmtfaqlya5le1o8077odelmzt",
@@ -1015,7 +1058,10 @@
       "club_he": "הפועל באר שבע",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7huzr13u5zrx06n9zlxiuv",
@@ -1026,7 +1072,10 @@
       "club_he": "הפועל באר שבע",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 10
     },
     {
       "player_id": "cmri0gu0tbu62lb07gee8buyw",
@@ -1037,7 +1086,10 @@
       "club_he": "הפועל באר שבע",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zjlnehbolb07prodwu8h",
@@ -1048,18 +1100,10 @@
       "club_he": "הפועל באר שבע",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtyvhlkl2ycspf07huh2lrbf",
-      "name": "Lior Shugar",
-      "name_he": "ליאור שוגר",
-      "club_id": "cmri8ziiqegzklb07hl0v66rk",
-      "club": "Hapoel Be'er Sheva",
-      "club_he": "הפועל באר שבע",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zjimehablb07j9h686of",
@@ -1070,7 +1114,10 @@
       "club_he": "הפועל באר שבע",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zjjkehamlb07hw37q97p",
@@ -1081,7 +1128,10 @@
       "club_he": "הפועל באר שבע",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cms1b5pdeamnikw06iusfpbyh",
@@ -1092,7 +1142,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zjwaehh2lb071k3n5avp",
@@ -1103,7 +1156,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zjvaehgqlb071cxkuuun",
@@ -1114,7 +1170,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zjuoehgclb07hfmpmivi",
@@ -1125,7 +1184,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zjuvehgglb07q08yy2p0",
@@ -1136,18 +1198,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjwsehhclb07fjg70a8l",
-      "name": "Naftali Balay",
-      "name_he": "נפתלי בלאי",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zkljehtwlb07h9ap90so",
@@ -1158,7 +1212,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zju0ehfylb07yxqvtbd9",
@@ -1169,7 +1226,10 @@
       "club_he": "הפועל חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 0
     },
     {
       "player_id": "cms1b5pcvamnfkw06r1wk6lmh",
@@ -1180,7 +1240,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zju9ehg4lb07s4u78wal",
@@ -1191,7 +1254,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 12
     },
     {
       "player_id": "cmr7beggd0vasrx06hncs4p8v",
@@ -1202,7 +1268,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 1
     },
     {
       "player_id": "cms1b5pe9amnskw067judciqy",
@@ -1213,7 +1282,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zju7ehg2lb07n6lnlba7",
@@ -1224,29 +1296,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmw7bmj539pjznp07sac2yffu",
-      "name": "Roei Zikri",
-      "name_he": "רועי זיקרי",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjujehgalb07w77ctmxs",
-      "name": "Roi Zikri",
-      "name_he": "רועי זיקרי",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmsvbmiq3e94tpg07yn51bckr",
@@ -1257,18 +1310,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjugehg8lb075d4mye0p",
-      "name": "Shay Balahssan",
-      "name_he": "שי בלחסן",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk6xehmelb07rp1t1flx",
@@ -1279,7 +1324,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 2
     },
     {
       "player_id": "cmr7m580d5exprx06zo1ogk19",
@@ -1290,7 +1338,10 @@
       "club_he": "הפועל חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zjt9ehfilb07vhjkh7ao",
@@ -1301,18 +1352,10 @@
       "club_he": "הפועל חיפה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjt6ehfglb07mlcndooa",
-      "name": "Ahmad Mahajne",
-      "name_he": "אחמד מחאג'נה",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cms1b5pf1amo0kw064g1oyqbl",
@@ -1323,29 +1366,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjtdehfklb073nv57h1f",
-      "name": "Haim Makonen",
-      "name_he": "חיים מקונן",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5pelamnukw06bw39gfqc",
-      "name": "Idan Dadia",
-      "name_he": "עידן דדיה",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmsvbmitce95hpg07c3k61hkf",
@@ -1356,18 +1380,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zju3ehg0lb07v790y7kj",
-      "name": "Liran Sardal",
-      "name_he": "לירן סרדל",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjtpehfslb07i35ryj9l",
@@ -1378,29 +1394,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjwyehhflb071m9kzaft",
-      "name": "Ofek Biton",
-      "name_he": "אופק ביטון",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjxbehhmlb07tve0ukm1",
-      "name": "Ramires Bruno",
-      "name_he": "ברונו רמירס",
-      "club_id": "cmri8zijweh08lb074t24rjps",
-      "club": "Hapoel Haifa",
-      "club_he": "הפועל חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cms1b5p9uammqkw06rjho6pfg",
@@ -1411,7 +1408,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zjlgehbglb07jgj8cb1j",
@@ -1422,7 +1422,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 12
     },
     {
       "player_id": "cms1b5p9iammmkw06kck8of23",
@@ -1433,7 +1436,10 @@
       "club_he": "הפועל חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zklgehtulb07y1do4x1v",
@@ -1444,18 +1450,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zkhbehrulb07cu8i23ok",
-      "name": "Inon Eliyahu",
-      "name_he": "ינון אליהו",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zkj2ehsolb07sm0ypgea",
@@ -1466,7 +1464,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zkgzehrmlb077zeooojp",
@@ -1477,7 +1478,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zkg9ehr8lb07a7aodk8j",
@@ -1488,7 +1492,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 7
     },
     {
       "player_id": "cms1b5k45am3ckw0679xzohgq",
@@ -1499,7 +1506,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 9
     },
     {
       "player_id": "cmr7dja7w1im2rx0601dd3tzv",
@@ -1510,7 +1520,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zkhiehrylb075mz03gsz",
@@ -1521,7 +1534,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zki7ehs6lb07wmx7y6ip",
@@ -1532,7 +1548,10 @@
       "club_he": "הפועל ירושלים",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 3
     },
     {
       "player_id": "cms1b5kltam4ikw065h02z86o",
@@ -1543,7 +1562,10 @@
       "club_he": "הפועל ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zkipehsglb07dgsv4375",
@@ -1554,7 +1576,10 @@
       "club_he": "הפועל ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 13
     },
     {
       "player_id": "cmr7dj4vg1gskrx06hwljg3d2",
@@ -1565,29 +1590,10 @@
       "club_he": "הפועל ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5kkham4akw06faa194tj",
-      "name": "Maor Shimon",
-      "name_he": "מאור שמעון",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zki5ehs4lb073qvb61kg",
-      "name": "Mohamed Diab",
-      "name_he": "מוחמד דיאב",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zkjseht4lb07sve0azcc",
@@ -1598,7 +1604,10 @@
       "club_he": "הפועל ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zjzbehiklb07iymjqs35",
@@ -1609,7 +1618,10 @@
       "club_he": "הפועל ירושלים",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zkgmehrglb07ym8tgzdm",
@@ -1620,18 +1632,10 @@
       "club_he": "הפועל ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5k3xam3akw062b1358il",
-      "name": "Guy Bar",
-      "name_he": "גיא בר",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkgrehrilb07g28ychn6",
@@ -1642,7 +1646,10 @@
       "club_he": "הפועל ירושלים",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmr7fpugn2x6prx06qich0c9d",
@@ -1653,7 +1660,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjz3ehiglb070krnuupa",
@@ -1664,7 +1674,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmtyvhn1v3d7kpf07dvuzkxf9",
@@ -1675,7 +1688,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkh0ehrolb07gcztf46c",
@@ -1686,7 +1702,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zkh7ehrslb07wi9dpzpg",
@@ -1697,18 +1716,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmky4e9hvpg07xns2cizf",
-      "name": "Okon Raymond",
-      "name_he": "ריימונד אוקון",
-      "club_id": "cmri8zij8egzqlb07rmcsn1tq",
-      "club": "Hapoel Jerusalem",
-      "club_he": "הפועל ירושלים",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zk29ehk0lb0722gtf0br",
@@ -1719,7 +1730,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zkkaehtelb07kylksd7q",
@@ -1730,7 +1744,10 @@
       "club_he": "הפועל ירושלים",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zk73ehmglb07ca3z0ygh",
@@ -1741,7 +1758,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 5
     },
     {
       "player_id": "cmr7beecz0uu6rx06ptvfmt8s",
@@ -1752,7 +1772,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zkicehs8lb07jhfaj1k1",
@@ -1763,7 +1786,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 7
     },
     {
       "player_id": "cmsfl184q7ottny07jj435m8j",
@@ -1774,7 +1800,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7fpui42x7brx06kmeiqxrt",
@@ -1785,7 +1814,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8znjzeinflb07cjhd5ggm",
@@ -1796,7 +1828,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cmri0h9w2c0gtlb07xboze53d",
@@ -1807,7 +1842,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmsba50vul3tqkw06potbtxua",
@@ -1818,7 +1856,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkjqeht2lb07bbjlvld6",
@@ -1829,7 +1870,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zov7eivmlb075u0x7o8z",
@@ -1840,7 +1884,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zkhmehs0lb07v6tf4a1f",
@@ -1851,7 +1898,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmrikzxrpfmous107yyfx8pdb",
@@ -1862,18 +1912,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtfaqmu65lpqo807zbnzb6l5",
-      "name": "Kouassi Kouadio",
-      "name_he": "קואסי קואדיו",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zkjyeht8lb0748lsuw59",
@@ -1884,7 +1926,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkl5ehtolb077u8e40r6",
@@ -1895,7 +1940,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkkyehtklb076ilrkvyq",
@@ -1906,7 +1954,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsba50zdl3ufkw06gfxwjjvb",
@@ -1917,7 +1968,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkisehsilb07gf255ipb",
@@ -1928,7 +1982,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 14
     },
     {
       "player_id": "cmr49znh600knp407nd15qjzc",
@@ -1939,7 +1996,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zk4rehl8lb07j8mhp54v",
@@ -1950,7 +2010,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zkjfehswlb07ev6uwe9f",
@@ -1961,7 +2024,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zjl3ehb6lb07okb2j51y",
@@ -1972,18 +2038,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsba50ypl3u9kw0639v71mt4",
-      "name": "Tedros Demelash",
-      "name_he": "טדרוס דמלש",
-      "club_id": "cmri8zijfegzulb07sw5dhx0h",
-      "club": "Hapoel Petah Tikva",
-      "club_he": "הפועל פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zkilehselb074usaazh8",
@@ -1994,18 +2052,10 @@
       "club_he": "הפועל פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl185t7ou1ny0771emp90m",
-      "name": "Amit Tzur",
-      "name_he": "עמית צור",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zmc2ei8dlb07f5vd9grs",
@@ -2016,7 +2066,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zmr0eicdlb07xxmviftw",
@@ -2027,7 +2080,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 2
     },
     {
       "player_id": "cmrikyw6af9jfs107usf7vvsj",
@@ -2038,7 +2094,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 8
     },
     {
       "player_id": "cmr7upebf8wanrx0691cb4r6u",
@@ -2049,7 +2108,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmsfl185d7otzny07q7sp7r2r",
@@ -2060,7 +2122,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk5cehlklb07t1v2u2aq",
@@ -2071,7 +2136,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmr7wu3ph9m13rx063xnnptbm",
@@ -2082,7 +2150,10 @@
       "club_he": "הפועל רמת גן",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmtfaqohp5mc3o807194cb88w",
@@ -2093,18 +2164,10 @@
       "club_he": "הפועל רמת גן",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmqueic9lb073bz34kek",
-      "name": "Hod Messika",
-      "name_he": "הוד מסיקה",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 1
     },
     {
       "player_id": "cmri0h9uqc0g7lb07u95dnd4c",
@@ -2115,7 +2178,10 @@
       "club_he": "הפועל רמת גן",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 1
     },
     {
       "player_id": "cmri6vckieblylb07lma0llpb",
@@ -2126,7 +2192,10 @@
       "club_he": "הפועל רמת גן",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri0h80qbziplb07jjbd0zfn",
@@ -2137,7 +2206,10 @@
       "club_he": "הפועל רמת גן",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zkgtehrklb07wy2dir4i",
@@ -2148,29 +2220,10 @@
       "club_he": "הפועל רמת גן",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmr6eichlb079j31wkgb",
-      "name": "Omer Senior",
-      "name_he": "עומר סניור",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl187q7oujny07a2vsq7jh",
-      "name": "Sodiq Olamilekan Fatai",
-      "name_he": "סודיק אולאמילקן פטאי",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zmoheib9lb07qxwgpcyf",
@@ -2181,7 +2234,10 @@
       "club_he": "הפועל רמת גן",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsvbmn6te9wrpg07vain97pt",
@@ -2192,7 +2248,10 @@
       "club_he": "הפועל רמת גן",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmrjf0qwq940pt507rrx6u6wv",
@@ -2203,7 +2262,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zmpyeic1lb071mhrrb88",
@@ -2214,7 +2276,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmrib5xq4fomllb07y0g098t9",
@@ -2225,7 +2290,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 10
     },
     {
       "player_id": "cmsfl184z7otvny07smjilghu",
@@ -2236,7 +2304,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zkggehrclb07nzumo6yo",
@@ -2247,7 +2318,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zpeqej3xlb07vf5plljg",
@@ -2258,18 +2332,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zmp4eibllb07wa01ewbb",
-      "name": "Ollie Cohen Bergman",
-      "name_he": "אולי כהן ברגמן",
-      "club_id": "cmri8zkvkehv2lb0739gzhh3d",
-      "club": "Hapoel Ramat Gan",
-      "club_he": "הפועל רמת גן",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 8
     },
     {
       "player_id": "cmrib682vfsmslb07kifypp1q",
@@ -2280,7 +2346,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmr7m5f5v5hddrx06k3fma41j",
@@ -2291,7 +2360,10 @@
       "club_he": "הפועל רמת גן",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h9u9c0fxlb071ogephnc",
@@ -2302,7 +2374,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri0h9vqc0gllb073ip4ab87",
@@ -2313,7 +2388,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 4
     },
     {
       "player_id": "cmri0h9vwc0gplb070qcuvmqx",
@@ -2324,7 +2402,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri0h9ufc0g1lb076l8htit8",
@@ -2335,18 +2416,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h9v5c0ghlb07ts8oy01u",
-      "name": "Gyorgei Kopraba",
-      "name_he": "גיורגי קופראבה",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7ob6846stgrx06w9guiven",
@@ -2357,18 +2430,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h9unc0g5lb07urjg6u2a",
-      "name": "Ofer Gelbard",
-      "name_he": "עופר גלברד",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmri0h9wuc0h9lb07uh2vh0z3",
@@ -2379,7 +2444,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 3
     },
     {
       "player_id": "cmri0h9xpc0hrlb07b59d60lk",
@@ -2390,7 +2458,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 1
     },
     {
       "player_id": "cmr7qexpz7561rx063k74syws",
@@ -2401,18 +2472,10 @@
       "club_he": "הפועל תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h9u2c0ftlb074z0mtozm",
-      "name": "Yishay Brosh",
-      "name_he": "ישי ברוש",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 11
     },
     {
       "player_id": "cmri0h9uec0fzlb0793pybj58",
@@ -2423,7 +2486,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmrib6881fspglb070d2abjxr",
@@ -2434,7 +2500,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 11
     },
     {
       "player_id": "cmri0h9v3c0gflb07mjcxwrhf",
@@ -2445,7 +2514,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 7
     },
     {
       "player_id": "cmri0h9u7c0fvlb07i27t4h5w",
@@ -2456,7 +2528,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmri0h9wec0gzlb070p12i7qs",
@@ -2467,7 +2542,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 1
     },
     {
       "player_id": "cmri0gu2zbu70lb076dxdekys",
@@ -2478,7 +2556,10 @@
       "club_he": "הפועל תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 8
     },
     {
       "player_id": "cmri0h9twc0fplb07s3xa0ffb",
@@ -2489,18 +2570,10 @@
       "club_he": "הפועל תל אביב",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtyvhu774shgpf07l962208v",
-      "name": "Assaf Tzur",
-      "name_he": "אסף צור",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri0h9trc0fllb07odmgakkm",
@@ -2511,51 +2584,10 @@
       "club_he": "הפועל תל אביב",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtyvhufc4uhppf07mq1wipyh",
-      "name": "Emilijus Zubas",
-      "name_he": "אמיליוס זובאס",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zn8deihnlb07uevn9l9p",
-      "name": "Roy Baranes",
-      "name_he": "רועי ברנס",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri0h9tlc0fhlb07izzhjxgk",
-      "name": "Shon Ben Nesher",
-      "name_he": "שון בן נשר",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl1ch87p9bny079zr2lyg3",
-      "name": "Yanal Bazdog",
-      "name_he": "ינאל בזדוג",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h9u1c0frlb07l1ve0wjo",
@@ -2566,7 +2598,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 2
     },
     {
       "player_id": "cmri0gy4nbwamlb07714rx8zo",
@@ -2577,7 +2612,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 11
     },
     {
       "player_id": "cmri0h9xwc0hvlb075zsl0o42",
@@ -2588,7 +2626,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri0h9xcc0hjlb07ysdmrz8w",
@@ -2599,7 +2640,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 13
     },
     {
       "player_id": "cmri0h9tmc0fjlb070c37fg78",
@@ -2610,18 +2654,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5pnpamqukw06z3fq7kan",
-      "name": "Yonatan Farber",
-      "name_he": "יונתן פרבר",
-      "club_id": "cmri0gzprbwt9lb07z57wk308",
-      "club": "Hapoel Tel Aviv",
-      "club_he": "הפועל תל אביב",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zjxnehhulb07frz7c76z",
@@ -2632,7 +2668,10 @@
       "club_he": "הפועל תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk95ehnolb07cjncis0e",
@@ -2643,7 +2682,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk8rehnglb075idybqk1",
@@ -2654,18 +2696,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk9pehnslb07ct6sycnf",
-      "name": "Harel Goldenberg",
-      "name_he": "הראל גולדנברג",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zkavehoilb078wksy6uk",
@@ -2676,7 +2710,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zkafeho8lb07is96faga",
@@ -2687,7 +2724,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zka2eho0lb07buajhtjf",
@@ -2698,7 +2738,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zk8behn6lb07uwbnxinx",
@@ -2709,7 +2752,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zk8oehnelb07aypngg8d",
@@ -2720,7 +2766,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsfl1aem7p2fny0741ln6rzg",
@@ -2731,7 +2780,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmsfl1a7b7p1zny07almprma0",
@@ -2742,7 +2794,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zk9wehnwlb07wwoqgea8",
@@ -2753,18 +2808,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmvxbhk7423o6p707nxfk1kh8",
-      "name": "Yoav Karadi",
-      "name_he": "יואב קרדי",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7oa4a26gtkrx06opqesog0",
@@ -2775,7 +2822,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsfl1ac97p2bny07m3j9qz4b",
@@ -2786,7 +2836,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk92ehnmlb07yezmugka",
@@ -2797,7 +2850,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zkaoehoelb07kjo14lld",
@@ -2808,7 +2864,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjntehcslb071amwn4ay",
@@ -2819,18 +2878,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zka5eho2lb07pbb04ahd",
-      "name": "Ori Shnaper",
-      "name_he": "אורי שנפר",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 7
     },
     {
       "player_id": "cmri8zk7wehmylb07hjgo45hs",
@@ -2841,18 +2892,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk84ehn2lb07v8w6lhk3",
-      "name": "Matan Zalmanovich",
-      "name_he": "מתן זלמנוביץ'",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsfl1a0f7p17ny07hq3u62to",
@@ -2863,40 +2906,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsfl1a057p15ny074sokqepg",
-      "name": "Ofri Boaron",
-      "name_he": "עופרי בוארון",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk7tehmwlb070eleryce",
-      "name": "Roy Shedo",
-      "name_he": "רועי שדו",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmujbiwtmwha2pv07fz73026j",
-      "name": "Tomer Alon",
-      "name_he": "תומר אלון",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7uphv68xhzrx06z8t77uoz",
@@ -2907,7 +2920,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zk8yehnklb07tjtrdfqb",
@@ -2918,18 +2934,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk86ehn4lb07a4d5vd30",
-      "name": "Aviv Avraham",
-      "name_he": "אביב אברהם",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 12
     },
     {
       "player_id": "cmsfl1aa77p27ny07z9as3z40",
@@ -2940,7 +2948,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zmpieibrlb07je499yf3",
@@ -2951,7 +2962,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 1
     },
     {
       "player_id": "cmsfl1a2p7p1fny07bwp4f8w3",
@@ -2962,18 +2976,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk7zehn0lb07pqtgj48d",
-      "name": "Yaw Ackah",
-      "name_he": "יאו אקה",
-      "club_id": "cmri8zijmeh00lb07mpxotq0q",
-      "club": "Ironi Kiryat Shmona",
-      "club_he": "עירוני קריית שמונה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zk8fehn8lb07oa4yavfp",
@@ -2984,7 +2990,10 @@
       "club_he": "עירוני קריית שמונה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk4oehl6lb07w87ceujz",
@@ -2995,18 +3004,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk38ehkklb07bvki744l",
-      "name": "Eli Balilti",
-      "name_he": "אלי בלילתי",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zoubeiv5lb07rcoek2z6",
@@ -3017,7 +3018,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 2
     },
     {
       "player_id": "cmsba50oul3sfkw06ra129fs0",
@@ -3028,18 +3032,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmmlwe9t9pg07h03obv8q",
-      "name": "Itamar Guetta",
-      "name_he": "איתמר גואטה",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zk3nehkslb073x0f3cqa",
@@ -3050,7 +3046,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zk2zehkglb07181iyzal",
@@ -3061,7 +3060,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmsvbmmm1e9tbpg07lb64nxoh",
@@ -3072,7 +3074,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk52ehlelb072wnydo2x",
@@ -3083,18 +3088,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zk49ehkylb07fgiesbs6",
-      "name": "Yehonatan Hasson",
-      "name_he": "יהונתן חסון",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmtfaqnxk5m2jo807lxpad5eh",
@@ -3105,7 +3102,10 @@
       "club_he": "עירוני טבריה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zk65ehm4lb07u28ulqkk",
@@ -3116,7 +3116,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk1rehjqlb07n9dj7475",
@@ -3127,7 +3130,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 5
     },
     {
       "player_id": "cmu3pvims59jeob070gyfbloa",
@@ -3138,7 +3144,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zn9deii7lb07wjtoedpy",
@@ -3149,7 +3158,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 6
     },
     {
       "player_id": "cmrjf0qy39418t5072senhpy9",
@@ -3160,7 +3172,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 12
     },
     {
       "player_id": "cmsba50q6l3srkw06asopfdpo",
@@ -3171,7 +3186,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zjkwehb2lb07mnrrsys5",
@@ -3182,7 +3200,10 @@
       "club_he": "עירוני טבריה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 1
     },
     {
       "player_id": "cmri0h9tbc0fflb07vy2c574p",
@@ -3193,7 +3214,10 @@
       "club_he": "עירוני טבריה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk2behk2lb072tk7fu7f",
@@ -3204,18 +3228,10 @@
       "club_he": "עירוני טבריה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmmile9shpg07fjqs7val",
-      "name": "Amit Sara",
-      "name_he": "עמית שרה",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkizehsmlb07b6f5zdi2",
@@ -3226,7 +3242,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 5
     },
     {
       "player_id": "cmrikzxtkfmpws107gd7wepu8",
@@ -3237,7 +3256,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 1
     },
     {
       "player_id": "cmr7qeg966yx0rx063aldz232",
@@ -3248,7 +3270,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 12
     },
     {
       "player_id": "cmri8zk2oehkalb07p21f3mhk",
@@ -3259,7 +3284,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zk05ehj0lb075twy9dis",
@@ -3270,7 +3298,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 10
     },
     {
       "player_id": "cmtyvhj1l273upf07xfvn0nhi",
@@ -3281,18 +3312,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmmj5e9slpg0718vx17yu",
-      "name": "Roee Shahar",
-      "name_he": "רועי שחר",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmtyvhpi23vxlpf0774e2buxq",
@@ -3303,18 +3326,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmmkoe9svpg07bbtucu4z",
-      "name": "Yarin Shyovitz",
-      "name_he": "ירין שיוביץ'",
-      "club_id": "cmri8zijneh01lb07dkj4w79n",
-      "club": "Ironi Tiberias",
-      "club_he": "עירוני טבריה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zk32ehkilb074gmmxbjr",
@@ -3325,29 +3340,10 @@
       "club_he": "עירוני טבריה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjmaehc2lb07v2m889us",
-      "name": "Eylon Baruch",
-      "name_he": "איילון ברוך",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmnkee9yrpg07zau02zd9",
-      "name": "Gaist Arad",
-      "name_he": "ארד גייסט",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjrbehemlb07as6zzde6",
@@ -3358,7 +3354,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmr7hvlq842dsrx06nzuid47s",
@@ -3369,7 +3368,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zjp0ehdilb07uud8ci8e",
@@ -3380,7 +3382,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zjo3ehcylb07wp4uu28h",
@@ -3391,18 +3396,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjmnehcalb07l84cj2zz",
-      "name": "Pierre Cornud",
-      "name_he": "פייר קורנו",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 3
     },
     {
       "player_id": "cmr7fpui22x79rx06p7zzdpp1",
@@ -3413,7 +3410,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0ezseb6zylb07cnmhn806",
@@ -3424,18 +3424,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjnrehcqlb07dhld2hyz",
-      "name": "Yinon Faingezicht",
-      "name_he": "ינון פיינגזיכט",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 11
     },
     {
       "player_id": "cmri8zjpeehdqlb07pawp0pv3",
@@ -3446,7 +3438,10 @@
       "club_he": "מכבי חיפה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjo8ehd0lb070lgfqal5",
@@ -3457,7 +3452,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7m6gtf5ucwrx06o7fhuzuy",
@@ -3468,7 +3466,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zjmiehc8lb07dsars4qx",
@@ -3479,7 +3480,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjnkehcmlb07mwi63uww",
@@ -3490,18 +3494,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjmhehc6lb07qaplh747",
-      "name": "Liam Lusky",
-      "name_he": "ליאם לוסקי",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 4
     },
     {
       "player_id": "cmri0f0djb7b4lb07rod7o4wg",
@@ -3512,7 +3508,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zk9uehnulb07bxhx7sdd",
@@ -3523,7 +3522,10 @@
       "club_he": "מכבי חיפה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 2
     },
     {
       "player_id": "cmri2keyecannlb07gaa1jk0x",
@@ -3534,18 +3536,10 @@
       "club_he": "מכבי חיפה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmtfaqmcg5lj4o807ba21wtjw",
-      "name": "Mark Golenkov",
-      "name_he": "מארק גולנקוב",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkd7ehpmlb07bxej78fh",
@@ -3556,29 +3550,10 @@
       "club_he": "מכבי חיפה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjm6ehc0lb077ovbj4gj",
-      "name": "Royie Fucs",
-      "name_he": "רועי פוקס",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjluehbslb07tzt1liyj",
-      "name": "Sharif Kaiuf",
-      "name_he": "שריף כיוף",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zjrveheylb07q9dh6eco",
@@ -3589,7 +3564,10 @@
       "club_he": "מכבי חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 12
     },
     {
       "player_id": "cmri91741f2qxlb0718fgerfn",
@@ -3600,29 +3578,10 @@
       "club_he": "מכבי חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjrpeheulb07516fmdjn",
-      "name": "Daniel Darzi",
-      "name_he": "דניאל דרזי",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri2kezscao9lb07z12moerq",
-      "name": "Elad Amir",
-      "name_he": "אלעד אמיר",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zjn2ehcklb07lzx4s2oy",
@@ -3633,18 +3592,10 @@
       "club_he": "מכבי חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjmdehc4lb077ssbk8gp",
-      "name": "Itay Solomon",
-      "name_he": "איתי סולומון",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjmvehcglb07ooym3txc",
@@ -3655,18 +3606,10 @@
       "club_he": "מכבי חיפה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zjlwehbulb078hn18zbu",
-      "name": "Michael Ohana",
-      "name_he": "מיכאל אוחנה",
-      "club_id": "cmri8ziivegznlb07dc9yhsib",
-      "club": "Maccabi Haifa",
-      "club_he": "מכבי חיפה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zjzzehiylb073y530998",
@@ -3677,7 +3620,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cms1b5oufamj8kw06n7guawf6",
@@ -3688,18 +3634,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zkdwehq0lb07eqf16h96",
-      "name": "Amit Gertel",
-      "name_he": "עמית גרטל",
-      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
-      "club": "Maccabi Netanya",
-      "club_he": "מכבי נתניה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zkebehqalb07g1jfz8hk",
@@ -3710,7 +3648,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 8
     },
     {
       "player_id": "cmri8zkemehqglb07oxc736qq",
@@ -3721,7 +3662,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0h8ttbzwvlb07usa5gsve",
@@ -3732,18 +3676,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zkdkehpulb07ehmao4e2",
-      "name": "Itay Ben Shabat",
-      "name_he": "איתי בן שבת",
-      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
-      "club": "Maccabi Netanya",
-      "club_he": "מכבי נתניה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zke3ehq4lb07qw83a14g",
@@ -3754,7 +3690,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 5
     },
     {
       "player_id": "cmr7be7vv0rzcrx068t5kq7ae",
@@ -3765,7 +3704,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 8
     },
     {
       "player_id": "cmtfaqn2m5ltio807bcca0i8c",
@@ -3776,7 +3718,10 @@
       "club_he": "מכבי נתניה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkeuehqmlb07c3ub37g3",
@@ -3787,7 +3732,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkfeehqolb07gib27bm7",
@@ -3798,7 +3746,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zjohehd6lb07miud9xeq",
@@ -3809,7 +3760,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 4
     },
     {
       "player_id": "cmri0h8w4bzxzlb071f19ap6e",
@@ -3820,7 +3774,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 1
     },
     {
       "player_id": "cms1b5l5jam7gkw06e22goc3n",
@@ -3831,7 +3788,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7wu7ro9ns1rx06ixhmuxqi",
@@ -3842,18 +3802,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmrib5ixifj4clb07bxnem5dh",
-      "name": "Isaac Tshibangu",
-      "name_he": "אייזק צ'יבאנגו",
-      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
-      "club": "Maccabi Netanya",
-      "club_he": "מכבי נתניה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zkg0ehr2lb070jqplsca",
@@ -3864,7 +3816,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkflehqslb075ckbcwoa",
@@ -3875,7 +3830,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmsvbmjm1e9afpg075h0ah2la",
@@ -3886,7 +3844,10 @@
       "club_he": "מכבי נתניה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkd1ehpilb07m87qlxzz",
@@ -3897,7 +3858,10 @@
       "club_he": "מכבי נתניה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkcvehpelb07stttkbct",
@@ -3908,7 +3872,10 @@
       "club_he": "מכבי נתניה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7upf3r8wl1rx06bcxjshts",
@@ -3919,7 +3886,10 @@
       "club_he": "מכבי נתניה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri8zkgeehralb07gysbzuvp",
@@ -3930,7 +3900,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cmri8zkfuehqylb07ps4ucs7b",
@@ -3941,18 +3914,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zkesehqklb07xskg88xq",
-      "name": "Daniel Atlan",
-      "name_he": "דניאל אטלן",
-      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
-      "club": "Maccabi Netanya",
-      "club_he": "מכבי נתניה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 12
     },
     {
       "player_id": "cmri0gq03bspslb07222hlmgq",
@@ -3963,18 +3928,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5ot6amiukw06du5i15w2",
-      "name": "Itay Mehager",
-      "name_he": "איתי מהגר",
-      "club_id": "cmri8zijqeh04lb07xvl1wxoo",
-      "club": "Maccabi Netanya",
-      "club_he": "מכבי נתניה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 6
     },
     {
       "player_id": "cmu2aftdm3ac5ob0773nm46nf",
@@ -3985,7 +3942,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkg3ehr4lb07jsm4ngpo",
@@ -3996,7 +3956,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 8
     },
     {
       "player_id": "cms1b5otjamiykw06zchz9u5i",
@@ -4007,7 +3970,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 6
     },
     {
       "player_id": "cmri8zkeaehq8lb07fnsyyft2",
@@ -4018,7 +3984,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zkfrehqwlb07m5izi8nt",
@@ -4029,18 +3998,10 @@
       "club_he": "מכבי נתניה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmjg8e99rpg07v4q90kte",
-      "name": "Amos Dezent",
-      "name_he": "עמוס דזנט",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "DEF",
-      "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zoukeiv9lb07e7i45hnk",
@@ -4051,7 +4012,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 13
     },
     {
       "player_id": "cmsvbmjffe99lpg07h8ymh6zy",
@@ -4062,7 +4026,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmsvbmjh0e99xpg077udslqlz",
@@ -4073,7 +4040,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmr7o9kgv69xbrx06qog51wrn",
@@ -4084,7 +4054,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 9
     },
     {
       "player_id": "cmsvbmjfpe99npg07ktp2lybl",
@@ -4095,7 +4068,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zou3eiv1lb07frhcqr4k",
@@ -4106,7 +4082,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zmqneic5lb07ilhhjlg2",
@@ -4117,7 +4096,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 5,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zodyeiq4lb07myw6bdcv",
@@ -4128,7 +4110,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 6,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8znkaeinllb07gnl7n9l6",
@@ -4139,7 +4124,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 1
     },
     {
       "player_id": "cmri8zov8eivnlb07mdjd19zr",
@@ -4150,7 +4138,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmrikzxwhfmr6s107q95l0one",
@@ -4161,18 +4152,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zougeiv7lb079xiyjzqf",
-      "name": "Idan Dahan",
-      "name_he": "עידן דהן",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zou7eiv3lb07yh8fj3ww",
@@ -4183,7 +4166,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 11
     },
     {
       "player_id": "cmri8zkivehsklb07o9x45bf7",
@@ -4194,7 +4180,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 8,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zov2eivjlb07v8bj9ovq",
@@ -4205,7 +4194,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 11
     },
     {
       "player_id": "cmtfaqo4g5m5vo807p0v38vzi",
@@ -4216,18 +4208,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zouueivflb07rhbccpv2",
-      "name": "Yuval Kretzo",
-      "name_he": "יובל קרצו",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "FWD",
-      "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmsvbmjc0e98vpg072un3yjv7",
@@ -4238,7 +4222,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 7
     },
     {
       "player_id": "cmsvbmjcoe993pg07c66r21fc",
@@ -4249,18 +4236,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zovneivtlb07jbtufzwn",
-      "name": "Eyal Golasa",
-      "name_he": "אייל גולסה",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 1,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zoumeivblb077vbga0yw",
@@ -4271,7 +4250,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zk2kehk8lb07rst5qorg",
@@ -4282,7 +4264,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 4
     },
     {
       "player_id": "cmsvbmjene99fpg07zxxe3e17",
@@ -4293,18 +4278,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zoveeivplb07sk6k3yc0",
-      "name": "Idan Vered",
-      "name_he": "עידן ורד",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zouseivdlb07x959qwrn",
@@ -4315,29 +4292,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmje2e99bpg07y2wk6e6c",
-      "name": "Noam Shemesh",
-      "name_he": "נועם שמש",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmri8zouzeivhlb077998f82b",
-      "name": "Tamir Glezer",
-      "name_he": "תמיר גלזר",
-      "club_id": "cmri8zkvtehvalb07rhrw3xi7",
-      "club": "Maccabi Petah Tikva",
-      "club_he": "מכבי פתח תקווה",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 12
     },
     {
       "player_id": "cmtfaqo5j5m69o807covpapsi",
@@ -4348,7 +4306,10 @@
       "club_he": "מכבי פתח תקווה",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 2,
+      "season_starts": 2
     },
     {
       "player_id": "cmri8zjcyeh9mlb07i18obd5u",
@@ -4359,7 +4320,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 9,
+      "season_starts": 5
     },
     {
       "player_id": "cmrib4n6zf7l9lb07gjqiyc24",
@@ -4370,7 +4334,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 13,
+      "season_starts": 13
     },
     {
       "player_id": "cmri8zjeieh9ulb07h2939cj4",
@@ -4381,7 +4348,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 10
     },
     {
       "player_id": "cmtyvhrih4bx4pf07q741oknq",
@@ -4392,7 +4362,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjareh96lb07x5sotq3l",
@@ -4403,7 +4376,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 14
     },
     {
       "player_id": "cms1b5ktqam5wkw06c8s1uz77",
@@ -4414,7 +4390,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri8zjcoeh9ilb078udnqoh4",
@@ -4425,7 +4404,10 @@
       "club_he": "מכבי תל אביב",
       "position": "DEF",
       "price_millions": 8,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 2
     },
     {
       "player_id": "cmrib667zfrn8lb07orae20em",
@@ -4436,7 +4418,10 @@
       "club_he": "מכבי תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 12
     },
     {
       "player_id": "cmrib5vl0fnlrlb07pjrark96",
@@ -4447,7 +4432,10 @@
       "club_he": "מכבי תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 4
     },
     {
       "player_id": "cmri8zjb0eh98lb07dj6q0a5z",
@@ -4458,7 +4446,10 @@
       "club_he": "מכבי תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 3,
+      "season_starts": 0
     },
     {
       "player_id": "cmr7fpugb2x6jrx06czzl13nf",
@@ -4469,7 +4460,10 @@
       "club_he": "מכבי תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 14,
+      "season_starts": 10
     },
     {
       "player_id": "cmri8zja6eh8ylb07wvzytt85",
@@ -4480,18 +4474,10 @@
       "club_he": "מכבי תל אביב",
       "position": "FWD",
       "price_millions": 10,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cmsvbmiese92npg0788jr0aol",
-      "name": "Idan Trau",
-      "name_he": "עידן טראו",
-      "club_id": "cmri8ziijegzhlb073gyg77r4",
-      "club": "Maccabi Tel Aviv",
-      "club_he": "מכבי תל אביב",
-      "position": "GK",
-      "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 9
     },
     {
       "player_id": "cmri8zj93eh8qlb0704uvnnsi",
@@ -4502,7 +4488,10 @@
       "club_he": "מכבי תל אביב",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 4,
+      "season_starts": 3
     },
     {
       "player_id": "cmri8zjbxeh9glb07v1ol6bvj",
@@ -4513,7 +4502,10 @@
       "club_he": "מכבי תל אביב",
       "position": "GK",
       "price_millions": 6,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0gqucbt4elb07ae4zjk9n",
@@ -4524,7 +4516,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 7,
+      "season_starts": 0
     },
     {
       "player_id": "cmri0gu2qbu6ulb07b97d7akd",
@@ -4535,18 +4530,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
-    },
-    {
-      "player_id": "cms1b5ksbam5okw06x1jvyzkz",
-      "name": "Eran Ginat",
-      "name_he": "ערן גינת",
-      "club_id": "cmri8ziijegzhlb073gyg77r4",
-      "club": "Maccabi Tel Aviv",
-      "club_he": "מכבי תל אביב",
-      "position": "MID",
-      "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 15,
+      "season_starts": 15
     },
     {
       "player_id": "cmri0gpmcbsj2lb0751pkiokj",
@@ -4557,7 +4544,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 11
     },
     {
       "player_id": "cmr7fpuh22x6vrx06f8802adu",
@@ -4568,7 +4558,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 11,
+      "season_starts": 2
     },
     {
       "player_id": "cmr7dj5sr1h7wrx06l4kckhpd",
@@ -4579,7 +4572,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 12,
+      "season_starts": 12
     },
     {
       "player_id": "cmri0gu2kbu6slb074g6zsbf6",
@@ -4590,7 +4586,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "played",
+      "season_appearances": 10,
+      "season_starts": 5
     },
     {
       "player_id": "cmri8zjfpeh9wlb0721e9gkic",
@@ -4601,7 +4600,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     },
     {
       "player_id": "cmtyvhl0u2rxvpf07uttwqyxt",
@@ -4612,7 +4614,10 @@
       "club_he": "מכבי תל אביב",
       "position": "MID",
       "price_millions": 9,
-      "squad_status": "active"
+      "squad_status": "active",
+      "season_activity": "bench_only",
+      "season_appearances": 0,
+      "season_starts": 0
     }
   ],
   "club_reference_round": "14",

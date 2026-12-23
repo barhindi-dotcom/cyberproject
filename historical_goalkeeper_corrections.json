@@ -7,10 +7,281 @@
   "sources": [
     "https://www.football.org.il/en/leagues/games/game/?game_id=1120599&season_id=-1",
     "https://www.playmakerstats.com/match/2026-10-10-hapoel-petah-tikva-maccabi-netanya/12255681",
-    "https://betinsider.tips/scores/match/1555516-hapoel-petah-tikva-maccabi-netanya"
+    "https://betinsider.tips/scores/match/1555516-hapoel-petah-tikva-maccabi-netanya",
+    "https://playerstats.football/fixture/hapoel-petah-tikva/maccabi-netanya/2026-10-10",
+    "https://www.soccermag.com/match/hapoel-petah-tikva-vs-maccabi-netanya-2026-10-10/"
   ],
   "goalkeepers": {
-    "988242": {"saves": 0, "goalsConceded": 1, "penaltySave": 0},
-    "864811": {"saves": 4, "goalsConceded": 1, "penaltySave": 0}
-  }
+    "988242": {
+      "saves": 0,
+      "goalsConceded": 1,
+      "penaltySave": 0
+    },
+    "864811": {
+      "saves": 4,
+      "goalsConceded": 1,
+      "penaltySave": 0
+    }
+  },
+  "player_statistics": {
+    "357790": {
+      "keyPass": 0,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "802466": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "849788": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "864811": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "865304": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "877409": {
+      "keyPass": 2,
+      "totalShots": 1,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "889680": {
+      "keyPass": 1,
+      "totalShots": 1,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 2,
+      "wasFouled": 0
+    },
+    "937621": {
+      "keyPass": 0,
+      "totalShots": 1,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 2,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "965235": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 2,
+      "fouls": 2,
+      "wasFouled": 2
+    },
+    "971462": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 1
+    },
+    "981414": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "981695": {
+      "keyPass": 2,
+      "totalShots": 1,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 1
+    },
+    "988242": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "989070": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 3,
+      "wasFouled": 3
+    },
+    "1029589": {
+      "keyPass": 1,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "1033811": {
+      "keyPass": 1,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 1,
+      "fouls": 2,
+      "wasFouled": 0
+    },
+    "1066389": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "1135920": {
+      "keyPass": 0,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 1,
+      "fouls": 2,
+      "wasFouled": 0
+    },
+    "1137573": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 4,
+      "fouls": 2,
+      "wasFouled": 0
+    },
+    "1151076": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 0,
+      "wasFouled": 1
+    },
+    "1158555": {
+      "keyPass": 0,
+      "totalShots": 1,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 0,
+      "wasFouled": 0
+    },
+    "1393842": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 2,
+      "fouls": 2,
+      "wasFouled": 3
+    },
+    "1464519": {
+      "keyPass": 0,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 2,
+      "fouls": 3,
+      "wasFouled": 4
+    },
+    "1512412": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 1,
+      "wasFouled": 2
+    },
+    "1822429": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 0,
+      "wasFouled": 1
+    },
+    "1929806": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 0,
+      "wasFouled": 4
+    },
+    "1990883": {
+      "keyPass": 1,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 1,
+      "fouls": 1,
+      "wasFouled": 0
+    },
+    "2199109": {
+      "keyPass": 0,
+      "totalShots": 2,
+      "onTargetScoringAttempt": 1,
+      "totalTackle": 0,
+      "fouls": 2,
+      "wasFouled": 3
+    },
+    "2228155": {
+      "keyPass": 0,
+      "totalShots": 0,
+      "onTargetScoringAttempt": 0,
+      "totalTackle": 0,
+      "fouls": 1,
+      "wasFouled": 0
+    }
+  },
+  "verified_field_totals": {
+    "keyPass": {
+      "home": 3,
+      "away": 10
+    },
+    "totalShots": {
+      "home": 3,
+      "away": 14
+    },
+    "onTargetScoringAttempt": {
+      "home": 1,
+      "away": 5
+    },
+    "totalTackle": {
+      "home": 10,
+      "away": 14
+    },
+    "fouls": {
+      "home": 11,
+      "away": 20
+    },
+    "wasFouled": {
+      "home": 20,
+      "away": 10
+    }
+  },
+  "source_notes": "PlayerStats provides complete positive-value player tables for key passes, shots, shots on target, tackles and fouls. SoccerMag independently reports 3/10 key passes and 10/14 tackles; shooting and foul team totals differ between providers, so individual values consistently use PlayerStats. Ratings remain SportsAPIPro."
 }

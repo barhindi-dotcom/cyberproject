@@ -5315,5 +5315,464 @@
     "removed_player_count": 35,
     "remaining_catalog_count": 417,
     "evidence": "Rechecked all available GOAL starters and substitutes (including playerKey aliases), and SportsAPIPro confirmed lineups for the three finished and one live match lacking GOAL lineups. None of the 35 IDs or matching names were listed."
+  },
+  "latest_full_season_recheck": {
+    "finished_matches": 105,
+    "lineup_and_substitution_coverage": 105,
+    "retained_count": 328,
+    "activity_counts": {
+      "played": 286,
+      "bench_only": 42
+    },
+    "removed_count": 88,
+    "removed_players": [
+      {
+        "player_id": "cmtfaqn8o5lwco807pxj72sv4",
+        "name": "Ilay Haddad",
+        "club": "Beitar Jerusalem"
+      },
+      {
+        "player_id": "cmri0gu2sbu6wlb072xgpab9w",
+        "name": "Yarden Cohen",
+        "club": "Beitar Jerusalem"
+      },
+      {
+        "player_id": "cmri0h8wcbzy5lb07wtvhj9qi",
+        "name": "Yan Shikut",
+        "club": "Beitar Jerusalem"
+      },
+      {
+        "player_id": "cmri0h8wmbzyalb078rc1lp9p",
+        "name": "Amit Korenfine",
+        "club": "Beitar Jerusalem"
+      },
+      {
+        "player_id": "cmri0h8xbbzyplb07nym2tpzb",
+        "name": "Ido Zavaro",
+        "club": "Beitar Jerusalem"
+      },
+      {
+        "player_id": "cmri8zk23ehjwlb07pxszznpr",
+        "name": "Akram Zbedat",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmtfaqnso5m05o807xaik9p7j",
+        "name": "Nasim Abu Yunes",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmri8zk0yehjilb07c5bopnqn",
+        "name": "Ibrahima Drame",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cms1b5ph8amomkw06sgph3145",
+        "name": "Shaker Abu Husein",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmtyvhh5x1pltpf071590ezzg",
+        "name": "Abdelhadi Yassin",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cms1b5pg5amoakw06jug9v66b",
+        "name": "David Ben Lulu",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmri8zjzmehiqlb071njeww0a",
+        "name": "Majid Suleiman",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmrikynycf6nts1072a6f16mk",
+        "name": "Carlitos",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmsvbmfgwe8slpg07jkrofx8e",
+        "name": "Mohamed Abu Riya",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cms1b5pfgamo4kw060z07f47l",
+        "name": "Niv Livnat",
+        "club": "Bnei Sakhnin"
+      },
+      {
+        "player_id": "cmri8zjlbehbclb07l5hxcukb",
+        "name": "Dan Biton",
+        "club": "Hapoel Be'er Sheva"
+      },
+      {
+        "player_id": "cmtyvhlkl2ycspf07huh2lrbf",
+        "name": "Lior Shugar",
+        "club": "Hapoel Be'er Sheva"
+      },
+      {
+        "player_id": "cmri8zjwsehhclb07fjg70a8l",
+        "name": "Naftali Balay",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmw7bmj539pjznp07sac2yffu",
+        "name": "Roei Zikri",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjujehgalb07w77ctmxs",
+        "name": "Roi Zikri",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjugehg8lb075d4mye0p",
+        "name": "Shay Balahssan",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjt6ehfglb07mlcndooa",
+        "name": "Ahmad Mahajne",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjtdehfklb073nv57h1f",
+        "name": "Haim Makonen",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cms1b5pelamnukw06bw39gfqc",
+        "name": "Idan Dadia",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zju3ehg0lb07v790y7kj",
+        "name": "Liran Sardal",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjwyehhflb071m9kzaft",
+        "name": "Ofek Biton",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zjxbehhmlb07tve0ukm1",
+        "name": "Ramires Bruno",
+        "club": "Hapoel Haifa"
+      },
+      {
+        "player_id": "cmri8zkhbehrulb07cu8i23ok",
+        "name": "Inon Eliyahu",
+        "club": "Hapoel Jerusalem"
+      },
+      {
+        "player_id": "cms1b5kkham4akw06faa194tj",
+        "name": "Maor Shimon",
+        "club": "Hapoel Jerusalem"
+      },
+      {
+        "player_id": "cmri8zki5ehs4lb073qvb61kg",
+        "name": "Mohamed Diab",
+        "club": "Hapoel Jerusalem"
+      },
+      {
+        "player_id": "cms1b5k3xam3akw062b1358il",
+        "name": "Guy Bar",
+        "club": "Hapoel Jerusalem"
+      },
+      {
+        "player_id": "cmsvbmky4e9hvpg07xns2cizf",
+        "name": "Okon Raymond",
+        "club": "Hapoel Jerusalem"
+      },
+      {
+        "player_id": "cmtfaqmu65lpqo807zbnzb6l5",
+        "name": "Kouassi Kouadio",
+        "club": "Hapoel Petah Tikva"
+      },
+      {
+        "player_id": "cmsba50ypl3u9kw0639v71mt4",
+        "name": "Tedros Demelash",
+        "club": "Hapoel Petah Tikva"
+      },
+      {
+        "player_id": "cmsfl185t7ou1ny0771emp90m",
+        "name": "Amit Tzur",
+        "club": "Hapoel Ramat Gan"
+      },
+      {
+        "player_id": "cmri8zmqueic9lb073bz34kek",
+        "name": "Hod Messika",
+        "club": "Hapoel Ramat Gan"
+      },
+      {
+        "player_id": "cmri8zmr6eichlb079j31wkgb",
+        "name": "Omer Senior",
+        "club": "Hapoel Ramat Gan"
+      },
+      {
+        "player_id": "cmsfl187q7oujny07a2vsq7jh",
+        "name": "Sodiq Olamilekan Fatai",
+        "club": "Hapoel Ramat Gan"
+      },
+      {
+        "player_id": "cmri8zmp4eibllb07wa01ewbb",
+        "name": "Ollie Cohen Bergman",
+        "club": "Hapoel Ramat Gan"
+      },
+      {
+        "player_id": "cmri0h9v5c0ghlb07ts8oy01u",
+        "name": "Gyorgei Kopraba",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmri0h9unc0g5lb07urjg6u2a",
+        "name": "Ofer Gelbard",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmri0h9u2c0ftlb074z0mtozm",
+        "name": "Yishay Brosh",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmtyvhufc4uhppf07mq1wipyh",
+        "name": "Emilijus Zubas",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmri8zn8deihnlb07uevn9l9p",
+        "name": "Roy Baranes",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmri0h9tlc0fhlb07izzhjxgk",
+        "name": "Shon Ben Nesher",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmsfl1ch87p9bny079zr2lyg3",
+        "name": "Yanal Bazdog",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cms1b5pnpamqukw06z3fq7kan",
+        "name": "Yonatan Farber",
+        "club": "Hapoel Tel Aviv"
+      },
+      {
+        "player_id": "cmri8zk9pehnslb07ct6sycnf",
+        "name": "Harel Goldenberg",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmvxbhk7423o6p707nxfk1kh8",
+        "name": "Yoav Karadi",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zka5eho2lb07pbb04ahd",
+        "name": "Ori Shnaper",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zk84ehn2lb07v8w6lhk3",
+        "name": "Matan Zalmanovich",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmsfl1a057p15ny074sokqepg",
+        "name": "Ofri Boaron",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zk7tehmwlb070eleryce",
+        "name": "Roy Shedo",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmujbiwtmwha2pv07fz73026j",
+        "name": "Tomer Alon",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zk86ehn4lb07a4d5vd30",
+        "name": "Aviv Avraham",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zk7zehn0lb07pqtgj48d",
+        "name": "Yaw Ackah",
+        "club": "Ironi Kiryat Shmona"
+      },
+      {
+        "player_id": "cmri8zk38ehkklb07bvki744l",
+        "name": "Eli Balilti",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmsvbmmlwe9t9pg07h03obv8q",
+        "name": "Itamar Guetta",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmri8zk49ehkylb07fgiesbs6",
+        "name": "Yehonatan Hasson",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmsvbmmile9shpg07fjqs7val",
+        "name": "Amit Sara",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmsvbmmj5e9slpg0718vx17yu",
+        "name": "Roee Shahar",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmsvbmmkoe9svpg07bbtucu4z",
+        "name": "Yarin Shyovitz",
+        "club": "Ironi Tiberias"
+      },
+      {
+        "player_id": "cmri8zjmaehc2lb07v2m889us",
+        "name": "Eylon Baruch",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmsvbmnkee9yrpg07zau02zd9",
+        "name": "Gaist Arad",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjmnehcalb07l84cj2zz",
+        "name": "Pierre Cornud",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjnrehcqlb07dhld2hyz",
+        "name": "Yinon Faingezicht",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjmhehc6lb07qaplh747",
+        "name": "Liam Lusky",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmtfaqmcg5lj4o807ba21wtjw",
+        "name": "Mark Golenkov",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjm6ehc0lb077ovbj4gj",
+        "name": "Royie Fucs",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjluehbslb07tzt1liyj",
+        "name": "Sharif Kaiuf",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjrpeheulb07516fmdjn",
+        "name": "Daniel Darzi",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri2kezscao9lb07z12moerq",
+        "name": "Elad Amir",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjmdehc4lb077ssbk8gp",
+        "name": "Itay Solomon",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zjlwehbulb078hn18zbu",
+        "name": "Michael Ohana",
+        "club": "Maccabi Haifa"
+      },
+      {
+        "player_id": "cmri8zkdwehq0lb07eqf16h96",
+        "name": "Amit Gertel",
+        "club": "Maccabi Netanya"
+      },
+      {
+        "player_id": "cmri8zkdkehpulb07ehmao4e2",
+        "name": "Itay Ben Shabat",
+        "club": "Maccabi Netanya"
+      },
+      {
+        "player_id": "cmrib5ixifj4clb07bxnem5dh",
+        "name": "Isaac Tshibangu",
+        "club": "Maccabi Netanya"
+      },
+      {
+        "player_id": "cmri8zkesehqklb07xskg88xq",
+        "name": "Daniel Atlan",
+        "club": "Maccabi Netanya"
+      },
+      {
+        "player_id": "cms1b5ot6amiukw06du5i15w2",
+        "name": "Itay Mehager",
+        "club": "Maccabi Netanya"
+      },
+      {
+        "player_id": "cmsvbmjg8e99rpg07v4q90kte",
+        "name": "Amos Dezent",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmri8zougeiv7lb079xiyjzqf",
+        "name": "Idan Dahan",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmri8zouueivflb07rhbccpv2",
+        "name": "Yuval Kretzo",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmri8zovneivtlb07jbtufzwn",
+        "name": "Eyal Golasa",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmri8zoveeivplb07sk6k3yc0",
+        "name": "Idan Vered",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmsvbmje2e99bpg07y2wk6e6c",
+        "name": "Noam Shemesh",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmri8zouzeivhlb077998f82b",
+        "name": "Tamir Glezer",
+        "club": "Maccabi Petah Tikva"
+      },
+      {
+        "player_id": "cmsvbmiese92npg0788jr0aol",
+        "name": "Idan Trau",
+        "club": "Maccabi Tel Aviv"
+      },
+      {
+        "player_id": "cms1b5ksbam5okw06x1jvyzkz",
+        "name": "Eran Ginat",
+        "club": "Maccabi Tel Aviv"
+      }
+    ],
+    "evidence": "Every completed GOAL fixture had 11 starters on each side; all substitutes and recorded substitutions checked against catalog IDs and SportsAPIPro match minutes.",
+    "duplicate_removed": {
+      "name": "Assaf Tzur",
+      "alias_id": "cmtyvhu774shgpf07l962208v",
+      "canonical_id": "cmri0h9twc0fplb07s3xa0ffb",
+      "evidence": "Same goalkeeper, club and SportsAPIPro candidate 842008; alternate GOAL ID starts once and canonical starts 14 times, matching 15 SportsAPIPro appearances."
+    }
   }
 }

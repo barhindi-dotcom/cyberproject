@@ -386,6 +386,11 @@ class Database:
                     player_details=excluded.player_details, refreshed_at=excluded.refreshed_at
             """, (season_id, match_id, goal_fixture_id, json.dumps(player_details, allow_nan=False), time()))
 
+    def has_scored_appearance(self, season, goal_player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("SELECT player_details FROM scored_fixtures WHERE season=? AND player_details IS NOT NULL", (season,))
+            return any(json.loads(row[0]).get(goal_player_id, {}).get("appeared") is True for row in rows)
+
     def pending_discipline_fixtures(self, season):
         with closing(sqlite3.connect(self.path)) as connection:
             return [row[0] for row in connection.execute("""
