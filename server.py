@@ -21,6 +21,7 @@ from security_log import SecurityLog
 from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
 from sports_fixture_fallback import SportsFixtureFallback
 from statistics_sync import StatisticsSync
+from discipline_sync import DisciplineSync
 
 
 class Server:
@@ -380,11 +381,24 @@ class Server:
         except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
             print("Statistics synchronization could not be initialized.", flush=True)
             return
+        discipline = None
+        discipline_retry = {}
         while True:
             try:
                 result = sync.step()
                 if result == "rate_limited":
                     print("Statistics synchronization paused by provider quota.", flush=True)
+                pending = self.database.pending_discipline_fixtures(self.season)
+                ready = next((fixture for fixture in pending if discipline_retry.get(fixture, 0) <= monotonic()), None)
+                if ready is not None:
+                    try:
+                        if discipline is None:
+                            discipline = DisciplineSync(self.database, FootballAPI(), self.sports_api,
+                                                        self.season, self.round_schedule.league_id)
+                        discipline.refresh(ready)
+                        discipline_retry.pop(ready, None)
+                    except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
+                        discipline_retry[ready] = monotonic() + 3600
             except sqlite3.Error:
                 print("Statistics synchronization will retry.", flush=True)
             sleep(12)

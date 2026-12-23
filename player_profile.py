@@ -1,5 +1,8 @@
 """Fields shown in a player profile and a bounded response from the local cache."""
 
+import json
+from pathlib import Path
+
 STAT_GROUPS = (
     ("הופעות ודירוג", (("appearances", "הופעות"), ("matchesStarted", "פתיחות בהרכב"),
                        ("minutesPlayed", "דקות משחק"), ("rating", "ציון ממוצע"),
@@ -43,7 +46,16 @@ def numeric_stats(stats, fields):
 
 
 def summarize_matches(matches):
-    rows = [numeric_stats(match["statistics"], (*MATCH_TO_SEASON, "rating")) for match in matches]
+    rows = []
+    for match in matches:
+        raw = match["statistics"]
+        row = numeric_stats(raw, (*MATCH_TO_SEASON, "rating"))
+        # SportsAPIPro omits zero key passes in otherwise populated passing rows.
+        if raw.get("source", "SportsAPIPro") == "SportsAPIPro" and "keyPass" not in raw and all(
+            key in row for key in ("totalPass", "accuratePass", "minutesPlayed")
+        ):
+            row["keyPass"] = 0
+        rows.append(row)
     stats = {target: sum(row[key] for row in rows) for key, target in MATCH_TO_SEASON.items()
              if all(key in row for row in rows)}
     ratings = [row["rating"] for row in rows if "rating" in row]
@@ -55,6 +67,8 @@ def summarize_matches(matches):
         stats["successfulDribblesPercentage"] = stats["successfulDribbles"] / stats["totalContest"] * 100
     if "totalDuelsWon" in stats and "duelLost" in stats and stats["totalDuelsWon"] + stats["duelLost"]:
         stats["totalDuelsWonPercentage"] = stats["totalDuelsWon"] / (stats["totalDuelsWon"] + stats["duelLost"]) * 100
+    if all("goalsConceded" in row and "minutesPlayed" in row for row in rows):
+        stats["cleanSheet"] = sum(row["minutesPlayed"] >= 60 and row["goalsConceded"] == 0 for row in rows)
     return {"appearances": len(matches), **stats}
 
 
@@ -66,6 +80,13 @@ def read_player_profile(database, season, season_id, goal_player_id, sports_play
         return profile
     snapshot = database.get_player_season_statistics(season_id, sports_player_id)
     history = database.get_player_match_statistics(season_id, sports_player_id)
+    if position == "GK":
+        correction = json.loads(Path(__file__).with_name("historical_goalkeeper_corrections.json").read_text(encoding="utf-8"))
+        if correction["season_id"] == season_id:
+            for row in history:
+                if row["match_id"] == correction["sports_match_id"] and row["statistics"].get("source") == "GOAL API":
+                    for key, value in correction["goalkeepers"].get(str(sports_player_id), {}).items():
+                        row["statistics"].setdefault(key, value)
     fields = SEASON_FIELDS if position == "GK" else SEASON_FIELDS - {key for key, _ in STAT_GROUPS[-1][1]}
     stats = numeric_stats(snapshot["statistics"], fields) if snapshot else {}
     if "penaltiesTaken" in stats and "penaltyGoals" in stats:
@@ -79,6 +100,9 @@ def read_player_profile(database, season, season_id, goal_player_id, sports_play
                        updated_at=max(row["refreshed_at"] for row in history))
     else:
         profile["status"] = "pending"
+    discipline = database.player_season_discipline(season, goal_player_id, sports_player_id)
+    if discipline is not None:
+        profile["statistics"].update(discipline)
     profile["synced_matches"] = len(history)
     profile["matches"] = [
         {"match_id": row["match_id"], "round": row["round_number"], "kickoff": row["kickoff"],

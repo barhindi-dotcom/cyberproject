@@ -201,6 +201,14 @@ class Database:
                     refreshed_at REAL NOT NULL,
                     PRIMARY KEY (season_id, match_id)
                 );
+                CREATE TABLE IF NOT EXISTS fixture_discipline (
+                    season TEXT NOT NULL,
+                    fixture_id TEXT NOT NULL,
+                    cards TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    refreshed_at REAL NOT NULL,
+                    PRIMARY KEY (season, fixture_id)
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -377,6 +385,38 @@ class Database:
                 ON CONFLICT(season_id, match_id) DO UPDATE SET goal_fixture_id=excluded.goal_fixture_id,
                     player_details=excluded.player_details, refreshed_at=excluded.refreshed_at
             """, (season_id, match_id, goal_fixture_id, json.dumps(player_details, allow_nan=False), time()))
+
+    def pending_discipline_fixtures(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [row[0] for row in connection.execute("""
+                SELECT f.fixture_id FROM scheduled_fixtures AS f LEFT JOIN fixture_discipline AS d
+                ON d.season=f.season AND d.fixture_id=f.fixture_id
+                WHERE f.season=? AND f.status='FINISHED' AND d.fixture_id IS NULL ORDER BY f.kickoff
+            """, (season,))]
+
+    def save_fixture_discipline(self, season, fixture_id, cards, source):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO fixture_discipline VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(season, fixture_id) DO UPDATE SET cards=excluded.cards,
+                    source=excluded.source, refreshed_at=excluded.refreshed_at
+            """, (season, fixture_id, json.dumps(cards, allow_nan=False), source, time()))
+
+    def player_season_discipline(self, season, goal_player_id, sports_player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT d.cards FROM scheduled_fixtures f LEFT JOIN fixture_discipline d
+                ON d.season=f.season AND d.fixture_id=f.fixture_id
+                WHERE f.season=? AND f.status='FINISHED'
+            """, (season,)).fetchall()
+        if not rows or any(row[0] is None for row in rows):
+            return None
+        yellow = red = 0
+        for row in rows:
+            cards = json.loads(row[0]); values = cards.get(goal_player_id) or cards.get(f"sports:{sports_player_id}") or (0, 0)
+            yellow += values[0]
+            red += values[1]
+        return {"yellowCards": yellow, "redCards": red}
 
     def get_player_match_statistics(self, season_id, player_id):
         with closing(sqlite3.connect(self.path)) as connection:

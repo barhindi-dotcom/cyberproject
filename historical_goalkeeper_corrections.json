@@ -1,0 +1,16 @@
+{
+  "season_id": 96740,
+  "goal_fixture_id": "cmtybzqqxp0ozlc07awzsxclu",
+  "sports_match_id": 16364252,
+  "date": "2026-10-10",
+  "match": "Hapoel Petah Tikva 1-1 Maccabi Netanya (played result)",
+  "sources": [
+    "https://www.football.org.il/en/leagues/games/game/?game_id=1120599&season_id=-1",
+    "https://www.playmakerstats.com/match/2026-10-10-hapoel-petah-tikva-maccabi-netanya/12255681",
+    "https://betinsider.tips/scores/match/1555516-hapoel-petah-tikva-maccabi-netanya"
+  ],
+  "goalkeepers": {
+    "988242": {"saves": 0, "goalsConceded": 1, "penaltySave": 0},
+    "864811": {"saves": 4, "goalsConceded": 1, "penaltySave": 0}
+  }
+}
