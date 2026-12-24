@@ -14,14 +14,24 @@ class ProfileStatisticsTests(unittest.TestCase):
             season = "2026/2027"
             db.update_transfer_windows(season, [], 0, fixtures=[
                 (f"game{number}", season, number, number * 100, "My Club", "Opponent", "FINISHED", 0, 0)
-                for number in (1, 2, 3)
+                for number in (1, 2, 3, 4)
             ])
             db.save_profile_scores("game1", {"player": {"appeared": True, "role": "starter", "minutes": 40, "total_points": -5, "red_cards": 1}})
             db.save_profile_scores("game2", {"player": {"appeared": False, "minutes": 0, "total_points": 0}})
-            chart = db.player_round_chart(season, 96740, "player", None, {"myclub"}, {})
-            self.assertEqual([(row["points"], row["minutes"]) for row in chart], [(-5, 40), (0, 0), (None, None)])
+            db.discover_statistics_matches(96740, [{"id": 456, "roundInfo": {"round": 4}, "startTimestamp": 400}], 400)
+            db.save_player_match_statistics(96740, 456, {12: {"minutesPlayed": 77}})
+            chart = db.player_round_chart(season, 96740, "player", 12, {"myclub"}, {},
+                                          {"goal_rosters": {"game3": ["another-player"]}})
+            self.assertEqual([(row["points"], row["minutes"]) for row in chart], [(-5, 40), (0, 0), (None, None), (None, None)])
             self.assertEqual(chart[0]["games"][0]["red_cards"], 1)
             self.assertEqual(chart[1]["games"][0]["role"], "bench")
+            self.assertEqual(chart[2]["games"][0]["role"], "absent")
+            self.assertEqual(chart[3]["games"][0]["role"], "missing")
+            db.save_goal_historical_match_statistics(96740, 456, "game4", {})
+            linked = db.player_round_chart(season, 96740, "player", 12, {"myclub"}, {})
+            self.assertEqual(linked[-1]["games"][0]["fixture_id"], "game4")
+            self.assertEqual(linked[-1]["minutes"], 77)
+            self.assertIsNone(linked[-1]["points"])
 
     def test_bench_only_transitions_after_first_appearance(self):
         with TemporaryDirectory() as directory:

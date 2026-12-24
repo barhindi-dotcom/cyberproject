@@ -189,16 +189,18 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         scrollbar = ctk.CTkScrollbar(panel, orientation="horizontal", command=canvas.xview)
         canvas.configure(xscrollcommand=scrollbar.set)
         detail = self.label(panel, "בחר מחזור להצגת פירוט המשחק", 13, self.MUTED, wraplength=570, justify="right")
-        roles = {"starter": "פתח בהרכב", "substitute": "נכנס כמחליף", "bench": "נשאר בספסל", "played": "שיחק"}
+        roles = {"starter": "פתח בהרכב", "substitute": "נכנס כמחליף", "bench": "נשאר בספסל", "played": "שיחק",
+                 "absent": "לא היה בסגל", "missing": "נתונים חסרים", "conflict": "נתונים סותרים"}
         events = {"goals": "שערים", "assists": "בישולים", "yellow_cards": "צהובים", "red_cards": "אדומים", "own_goals": "שערים עצמיים"}
 
         def select(row):
             lines = [f"מחזור {row['round']}"]
             for game in row['games']:
                 items = [game['opponent'], roles.get(game['role'], "השתתפות לא ידועה")]
-                for key, word in (("minutes", "דקות"), ("points", "נקודות")):
-                    value = game[key]
-                    items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
+                if game['role'] not in ('absent', 'conflict'):
+                    for key, word in (("minutes", "דקות"), ("points", "נקודות")):
+                        value = game[key]
+                        items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
                 items.extend(f"{game[key]} {label}" for key, label in events.items() if key in game)
                 lines.append(" · ".join(items))
             detail.configure(text="\n".join(lines))
@@ -232,11 +234,15 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                 x = 13 + (index + .5) * slot
                 tag = f"round{index}"
                 if value is None:
-                    canvas.create_text(x, zero-10, text='–', fill=self.MUTED, tags=tag)
+                    roles_in_round = {game['role'] for game in row['games']}
+                    symbol = '×' if roles_in_round == {'absent'} else '!' if 'conflict' in roles_in_round else '–'
+                    canvas.create_text(x, zero-10, text=symbol, fill=self.MUTED, tags=tag)
                 else:
                     height = y(value)
+                    bench = bool(row['games']) and all(game['role'] in ('bench', 'absent') for game in row['games'])
                     canvas.create_oval(x-4, height-4, x+4, height+4,
-                                       fill='#FF978A' if value < 0 else self.ACID, outline=self.PANEL, tags=tag)
+                                       fill=self.PANEL if bench else '#FF978A' if value < 0 else self.ACID,
+                                       outline=self.ACID if bench else self.PANEL, tags=tag)
                     canvas.create_text(x, y(value) + (9 if value < 0 else -9), text=str(value), fill=self.WHITE, tags=tag)
                 canvas.create_text(x, 160, text=str(row['round']), fill=self.MUTED, tags=tag)
                 canvas.tag_bind(tag, '<Button-1>', lambda _, selected=row: select(selected))
@@ -246,7 +252,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         toggle.pack(anchor="e", padx=12)
         canvas.pack(fill="x", padx=10, pady=(5, 0))
         scrollbar.pack(fill="x", padx=10)
-        self.label(panel, "מחזורים · — אין נתונים · נקודות לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
+        self.label(panel, "× מחוץ לסגל · ○ ספסל · — חסר · ! סתירה · ניקוד לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
         detail.pack(fill="x", padx=12, pady=(4, 10))
         canvas.bind("<Configure>", draw)
         canvas.after_idle(lambda: (draw(), canvas.xview_moveto(1)))

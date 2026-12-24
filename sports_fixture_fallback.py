@@ -173,6 +173,13 @@ class SportsFixtureFallback:
         for row in self.database.catalog_players(self.mapping["season"]):
             if row["sports_id"] is not None:
                 identities.setdefault(row["sports_id"], row["player_id"])
+        if self.profile_only:
+            evidence = json.loads(Path(__file__).with_name("verified_chart_identities.json").read_text(encoding="utf-8"))
+            if evidence["season"] == details["leagueYear"]:
+                for goal_id, sports_id in evidence.get("sports_player_overrides", {}).get(fixture_id, {}).items():
+                    if sports_id not in identities or identities[sports_id] == goal_id:
+                        identities = {key: value for key, value in identities.items() if value != goal_id}
+                        identities[sports_id] = goal_id
         try:
             goal_lineup = self.goal_api.fixture_lineups(fixture_id)["data"]
             observed = match_lineup_identities(goal_lineup, lineups)

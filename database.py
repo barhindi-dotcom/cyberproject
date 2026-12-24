@@ -428,34 +428,49 @@ class Database:
                     ) if key in player}
             return result
 
-    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic):
+    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None):
+        evidence = evidence or {}
         with closing(sqlite3.connect(self.path)) as connection:
             fixtures = connection.execute("""
                 SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
-                       s.player_points, s.player_details, COALESCE(p.details, g.player_details)
+                       s.player_points, s.player_details, COALESCE(p.details, g.player_details),
+                       sf.sports_match_id, sf.lineups, g.match_id, cl.lineup
                 FROM scheduled_fixtures f LEFT JOIN scored_fixtures s
                   ON s.fixture_id=f.fixture_id AND s.season=f.season
                 LEFT JOIN goal_historical_match_statistics g
                   ON g.goal_fixture_id=f.fixture_id AND g.season_id=?
                 LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
+                LEFT JOIN sports_fixture_fallback sf ON sf.fixture_id=f.fixture_id
+                LEFT JOIN catalog_lineups cl ON cl.fixture_id=f.fixture_id AND cl.season=f.season AND cl.status='FINISHED'
                 WHERE f.season=? AND f.status='FINISHED'
                 ORDER BY f.round_number, f.kickoff
             """, (season_id, season)).fetchall()
             roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
-        history = self.get_player_match_statistics(season_id, sports_id) if sports_id is not None else []
+        history = {row['match_id']: row['statistics'] for row in self.get_player_match_statistics(season_id, sports_id)} if sports_id is not None else {}
         rounds = defaultdict(list)
-        for fixture, number, kickoff, home, away, points, scored, historical in fixtures:
+        for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, historical_match, goal_lineup in fixtures:
             home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
-            detail = (json.loads(scored).get(player_id) if scored else None)
-            if detail is None and historical:
-                detail = json.loads(historical).get(player_id)
-            if detail is None and not home_club and not away_club and fixture not in basic:
+            breakdown = json.loads(scored or historical or '{}')
+            detail = breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
+            alternate = evidence.get('sports_player_overrides', {}).get(fixture, {}).get(player_id)
+            lineup = json.loads(sports_lineup) if sports_lineup else {}
+            complete_sports = lineup.get('confirmed') is True and all(
+                sum(row.get('substitute') is False for row in lineup.get(side, {}).get('players', [])) == 11
+                for side in ('home', 'away'))
+            roster = {row['player']['id']: row for side in ('home', 'away')
+                      for row in lineup[side]['players']} if complete_sports else {}
+            sports_row = roster.get(alternate or sports_id)
+            cached = {**basic.get(fixture, {}), **history.get(sports_match or historical_match, {})}
+            if sports_row:
+                cached = {**cached, **(sports_row.get('statistics') or {})}
+            if detail is None and not home_club and not away_club and not cached and sports_row is None:
                 continue
-            candidates = [row for row in history if row['round_number'] == number and kickoff is not None
-                          and row['kickoff'] is not None and abs(row['kickoff'] - kickoff) <= 600]
-            cached = basic.get(fixture, {})
-            if len(candidates) == 1:
-                cached = {**cached, **candidates[0]['statistics']}
+            goal_roster = evidence.get('goal_rosters', {}).get(fixture)
+            if goal_lineup:
+                goal = json.loads(goal_lineup)
+                if 'incomplete' not in goal and all(len(goal.get(side, {}).get('startingLineups', [])) == 11 for side in ('home', 'away')):
+                    goal_roster = {row['playerId'] for side in ('home', 'away') for group in ('startingLineups', 'substitutes')
+                                   for row in goal[side][group]}
             minutes = detail.get('minutes', cached.get('minutesPlayed')) if detail else cached.get('minutesPlayed')
             value = json.loads(points).get(player_id) if points else None
             if value is None and detail:
@@ -463,14 +478,39 @@ class Database:
             appeared = detail.get('appeared') if detail else True if minutes is not None else None
             role = ('starter' if roles[fixture] else 'substitute') if fixture in roles else (detail or {}).get('role') or (
                 'bench' if appeared is False else 'played' if appeared is True else None)
+            if not detail and sports_row:
+                if sports_row.get('substitute') is False:
+                    role = 'starter'
+                elif sports_row.get('played') is True or (minutes or 0) > 0:
+                    role = 'substitute'
+                elif sports_row.get('substitute') is True and sports_row.get('played') is False:
+                    role, minutes = 'bench', 0
+            if player_id in evidence.get('confirmed_absences', {}).get(fixture, []):
+                role, value, minutes = 'absent', None, None
+            elif (roster and sports_id is not None and goal_roster is not None and not alternate
+                  and ((player_id in goal_roster) != (sports_row is not None))):
+                role, value, minutes = 'conflict', None, None
+            if detail is None and role is None and minutes is None and value is None:
+                if roster and sports_id is not None and goal_roster is not None and player_id in goal_roster:
+                    role = 'conflict'
+                elif goal_roster is not None and player_id not in goal_roster and (not roster or sports_id is not None):
+                    role = 'absent'
+                elif len(breakdown) >= 22 and not any(row.get('source') == 'SportsAPIPro' for row in breakdown.values()) and goal_roster is None:
+                    role = 'absent'
+                else:
+                    role = 'missing'
             opponent = away if home_club else home if away_club else f'{home} – {away}'
-            events = detail or {'goals': cached.get('goals'), 'assists': cached.get('goalAssist')}
-            rounds[number].append({'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
+            events = {} if role in ('conflict', 'absent') else (detail or {'goals': cached.get('goals'), 'assists': cached.get('goalAssist')})
+            rounds[number].append({'fixture_id': fixture, 'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
                                    **{key: events[key] for key in ('goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals') if events.get(key)}})
-        return [{'round': number, 'games': games, **{
-            key: sum(game[key] for game in games) if all(game[key] is not None for game in games) else None
-            for key in ('points', 'minutes')
-        }} for number, games in sorted(rounds.items())[-40:]]
+        result = []
+        for number, games in sorted(rounds.items())[-40:]:
+            included = [game for game in games if game['role'] != 'absent']
+            result.append({'round': number, 'games': games, **{
+                key: sum(game[key] for game in included) if included and all(game[key] is not None for game in included) else None
+                for key in ('points', 'minutes')
+            }})
+        return result
 
     def pending_profile_scores(self, season):
         with closing(sqlite3.connect(self.path)) as connection:
