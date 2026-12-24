@@ -217,16 +217,26 @@ class PlayerProfileDialog(ctk.CTkToplevel):
 
             zero = y(0)
             canvas.create_line(8, zero, width - 8, zero, fill=self.MUTED)
+            previous = None
+            for index, row in enumerate(rounds):
+                value = row[metric]
+                if value is None:
+                    previous = None
+                    continue
+                point = (13 + (index + .5) * slot, y(value))
+                if previous is not None:
+                    canvas.create_line(*previous, *point, fill=self.ACID, width=2)
+                previous = point
             for index, row in enumerate(rounds):
                 value = row[metric]
                 x = 13 + (index + .5) * slot
                 tag = f"round{index}"
-                if value is not None and value != 0:
-                    canvas.create_rectangle(x-12, min(zero, y(value)), x+12, max(zero, y(value)),
-                                            fill=self.ACID if value > 0 else '#FF978A', outline='', tags=tag)
                 if value is None:
                     canvas.create_text(x, zero-10, text='–', fill=self.MUTED, tags=tag)
                 else:
+                    height = y(value)
+                    canvas.create_oval(x-4, height-4, x+4, height+4,
+                                       fill='#FF978A' if value < 0 else self.ACID, outline=self.PANEL, tags=tag)
                     canvas.create_text(x, y(value) + (9 if value < 0 else -9), text=str(value), fill=self.WHITE, tags=tag)
                 canvas.create_text(x, 160, text=str(row['round']), fill=self.MUTED, tags=tag)
                 canvas.tag_bind(tag, '<Button-1>', lambda _, selected=row: select(selected))
