@@ -16,7 +16,7 @@ from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
 from round_schedule import RoundSchedule
-from round_admin import import_fixture
+from round_admin import import_fixture, verified_fixture_scores
 from security_log import SecurityLog
 from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
 from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
@@ -400,6 +400,7 @@ class Server:
         """Import up to four newly finished matches per minute independently of scheduling."""
         retry_at = {}
         chart_retry = {}
+        chart_fallback = None
         while True:
             try:
                 pending = self.database.pending_score_fixtures(self.season)
@@ -423,9 +424,14 @@ class Server:
                                       if chart_retry.get(key, 0) <= monotonic()), None)
                 if chart_fixture is not None:
                     try:
-                        _, points = FootballAPI().fixture_scoring_data(chart_fixture)
+                        if chart_fallback is None:
+                            chart_fallback = SportsFixtureFallback(self.sports_api, self.database, FootballAPI(),
+                                                                   self.round_schedule.league_id, profile_only=True)
+                        details, points = verified_fixture_scores(chart_fallback.goal_api, chart_fixture, chart_fallback)
+                        if details.get("id") != chart_fixture or details.get("leagueYear") != self.season or details.get("leagueId") != self.round_schedule.league_id or not points:
+                            raise ValueError("Unverified chart fixture.")
                         self.database.save_profile_scores(chart_fixture, points)
-                    except (FootballAPIError, ValueError, KeyError, TypeError):
+                    except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
                         chart_retry[chart_fixture] = monotonic() + 3600
             except (FootballAPIError, sqlite3.Error):
                 pass

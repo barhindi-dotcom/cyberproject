@@ -74,9 +74,16 @@ def adapt_match(lineups, incidents, identities):
         side = "home" if row["isHome"] else "away"
         category = row.get("incidentClass")
         if kind == "substitution":
+            if (category == "injury" and row.get("injury") is True and row.get("time") == 90
+                    and not row.get("playerIn") and player_sides.get(row.get("playerOut", {}).get("id")) == side):
+                # An injury exit with no replacement at 90+ cannot change regulation minutes.
+                _clock(row)
+                continue
             substitutions.append({"team": side, "time": _clock(row),
                                   "substitutionPlayerId": f"{row['playerOut']['id']} | {row['playerIn']['id']}"})
         elif kind == "card":
+            if row.get("manager") and not row.get("player"):
+                continue
             if category not in ("yellow", "red", "yellowRed"):
                 raise MatchScoringError("Unknown SportsAPIPro card type.")
             player = row.get("player", {})
@@ -102,11 +109,12 @@ def adapt_match(lineups, incidents, identities):
 
 
 class SportsFixtureFallback:
-    def __init__(self, api, database, goal_api, league_id):
+    def __init__(self, api, database, goal_api, league_id, *, profile_only=False):
         self.api = api
         self.database = database
         self.goal_api = goal_api
         self.league_id = league_id
+        self.profile_only = profile_only
         self.mapping = json.loads(Path(__file__).with_name("sports_player_mapping.json").read_text(encoding="utf-8"))
         self.pages = {}
         self.refreshed_at = monotonic()
@@ -174,6 +182,14 @@ class SportsFixtureFallback:
             if goal_id and (sports_id not in identities or identities[sports_id] == goal_id):
                 if goal_id not in identities.values() or identities.get(sports_id) == goal_id:
                     identities[sports_id] = goal_id
+        verified_ids = set(identities.values())
+        if self.profile_only:
+            # Keep unmatched players in the match reconstruction under provider IDs.
+            # Their events can affect the match, but their points cannot enter a profile.
+            for side in ("home", "away"):
+                for row in lineups[side]["players"]:
+                    sports_id = row["player"]["id"]
+                    identities.setdefault(sports_id, f"sports:{sports_id}")
         adapted, substitutions, cards, goals = adapt_match(lineups, incidents, identities)
         scores = score_match(details, adapted, substitutions, cards, goals)
         # Cross-check the event totals against the independent player-statistics rows.
@@ -191,4 +207,4 @@ class SportsFixtureFallback:
                 row["second_yellow"] = True
         for row in scores.values():
             row["source"] = "SportsAPIPro"
-        return details, scores
+        return details, {key: row for key, row in scores.items() if key in verified_ids}

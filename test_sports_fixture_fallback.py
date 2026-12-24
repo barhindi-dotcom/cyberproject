@@ -7,7 +7,7 @@ from unittest.mock import Mock
 from database import Database
 from football_api import FootballAPIError
 from match_scoring import MatchScoringError
-from round_admin import import_fixture
+from round_admin import import_fixture, verified_fixture_scores
 from sports_fixture_fallback import SportsFixtureFallback
 
 
@@ -44,3 +44,8 @@ class SportsFixtureFallbackTests(unittest.TestCase):
             lineups["home"]["players"][0]["player"]["id"] = 999999999
             with self.assertRaisesRegex(MatchScoringError, "unverified player"):
                 import_fixture(database, goal, "fixture", "league", fallback)
+            profile_fallback = SportsFixtureFallback(sports, database, goal, "league", profile_only=True)
+            _, scores = verified_fixture_scores(goal, "fixture", profile_fallback)
+            self.assertEqual(len(scores), 21)
+            self.assertNotIn(players[0]["goal_player_id"], scores)
+            self.assertEqual(scores[players[1]["goal_player_id"]]["total_points"], 2)

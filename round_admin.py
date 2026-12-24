@@ -10,13 +10,18 @@ from sports_api_pro import SportsAPIPro, SportsAPIProError
 from sports_fixture_fallback import SportsFixtureFallback
 
 
-def import_fixture(database, api, fixture_id, league_id, fallback=None):
+def verified_fixture_scores(api, fixture_id, fallback=None):
     try:
         details, scores = api.fixture_scoring_data(fixture_id)
     except (FootballAPIError, ValueError, KeyError, TypeError):
         if fallback is None:
             raise
         details, scores = fallback.fixture_scoring_data(fixture_id)
+    return details, scores
+
+
+def import_fixture(database, api, fixture_id, league_id, fallback=None):
+    details, scores = verified_fixture_scores(api, fixture_id, fallback)
     if details.get("leagueId") != league_id:
         raise ValueError("The match does not belong to the fantasy league.")
     canonical_id = details.get("id")
