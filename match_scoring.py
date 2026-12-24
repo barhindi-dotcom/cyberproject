@@ -16,6 +16,7 @@ def score_match(details, lineups, substitutions, cards, events):
     if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
         raise MatchScoringError("Scoring requires a finished match.")
     minutes, appeared = reconstruct_participation(lineups, substitutions, cards)
+    starters = {row['playerId'] for side in ('home', 'away') for row in lineups[side]['startingLineups']}
     sides = ("home", "away")
     player_ids = {
         (side, str(row["playerKey"])): row["playerId"]
@@ -101,6 +102,7 @@ def score_match(details, lineups, substitutions, cards, events):
         totals[player] = {
             "minutes": played,
             "appeared": player in appeared,
+            "role": "starter" if player in starters else "substitute" if player in appeared else "bench",
             "yellow_cards": 0 if second_yellow else len(yellows),
             "red_cards": int(bool(reds)),
             "second_yellow": second_yellow,

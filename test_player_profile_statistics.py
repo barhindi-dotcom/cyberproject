@@ -8,6 +8,21 @@ from player_profile import read_player_profile, summarize_matches
 
 
 class ProfileStatisticsTests(unittest.TestCase):
+    def test_round_chart_distinguishes_negative_zero_and_missing(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            season = "2026/2027"
+            db.update_transfer_windows(season, [], 0, fixtures=[
+                (f"game{number}", season, number, number * 100, "My Club", "Opponent", "FINISHED", 0, 0)
+                for number in (1, 2, 3)
+            ])
+            db.save_profile_scores("game1", {"player": {"appeared": True, "role": "starter", "minutes": 40, "total_points": -5, "red_cards": 1}})
+            db.save_profile_scores("game2", {"player": {"appeared": False, "minutes": 0, "total_points": 0}})
+            chart = db.player_round_chart(season, 96740, "player", None, {"myclub"}, {})
+            self.assertEqual([(row["points"], row["minutes"]) for row in chart], [(-5, 40), (0, 0), (None, None)])
+            self.assertEqual(chart[0]["games"][0]["red_cards"], 1)
+            self.assertEqual(chart[1]["games"][0]["role"], "bench")
+
     def test_bench_only_transitions_after_first_appearance(self):
         with TemporaryDirectory() as directory:
             db = Database(Path(directory) / "test.sqlite3")

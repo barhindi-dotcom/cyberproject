@@ -12,6 +12,7 @@ from time import time
 
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
+from player_identity import normalize_name
 
 
 def hash_password(password_bytes, salt):
@@ -225,6 +226,9 @@ class Database:
                     season_id INTEGER NOT NULL, match_id INTEGER NOT NULL, lineup TEXT NOT NULL,
                     PRIMARY KEY(season_id, match_id)
                 );
+                CREATE TABLE IF NOT EXISTS profile_fixture_scores (
+                    fixture_id TEXT PRIMARY KEY, details TEXT NOT NULL
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -423,6 +427,64 @@ class Database:
                         ("own_goals", "ownGoals"), ("yellow_cards", "yellowCards"), ("red_cards", "redCards"),
                     ) if key in player}
             return result
+
+    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic):
+        with closing(sqlite3.connect(self.path)) as connection:
+            fixtures = connection.execute("""
+                SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
+                       s.player_points, s.player_details, COALESCE(p.details, g.player_details)
+                FROM scheduled_fixtures f LEFT JOIN scored_fixtures s
+                  ON s.fixture_id=f.fixture_id AND s.season=f.season
+                LEFT JOIN goal_historical_match_statistics g
+                  ON g.goal_fixture_id=f.fixture_id AND g.season_id=?
+                LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
+                WHERE f.season=? AND f.status='FINISHED'
+                ORDER BY f.round_number, f.kickoff
+            """, (season_id, season)).fetchall()
+            roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
+        history = self.get_player_match_statistics(season_id, sports_id) if sports_id is not None else []
+        rounds = defaultdict(list)
+        for fixture, number, kickoff, home, away, points, scored, historical in fixtures:
+            home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
+            detail = (json.loads(scored).get(player_id) if scored else None)
+            if detail is None and historical:
+                detail = json.loads(historical).get(player_id)
+            if detail is None and not home_club and not away_club and fixture not in basic:
+                continue
+            candidates = [row for row in history if row['round_number'] == number and kickoff is not None
+                          and row['kickoff'] is not None and abs(row['kickoff'] - kickoff) <= 600]
+            cached = basic.get(fixture, {})
+            if len(candidates) == 1:
+                cached = {**cached, **candidates[0]['statistics']}
+            minutes = detail.get('minutes', cached.get('minutesPlayed')) if detail else cached.get('minutesPlayed')
+            value = json.loads(points).get(player_id) if points else None
+            if value is None and detail:
+                value = detail.get('total_points')
+            appeared = detail.get('appeared') if detail else True if minutes is not None else None
+            role = ('starter' if roles[fixture] else 'substitute') if fixture in roles else (detail or {}).get('role') or (
+                'bench' if appeared is False else 'played' if appeared is True else None)
+            opponent = away if home_club else home if away_club else f'{home} – {away}'
+            events = detail or {'goals': cached.get('goals'), 'assists': cached.get('goalAssist')}
+            rounds[number].append({'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
+                                   **{key: events[key] for key in ('goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals') if events.get(key)}})
+        return [{'round': number, 'games': games, **{
+            key: sum(game[key] for game in games) if all(game[key] is not None for game in games) else None
+            for key in ('points', 'minutes')
+        }} for number, games in sorted(rounds.items())[-40:]]
+
+    def pending_profile_scores(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [row[0] for row in connection.execute("""
+                SELECT f.fixture_id FROM scheduled_fixtures f
+                LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
+                LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
+                WHERE f.season=? AND f.status='FINISHED' AND p.fixture_id IS NULL AND s.player_details IS NULL
+                ORDER BY f.kickoff DESC
+            """, (season,))]
+
+    def save_profile_scores(self, fixture_id, details):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("INSERT OR REPLACE INTO profile_fixture_scores VALUES (?, ?)", (fixture_id, json.dumps(details)))
 
     def catalog_players(self, season):
         with closing(sqlite3.connect(self.path)) as connection:

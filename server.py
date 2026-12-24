@@ -19,7 +19,7 @@ from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
 from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
-from sports_fixture_fallback import SportsFixtureFallback
+from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
 from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
 from catalog_sync import CatalogSync
@@ -120,6 +120,10 @@ class Server:
                 profile["status"] = "partial"
         prices = self.database.market_state(None, catalog)["price_units"]
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
+        team = TEAM_IDS.get(player[1])
+        aliases = {name for name, team_id in TEAM_NAMES.items() if team_id == team}
+        profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
+                                                                sports_id, aliases, self.historical_basic_profiles.get(player_id, {}))
         if sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile
@@ -395,6 +399,7 @@ class Server:
     def _score_loop(self):
         """Import up to four newly finished matches per minute independently of scheduling."""
         retry_at = {}
+        chart_retry = {}
         while True:
             try:
                 pending = self.database.pending_score_fixtures(self.season)
@@ -414,6 +419,14 @@ class Server:
                         except (ValueError, KeyError, TypeError):
                             retry_at[fixture_id] = monotonic() + 600
                             print("Fixture scoring unavailable; will retry.", flush=True)
+                chart_fixture = next((key for key in self.database.pending_profile_scores(self.season)
+                                      if chart_retry.get(key, 0) <= monotonic()), None)
+                if chart_fixture is not None:
+                    try:
+                        _, points = FootballAPI().fixture_scoring_data(chart_fixture)
+                        self.database.save_profile_scores(chart_fixture, points)
+                    except (FootballAPIError, ValueError, KeyError, TypeError):
+                        chart_retry[chart_fixture] = monotonic() + 3600
             except (FootballAPIError, sqlite3.Error):
                 pass
             sleep(60)

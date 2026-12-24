@@ -1,6 +1,7 @@
 """Hebrew player-profile dialog in the Fantasy XI desktop interface."""
 
 from datetime import datetime
+import tkinter as tk
 
 import customtkinter as ctk
 
@@ -123,9 +124,9 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             self.label(panel, "עדיין אין לשחקן משחק פעיל העונה", 23, self.ACID, True).pack(pady=(36, 10))
             self.label(panel, "הנתונים יוצגו לאחר שישותף במשחק הראשון שלו.", 15, self.MUTED).pack(pady=(0, 36))
             return
-        self.render_statistics(profile["statistics"], profile["matches"], profile.get("field_coverage", {}))
+        self.render_statistics(profile["statistics"], profile["matches"], profile.get("field_coverage", {}), profile.get("round_chart", []))
 
-    def render_statistics(self, stats, matches, field_coverage=None):
+    def render_statistics(self, stats, matches, field_coverage=None, rounds=()):
         field_coverage = field_coverage or {}
         def value_text(key):
             value = self.display_value(key, stats.get(key))
@@ -139,7 +140,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                       ("saves", "הצלות"), ("cleanSheet", "שערים נקיים")) if goalkeeper else (
                       ("appearances", "הופעות"), ("rating", "ציון ממוצע"), ("goals", "שערים"), ("assists", "בישולים"))
         highlights = tuple((key, title) for key, title in highlights if key in stats)
-        if not stats and not matches:
+        if not stats and not matches and not rounds:
             return
         cards = ctk.CTkFrame(self.body, fg_color="transparent")
         cards.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
@@ -150,12 +151,14 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             card.grid(row=0, column=column, sticky="nsew", padx=3)
             self.label(card, title, 13, self.MUTED).pack(pady=(12, 0))
             self.label(card, value_text(key), 22 if key in field_coverage else 32, self.ACID, True).pack(pady=(4, 12))
+        if rounds:
+            self.render_round_chart(rounds)
         groups = STAT_GROUPS if goalkeeper else STAT_GROUPS[:-1]
         groups = [(title, [(key, label) for key, label in fields if key in stats and key not in dict(highlights)]) for title, fields in groups]
         groups = [(title, fields) for title, fields in groups if fields]
         for index, (title, fields) in enumerate(groups):
             panel = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
-            panel.grid(row=1+index//2, column=1-index%2, sticky="nsew", padx=3, pady=4)
+            panel.grid(row=2+index//2, column=1-index%2, sticky="nsew", padx=3, pady=4)
             self.label(panel, title, 18, self.ACID, True).pack(anchor="e", padx=13, pady=(11, 6))
             for key, label in fields:
                 line = ctk.CTkFrame(panel, fg_color="transparent")
@@ -165,7 +168,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             ctk.CTkFrame(panel, fg_color="transparent", height=8).pack()
         if matches:
             history = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
-            history.grid(row=1+(len(groups)+1)//2, column=0, columnspan=2, sticky="ew", padx=3, pady=(10, 2))
+            history.grid(row=2+(len(groups)+1)//2, column=0, columnspan=2, sticky="ew", padx=3, pady=(10, 2))
             self.label(history, "משחקים אחרונים שנקלטו", 18, self.ACID, True).pack(anchor="e", padx=13, pady=10)
             for match in matches:
                 line = ctk.CTkFrame(history, fg_color=self.INK, corner_radius=3)
@@ -176,3 +179,64 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                 for key, text in (("rating", "ציון"), ("minutesPlayed", "דקות"), ("goals", "שערים"), ("goalAssist", "בישולים")):
                     self.label(line, f"{text}  {self.display_value(key, match.get(key))}", 13, self.MUTED).pack(side="left", padx=9)
             ctk.CTkFrame(history, fg_color="transparent", height=6).pack()
+
+    def render_round_chart(self, rounds):
+        panel = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0)
+        panel.grid(row=1, column=0, columnspan=2, sticky="ew", padx=3, pady=(0, 10))
+        self.label(panel, "ביצועים לפי מחזור", 19, self.ACID, True).pack(anchor="e", padx=12, pady=8)
+        titles = {"נקודות פנטזי": "points", "דקות משחק": "minutes"}
+        canvas = tk.Canvas(panel, height=172, background=self.PANEL, highlightthickness=0)
+        scrollbar = ctk.CTkScrollbar(panel, orientation="horizontal", command=canvas.xview)
+        canvas.configure(xscrollcommand=scrollbar.set)
+        detail = self.label(panel, "בחר מחזור להצגת פירוט המשחק", 13, self.MUTED, wraplength=570, justify="right")
+        roles = {"starter": "פתח בהרכב", "substitute": "נכנס כמחליף", "bench": "נשאר בספסל", "played": "שיחק"}
+        events = {"goals": "שערים", "assists": "בישולים", "yellow_cards": "צהובים", "red_cards": "אדומים", "own_goals": "שערים עצמיים"}
+
+        def select(row):
+            lines = [f"מחזור {row['round']}"]
+            for game in row['games']:
+                items = [game['opponent'], roles.get(game['role'], "השתתפות לא ידועה")]
+                for key, word in (("minutes", "דקות"), ("points", "נקודות")):
+                    value = game[key]
+                    items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
+                items.extend(f"{game[key]} {label}" for key, label in events.items() if key in game)
+                lines.append(" · ".join(items))
+            detail.configure(text="\n".join(lines))
+
+        def draw(*_):
+            metric = titles[toggle.get()]
+            values = [row[metric] for row in rounds if row[metric] is not None]
+            low, high = min([0, *values]), max([1, *values])
+            width = max(canvas.winfo_width(), 26 + len(rounds) * 48)
+            slot = (width - 26) / len(rounds)
+            canvas.delete("all")
+            canvas.configure(scrollregion=(0, 0, width, 172))
+
+            def y(value):
+                return 143 - (value - low) * 120 / (high - low)
+
+            zero = y(0)
+            canvas.create_line(8, zero, width - 8, zero, fill=self.MUTED)
+            for index, row in enumerate(rounds):
+                value = row[metric]
+                x = 13 + (index + .5) * slot
+                tag = f"round{index}"
+                if value is not None and value != 0:
+                    canvas.create_rectangle(x-12, min(zero, y(value)), x+12, max(zero, y(value)),
+                                            fill=self.ACID if value > 0 else '#FF978A', outline='', tags=tag)
+                if value is None:
+                    canvas.create_text(x, zero-10, text='–', fill=self.MUTED, tags=tag)
+                else:
+                    canvas.create_text(x, y(value) + (9 if value < 0 else -9), text=str(value), fill=self.WHITE, tags=tag)
+                canvas.create_text(x, 160, text=str(row['round']), fill=self.MUTED, tags=tag)
+                canvas.tag_bind(tag, '<Button-1>', lambda _, selected=row: select(selected))
+
+        toggle = ctk.CTkSegmentedButton(panel, values=list(titles), command=draw)
+        toggle.set("נקודות פנטזי")
+        toggle.pack(anchor="e", padx=12)
+        canvas.pack(fill="x", padx=10, pady=(5, 0))
+        scrollbar.pack(fill="x", padx=10)
+        self.label(panel, "מחזורים · — אין נתונים · נקודות לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
+        detail.pack(fill="x", padx=12, pady=(4, 10))
+        canvas.bind("<Configure>", draw)
+        canvas.after_idle(lambda: (draw(), canvas.xview_moveto(1)))
