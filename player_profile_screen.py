@@ -112,6 +112,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             note += f"  ·  היסטוריית הליגה: {coverage['received_matches']}/{coverage['finished_matches']} משחקים"
             if coverage.get("advanced_matches", coverage['received_matches']) < coverage['received_matches']:
                 note += f" ({coverage['advanced_matches']} עם נתונים מתקדמים)"
+        if profile.get("field_coverage"):
+            note += " · נתונים חלקיים מסומנים במספר המשחקים שנמדדו"
         self.status.configure(text=note, text_color=self.MUTED)
         if status == "bench_only":
             for child in self.body.winfo_children():
@@ -121,35 +123,45 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             self.label(panel, "עדיין אין לשחקן משחק פעיל העונה", 23, self.ACID, True).pack(pady=(36, 10))
             self.label(panel, "הנתונים יוצגו לאחר שישותף במשחק הראשון שלו.", 15, self.MUTED).pack(pady=(0, 36))
             return
-        self.render_statistics(profile["statistics"], profile["matches"])
+        self.render_statistics(profile["statistics"], profile["matches"], profile.get("field_coverage", {}))
 
-    def render_statistics(self, stats, matches):
+    def render_statistics(self, stats, matches, field_coverage=None):
+        field_coverage = field_coverage or {}
+        def value_text(key):
+            value = self.display_value(key, stats.get(key))
+            if key in field_coverage:
+                value += f" ({field_coverage[key]}/{stats.get('appearances', '?')} משחקים)"
+            return value
         for child in self.body.winfo_children():
             child.destroy()
         goalkeeper = self.player["position"] == "GK"
         highlights = (("appearances", "הופעות"), ("rating", "ציון ממוצע"),
                       ("saves", "הצלות"), ("cleanSheet", "שערים נקיים")) if goalkeeper else (
                       ("appearances", "הופעות"), ("rating", "ציון ממוצע"), ("goals", "שערים"), ("assists", "בישולים"))
+        highlights = tuple((key, title) for key, title in highlights if key in stats)
+        if not stats and not matches:
+            return
         cards = ctk.CTkFrame(self.body, fg_color="transparent")
         cards.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
-        cards.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="highlights")
         for index, (key, title) in enumerate(highlights):
+            column = len(highlights) - 1 - index
+            cards.grid_columnconfigure(column, weight=1, uniform="highlights")
             card = ctk.CTkFrame(cards, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
-            card.grid(row=0, column=3-index, sticky="nsew", padx=3)
+            card.grid(row=0, column=column, sticky="nsew", padx=3)
             self.label(card, title, 13, self.MUTED).pack(pady=(12, 0))
-            self.label(card, self.display_value(key, stats.get(key)), 32, self.ACID, True).pack(pady=(4, 12))
+            self.label(card, value_text(key), 22 if key in field_coverage else 32, self.ACID, True).pack(pady=(4, 12))
         groups = STAT_GROUPS if goalkeeper else STAT_GROUPS[:-1]
+        groups = [(title, [(key, label) for key, label in fields if key in stats and key not in dict(highlights)]) for title, fields in groups]
+        groups = [(title, fields) for title, fields in groups if fields]
         for index, (title, fields) in enumerate(groups):
             panel = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
             panel.grid(row=1+index//2, column=1-index%2, sticky="nsew", padx=3, pady=4)
             self.label(panel, title, 18, self.ACID, True).pack(anchor="e", padx=13, pady=(11, 6))
             for key, label in fields:
-                if key in dict(highlights):
-                    continue
                 line = ctk.CTkFrame(panel, fg_color="transparent")
                 line.pack(fill="x", padx=13, pady=2)
                 self.label(line, label, 13, self.MUTED).pack(side="right")
-                self.label(line, self.display_value(key, stats.get(key)), 16, self.WHITE, True).pack(side="left")
+                self.label(line, value_text(key), 16, self.WHITE, True).pack(side="left")
             ctk.CTkFrame(panel, fg_color="transparent", height=8).pack()
         if matches:
             history = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)

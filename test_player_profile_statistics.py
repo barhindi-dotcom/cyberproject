@@ -44,6 +44,13 @@ class ProfileStatisticsTests(unittest.TestCase):
         matches.append({"statistics": {"source": "GOAL API", "minutesPlayed": 90}})
         self.assertNotIn("keyPasses", summarize_matches(matches))
         self.assertNotIn("cleanSheet", summarize_matches(matches))
+        coverage = {}
+        stats = summarize_matches(matches, coverage)
+        self.assertEqual(stats["minutesPlayed"], 295)
+        self.assertEqual(stats["totalPasses"], 40)
+        self.assertEqual(coverage["totalPasses"], 3)
+        self.assertEqual(coverage["rating"], 2)
+        self.assertNotIn("minutesPlayed", coverage)
 
     def test_cards_exclude_staff_rescinded_and_duplicate_incidents(self):
         yellow = {"incidentType": "card", "incidentClass": "yellow", "id": 1, "player": {"id": 12}}

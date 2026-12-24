@@ -14,7 +14,7 @@ from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
-from player_profile import read_player_profile
+from player_profile import read_player_profile, summarize_matches
 from round_schedule import RoundSchedule
 from round_admin import import_fixture
 from security_log import SecurityLog
@@ -42,6 +42,8 @@ class Server:
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
         self.season = catalog["season"]
+        basic = json.loads(Path(__file__).with_name("historical_basic_profiles.json").read_text(encoding="utf-8"))
+        self.historical_basic_profiles = basic["players"] if basic["season"] == self.season else {}
         self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
         self._catalog_data = catalog
         self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
@@ -100,9 +102,23 @@ class Server:
             profile["statistics"].update(appearances=appearances, matchesStarted=starts)
             if profile["status"] in ("season", "history"):
                 profile["status"] = "partial"
+        if appearances and appearances == profile["statistics"].get("appearances"):
+            profile["statistics"].setdefault("matchesStarted", starts)
+        if profile["status"] in ("pending", "unmapped"):
+            basic = {**self.historical_basic_profiles.get(player_id, {}), **self.database.scored_player_statistics(self.season, player_id)}
+            if basic:
+                counts = {}
+                stats = summarize_matches([{"statistics": row} for row in basic.values()], counts)
+                total = max(appearances, len(basic))
+                stats["appearances"] = total
+                profile["statistics"].update(stats)
+                profile["field_coverage"] = {key: counts.get(key, len(basic)) for key in stats
+                                             if key != "appearances" and counts.get(key, len(basic)) < total}
+                profile["synced_matches"] = len(basic)
+                profile["status"] = "partial"
         prices = self.database.market_state(None, catalog)["price_units"]
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
-        if profile["status"] in ("pending", "partial", "history"):
+        if sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile
 

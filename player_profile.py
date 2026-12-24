@@ -36,7 +36,8 @@ MATCH_TO_SEASON = {
     "duelLost": "duelLost",
     "fouls": "fouls", "wasFouled": "wasFouled", "ownGoals": "ownGoals", "penaltyWon": "penaltyWon",
     "penaltyConceded": "penaltyConceded", "saves": "saves", "goalsConceded": "goalsConceded",
-    "penaltySave": "penaltySave",
+    "penaltySave": "penaltySave", "kilometersCovered": "kilometersCovered",
+    "numberOfSprints": "numberOfSprints", "topSpeed": "topSpeed",
 }
 
 
@@ -45,7 +46,7 @@ def numeric_stats(stats, fields):
             and -1_000_000_000 <= value <= 1_000_000_000}
 
 
-def summarize_matches(matches):
+def summarize_matches(matches, field_coverage=None):
     rows = []
     for match in matches:
         raw = match["statistics"]
@@ -56,19 +57,39 @@ def summarize_matches(matches):
         ):
             row["keyPass"] = 0
         rows.append(row)
-    stats = {target: sum(row[key] for row in rows) for key, target in MATCH_TO_SEASON.items()
-             if all(key in row for row in rows)}
+    stats = {}
+    def record(key, values, aggregate=sum):
+        if values and (field_coverage is not None or len(values) == len(rows)):
+            stats[key] = aggregate(values)
+            if field_coverage is not None and len(values) < len(rows):
+                field_coverage[key] = len(values)
+    for key, target in MATCH_TO_SEASON.items():
+        record(target, [row[key] for row in rows if key in row], max if key == "topSpeed" else sum)
     ratings = [row["rating"] for row in rows if "rating" in row]
     if ratings:
         stats["rating"] = sum(ratings) / len(ratings)
-    if stats.get("totalPasses") and "accuratePasses" in stats:
-        stats["accuratePassesPercentage"] = stats["accuratePasses"] / stats["totalPasses"] * 100
-    if stats.get("totalContest") and "successfulDribbles" in stats:
-        stats["successfulDribblesPercentage"] = stats["successfulDribbles"] / stats["totalContest"] * 100
-    if "totalDuelsWon" in stats and "duelLost" in stats and stats["totalDuelsWon"] + stats["duelLost"]:
-        stats["totalDuelsWonPercentage"] = stats["totalDuelsWon"] / (stats["totalDuelsWon"] + stats["duelLost"]) * 100
-    if all("goalsConceded" in row and "minutesPlayed" in row for row in rows):
-        stats["cleanSheet"] = sum(row["minutesPlayed"] >= 60 and row["goalsConceded"] == 0 for row in rows)
+        if field_coverage is not None and len(ratings) < len(rows):
+            field_coverage["rating"] = len(ratings)
+    for numerator, denominator, target in (
+        ("accuratePass", "totalPass", "accuratePassesPercentage"),
+        ("wonContest", "totalContest", "successfulDribblesPercentage"),
+        ("goals", "totalShots", "goalConversionPercentage"),
+    ):
+        pairs = [row for row in rows if numerator in row and denominator in row]
+        if pairs and (field_coverage is not None or len(pairs) == len(rows)):
+            total = sum(row[denominator] for row in pairs)
+            if total:
+                stats[target] = sum(row[numerator] for row in pairs) / total * 100
+                if field_coverage is not None and len(pairs) < len(rows):
+                    field_coverage[target] = len(pairs)
+    duels = [row for row in rows if "duelWon" in row and "duelLost" in row]
+    total = sum(row["duelWon"] + row["duelLost"] for row in duels)
+    if total and (field_coverage is not None or len(duels) == len(rows)):
+        stats["totalDuelsWonPercentage"] = sum(row["duelWon"] for row in duels) / total * 100
+        if field_coverage is not None and len(duels) < len(rows):
+            field_coverage["totalDuelsWonPercentage"] = len(duels)
+    record("cleanSheet", [int(row["minutesPlayed"] >= 60 and row["goalsConceded"] == 0)
+                          for row in rows if "goalsConceded" in row and "minutesPlayed" in row])
     return {"appearances": len(matches), **stats}
 
 
@@ -100,16 +121,24 @@ def read_player_profile(database, season, season_id, goal_player_id, sports_play
         stats["penaltyMisses"] = max(0, stats["penaltiesTaken"] - stats["penaltyGoals"])
     coverage = profile["coverage"]
     complete_history = coverage["finished_matches"] > 0 and coverage["received_matches"] == coverage["finished_matches"]
+    field_coverage = {}
+    history_stats = numeric_stats(summarize_matches(history, field_coverage), fields) if history else {}
     if stats and not (complete_history and history and len(history) > stats.get("appearances", len(history))):
+        if history and stats.get("appearances") == len(history):
+            stats = {**history_stats, **stats}
+            field_coverage = {key: count for key, count in field_coverage.items() if key not in numeric_stats(snapshot["statistics"], fields)}
+        else:
+            field_coverage = {}
         profile.update(status="season", statistics=stats, updated_at=snapshot["refreshed_at"])
     elif history:
-        profile.update(status="history" if complete_history else "partial", statistics=numeric_stats(summarize_matches(history), fields),
+        profile.update(status="history" if complete_history else "partial", statistics=history_stats,
                        updated_at=max(row["refreshed_at"] for row in history))
     else:
         profile["status"] = "pending"
     discipline = database.player_season_discipline(season, goal_player_id, sports_player_id)
     if discipline is not None:
         profile["statistics"].update(discipline)
+    profile["field_coverage"] = {key: count for key, count in field_coverage.items() if key in profile["statistics"]}
     profile["synced_matches"] = len(history)
     profile["matches"] = [
         {"match_id": row["match_id"], "round": row["round_number"], "kickoff": row["kickoff"],

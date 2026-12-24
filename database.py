@@ -411,6 +411,19 @@ class Database:
             rows = connection.execute("SELECT player_details FROM scored_fixtures WHERE season=? AND player_details IS NOT NULL", (season,))
             return any(json.loads(row[0]).get(goal_player_id, {}).get("appeared") is True for row in rows)
 
+    def scored_player_statistics(self, season, player_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("SELECT fixture_id, player_details FROM scored_fixtures WHERE season=? AND player_details IS NOT NULL", (season,))
+            result = {}
+            for fixture_id, details in rows:
+                player = json.loads(details).get(player_id, {})
+                if player.get("appeared") is True:
+                    result[fixture_id] = {target: player[key] for key, target in (
+                        ("minutes", "minutesPlayed"), ("goals", "goals"), ("assists", "goalAssist"),
+                        ("own_goals", "ownGoals"), ("yellow_cards", "yellowCards"), ("red_cards", "redCards"),
+                    ) if key in player}
+            return result
+
     def catalog_players(self, season):
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("SELECT metadata, sports_id FROM season_catalog_players WHERE season=? ORDER BY player_id", (season,))
