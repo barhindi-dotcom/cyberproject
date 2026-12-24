@@ -465,6 +465,9 @@
   "sports_player_overrides": {
     "cmu74k5cop9wmqu079oa4u6hu": {
       "cmri0h9uqc0g7lb07u95dnd4c": 1862995
+    },
+    "cmu75jmle4afzkm0885sxyg2c": {
+      "cmri0h9uqc0g7lb07u95dnd4c": 1862995
     }
   },
   "confirmed_absences": {
@@ -474,7 +477,15 @@
   },
   "sources": {
     "cmu74k5cop9wmqu079oa4u6hu": "https://www.football.org.il/en/leagues/games/game/?game_id=1120655&season_id=28",
-    "cmt1fhucc7726pd07nshet4oq": "https://www.maccabi-tlv.co.il/en/2026/08/maccabi-beat-haifa-3-1-2/"
+    "cmt1fhucc7726pd07nshet4oq": "https://www.football.org.il/en/leagues/games/game/?game_id=1120572",
+    "cmsvp4wtj9ev0pg07jixnjyex": "https://www.football.org.il/en/leagues/games/game/?game_id=1120569",
+    "cmsvp4j539cs5pg07758wzo7t": "https://www.football.org.il/en/leagues/games/game/?game_id=1120570",
+    "cmsvp4wps9etwpg078acz9qfp": "https://www.football.org.il/en/leagues/games/game/?game_id=1120568",
+    "cmt71qrwkspqzt107kyyw0ghg": "https://www.football.org.il/en/leagues/games/game/?game_id=1120582",
+    "cmt71rbicsuy6t1075xlibsbs": "https://www.football.org.il/leagues/games/game/?game_id=1120595",
+    "cmt71rbivsuyct107w7fjdr2j": "https://www.football.org.il/leagues/games/game/?game_id=1120591",
+    "cmt71rbcksuw8t107zp4qus09": "https://www.football.org.il/en/leagues/games/game/?game_id=1120593",
+    "cmu75jmle4afzkm0885sxyg2c": "https://www.football.org.il/en/leagues/games/game/?game_id=1120662&season_id=-1"
   },
   "verified_scores": {
     "cmu74k5cop9wmqu079oa4u6hu": {
@@ -497,5 +508,64 @@
         "source": "SportsAPIPro"
       }
     }
+  },
+  "goal_roster_aliases": {
+    "cmsvp4wtj9ev0pg07jixnjyex": {
+      "cmtyvhpij3w4lpf07y1mxtvni": "cmri8zkdpehpwlb071odslsvs",
+      "cmtyvhhwq1wwgpf072jpz9nro": "cmri8zkg0ehr2lb070jqplsca",
+      "cmtyvhdos0u6kpf079mk9howj": "cmri8zkflehqslb075ckbcwoa"
+    },
+    "cmsvp4j539cs5pg07758wzo7t": {
+      "cmtyvhly732supf07arrg9ma2": "cmri8zjv3ehgmlb07opc77330",
+      "cmtyvhpdi3ur5pf07gmxf7rz4": "cmri8zjuoehgclb07hfmpmivi",
+      "cmtyvhouk3rb0pf072q2l3w0p": "cmri8zkljehtwlb07h9ap90so",
+      "cmtyvht7m4l2dpf073h134k8t": "cms1b5p9uammqkw06rjho6pfg",
+      "cmtyvhu774shgpf07l962208v": "cmri0h9twc0fplb07s3xa0ffb",
+      "cmtyvhok73owhpf07q0g0w3yo": "cmri0h9xcc0hjlb07ysdmrz8w"
+    },
+    "cmt1fhucc7726pd07nshet4oq": {
+      "cmtyvhd320pw2pf076g897vqk": "cmrib5vl0fnlrlb07pjrark96"
+    },
+    "cmsvp4wps9etwpg078acz9qfp": {
+      "cmtyvhqq545nvpf07yziymtzc": "cmtyvhfzn1drvpf07u0vr3rvv",
+      "cmtyvhv275183pf07jyj49xwj": "cmri8zjvwehgulb074urqeimj",
+      "cmtyvhd6a0qthpf079qhm0ulo": "cmri8zk1kehjmlb07idriwwfx",
+      "cmtyvhonl3puspf07nxbz1khg": "cmtfaqnut5m1do807j609v5tg",
+      "cmtyvhiz4262bpf07vaqs3hy4": "cmri8zmqneic5lb07ilhhjlg2",
+      "cmtyvhhq11vmlpf07851703t8": "cmri8zov8eivnlb07mdjd19zr",
+      "cmtyvhl342skypf07wc3be37k": "cmsvbmjcoe993pg07c66r21fc",
+      "cmr7fqmw337k0rx06fu41rwmz": "cmri8zouseivdlb07x959qwrn"
+    },
+    "cmt71qrwkspqzt107kyyw0ghg": {
+      "cmr7fqmxe37ksrx06dbof5bmk": "cmsvbmjffe99lpg07h8ymh6zy",
+      "cmtyvhiz4262bpf07vaqs3hy4": "cmri8zmqneic5lb07ilhhjlg2",
+      "cmtyvhhq11vmlpf07851703t8": "cmri8zov8eivnlb07mdjd19zr",
+      "cmtyvhl342skypf07wc3be37k": "cmsvbmjcoe993pg07c66r21fc",
+      "cmr7fqmw337k0rx06fu41rwmz": "cmri8zouseivdlb07x959qwrn"
+    },
+    "cmt71rbicsuy6t1075xlibsbs": {
+      "cmtyvhly732supf07arrg9ma2": "cmri8zjv3ehgmlb07opc77330",
+      "cmtyvhpdi3ur5pf07gmxf7rz4": "cmri8zjuoehgclb07hfmpmivi",
+      "cmtyvhouk3rb0pf072q2l3w0p": "cmri8zkljehtwlb07h9ap90so",
+      "cmtyvht7m4l2dpf073h134k8t": "cms1b5p9uammqkw06rjho6pfg"
+    },
+    "cmt71rbivsuyct107w7fjdr2j": {
+      "cmr7fqmvh37jurx06ptxxpfka": "cmri8zjjqehaqlb07fpg1lc8j",
+      "cmtyvhfsk1bfcpf07f3z9d0qx": "cmri8zjjkehamlb07hw37q97p",
+      "cmtyvhtj34nqlpf07mkqa43qd": "cmri8zk8hehnalb07h0k7ifs1",
+      "cmri8zmwzeif9lb07g7m7pkyo": "cmsfl1a7b7p1zny07almprma0",
+      "cmtyvhto04ooipf07j072pgad": "cmri8zk92ehnmlb07yezmugka"
+    },
+    "cmt71rbcksuw8t107zp4qus09": {
+      "cmtyvhpij3w4lpf07y1mxtvni": "cmri8zkdpehpwlb071odslsvs",
+      "cmtyvhda90rkgpf074mrwgpzj": "cmr7wu7ro9ns1rx06ixhmuxqi",
+      "cmtyvhdos0u6kpf079mk9howj": "cmri8zkflehqslb075ckbcwoa",
+      "cmtyvhd320pw2pf076g897vqk": "cmrib5vl0fnlrlb07pjrark96"
+    }
+  },
+  "confirmed_bench": {
+    "cmt71rbcksuw8t107zp4qus09": [
+      "cmri8zjb0eh98lb07dj6q0a5z"
+    ]
   }
 }

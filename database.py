@@ -471,6 +471,10 @@ class Database:
                 if 'incomplete' not in goal and all(len(goal.get(side, {}).get('startingLineups', [])) == 11 for side in ('home', 'away')):
                     goal_roster = {row['playerId'] for side in ('home', 'away') for group in ('startingLineups', 'substitutes')
                                    for row in goal[side][group]}
+            if goal_roster is not None:
+                aliases = evidence.get('goal_roster_aliases', {}).get(fixture, {})
+                goal_roster = {aliases.get(key, key) for key in goal_roster}
+                goal_roster.update(evidence.get('confirmed_bench', {}).get(fixture, []))
             minutes = detail.get('minutes', cached.get('minutesPlayed')) if detail else cached.get('minutesPlayed')
             value = json.loads(points).get(player_id) if points else None
             if value is None and detail:
