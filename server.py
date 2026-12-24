@@ -105,7 +105,9 @@ class Server:
         if appearances and appearances == profile["statistics"].get("appearances"):
             profile["statistics"].setdefault("matchesStarted", starts)
         if profile["status"] in ("pending", "unmapped"):
-            basic = {**self.historical_basic_profiles.get(player_id, {}), **self.database.scored_player_statistics(self.season, player_id)}
+            basic = self.historical_basic_profiles.get(player_id, {}).copy()
+            for fixture_id, row in self.database.scored_player_statistics(self.season, player_id).items():
+                basic[fixture_id] = {**basic.get(fixture_id, {}), **row}
             if basic:
                 counts = {}
                 stats = summarize_matches([{"statistics": row} for row in basic.values()], counts)

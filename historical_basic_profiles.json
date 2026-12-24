@@ -6,13 +6,28 @@
         "minutesPlayed": 90,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalPass": 39,
+        "accuratePass": 31,
+        "totalShots": 0,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 1,
+        "interceptionWon": 3,
+        "totalClearance": 5,
+        "duelWon": 4,
+        "duelLost": 1,
+        "wonContest": 0
       },
       "cmsvp4wox9etqpg07dztmnn6b": {
         "minutesPlayed": 14,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 0,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 0
       },
       "cmt63itsnf99et107gibhttun": {
         "minutesPlayed": 0,
@@ -44,13 +59,24 @@
         "minutesPlayed": 66,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "keyPass": 1,
+        "totalShots": 2
       },
       "cmtybzqp7p0o6lc07i99c4pjs": {
         "minutesPlayed": 27,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 2,
+        "onTargetScoringAttempt": 1,
+        "keyPass": 0,
+        "totalPass": 7,
+        "accuratePass": 6,
+        "totalTackle": 0,
+        "interceptionWon": 0,
+        "duelWon": 1,
+        "wonContest": 0
       },
       "cmu74ev0lnl6cqu07vwnt8jxr": {
         "minutesPlayed": 18,
@@ -68,13 +94,31 @@
         "minutesPlayed": 81,
         "goals": 1,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 1,
+        "onTargetScoringAttempt": 1,
+        "keyPass": 1,
+        "totalPass": 21,
+        "accuratePass": 17,
+        "totalTackle": 1,
+        "interceptionWon": 1,
+        "duelWon": 3,
+        "wonContest": 0
       },
       "cmu74helxoejvqu07y0qjyyai": {
         "minutesPlayed": 59,
         "goals": 1,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 2,
+        "onTargetScoringAttempt": 2,
+        "keyPass": 1,
+        "totalPass": 10,
+        "accuratePass": 8,
+        "totalTackle": 0,
+        "interceptionWon": 2,
+        "duelWon": 0,
+        "wonContest": 0
       },
       "cmu74j3hroxz3qu07irt39vt3": {
         "minutesPlayed": 30,
@@ -86,13 +130,20 @@
         "minutesPlayed": 45,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "keyPass": 2
       },
       "cmu74jznip82gqu07jbmk7pal": {
         "minutesPlayed": 53,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 1,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 0,
+        "interceptionWon": 0,
+        "wasFouled": 3
       },
       "cmu75jg4c48kkkm08xlammy4k": {
         "minutesPlayed": 30,
@@ -106,7 +157,13 @@
         "minutesPlayed": 64,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 2,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 0,
+        "duelWon": 2,
+        "duelLost": 4
       },
       "cmsvp4w4k9epvpg071ro17nfw": {
         "minutesPlayed": 0,
@@ -130,7 +187,13 @@
         "minutesPlayed": 9,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 0,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 0,
+        "duelWon": 0,
+        "duelLost": 3
       },
       "cmu74fra6nvp5qu07yvx9xv8y": {
         "minutesPlayed": 13,
@@ -142,7 +205,13 @@
         "minutesPlayed": 21,
         "goals": 0,
         "goalAssist": 0,
-        "ownGoals": 0
+        "ownGoals": 0,
+        "totalShots": 0,
+        "onTargetScoringAttempt": 0,
+        "keyPass": 0,
+        "totalTackle": 1,
+        "duelWon": 2,
+        "duelLost": 1
       },
       "cmu74jnrip493qu07sf1699sm": {
         "minutesPlayed": 6,
@@ -157,5 +226,21 @@
         "ownGoals": 0
       }
     }
+  },
+  "external_sources": {
+    "cmsp4mdhfu2vgpn06fzuaai15": "https://footypulse.org/matches/ligat-ha-al/maccabi-haifa-vs-hapoel-ramat-gan-2026-08-22",
+    "cmu74evh7nlbtqu07qrgxoolx": "https://footypulse.org/matches/ligat-ha-al/hapoel-haifa-vs-hapoel-ramat-gan-2026-10-17",
+    "cmsp4mdh2u2vcpn06o1y8wv23": [
+      "https://scoutingstats.ai/ligat-haal/ironi-tiberias-v-hapoel-petah-tikva/19721234",
+      "https://www.footboom1.com/en/football/game/ironi-tiberias-hapoel-petah-tikva-isr-2026-08-22"
+    ],
+    "cmsvp4wox9etqpg07dztmnn6b": "https://footypulse.org/matches/ligat-ha-al/ironi-kiryat-shmona-vs-ironi-tiberias-2026-08-29",
+    "cmu74helxoejvqu07y0qjyyai": "https://scoutingstats.ai/ligat-haal/ironi-tiberias-v-beitar-jerusalem/19721169?from=league-hub",
+    "cmu74jznip82gqu07jbmk7pal": "https://www.lvscore.com/football/player/mansour-badjie-22fk7bws/",
+    "cmu74h842oc9cqu07tovsw6in": "https://footypulse.org/matches/ligat-ha-al/hapoel-petah-tikva-vs-hapoel-ramat-gan-2026-11-07",
+    "cmu74gl9wo5e1qu07qcxo6009": "https://scoutingstats.ai/ligat-ha%27al/bnei-sakhnin-v-ironi-tiberias/19721176",
+    "cmtybzqp7p0o6lc07i99c4pjs": "https://scoutingstats.ai/ligat-haal/ironi-tiberias-v-hapoel-beer-sheva/19721195?from=club-hub",
+    "cmu74jk2jp31lqu0746stzgs7": "https://www.scoreblink.com/football/players/37754586-mansour-badjie",
+    "cmtlehlx9mia1lh069tsxf9w5": "https://www.scoreblink.com/football/players/37754586-mansour-badjie"
   }
 }
