@@ -100,10 +100,10 @@ class TeamStatisticsPanel(ctk.CTkFrame):
             if field == "conceded":
                 screen._label(self.round_body, "לכל שחקן מוצגות הספיגות בזמן ששיחק. סה״כ הגרף סופר שער פעם אחת לכל מועדון.",
                               12, screen.MUTED).pack(anchor="e", padx=8, pady=4)
-            self.round_status = screen._label(self.round_body, "טוען פירוט…", 14, screen.MUTED)
-            self.round_status.pack(anchor="e", padx=8, pady=5)
-            if self._load_round is not None:
-                self._load_round(row["round"])
+        self.round_status = screen._label(self.round_body, "טוען פירוט…", 14, screen.MUTED)
+        self.round_status.pack(anchor="e", padx=8, pady=5)
+        if self._load_round is not None:
+            self._load_round(row["round"])
 
     def _detail_line(self, name, value, color=None):
         row = ctk.CTkFrame(self.round_body, fg_color="transparent")
@@ -112,13 +112,26 @@ class TeamStatisticsPanel(ctk.CTkFrame):
         self.screen._label(row, "—" if value is None else str(value), 14, color).pack(side="left")
 
     def receive_round(self, response):
-        if self.round_panel is None or self.round_field == "points":
+        if self.round_panel is None:
             return
         if not response["ok"]:
             self.round_status.configure(text="לא ניתן לטעון את פירוט המחזור.")
             return
         if not response["locked"]:
             self.round_status.configure(text="אין הרכב שננעל במחזור הזה.")
+            return
+        if self.round_field == "points":
+            points = response["player_points"]
+            if not points:
+                self.round_status.configure(text="עדיין אין ניקוד להרכב במחזור הזה.")
+                return
+            self.round_status.configure(text="נקודות לפי שחקן בהרכב שננעל", text_color=self.screen.ACID)
+            for player_id, value in points.items():
+                name = self._round_player_name(player_id)
+                if player_id == response["captain_id"]:
+                    self._detail_line(f"{name} · קפטן", f"{value} אחרי כפל ({value // 2} לפני כפל)", self.screen.ACID)
+                else:
+                    self._detail_line(name, value)
             return
         field = "clean_sheet" if self.round_field == "clean_sheets" else self.round_field
         rows = [row for row in response["players"] if row[field] or row[field] is None]
@@ -127,9 +140,12 @@ class TeamStatisticsPanel(ctk.CTkFrame):
             return
         self.round_status.destroy()
         for row in rows:
-            player = self.screen.draft.players.get(row["id"])
             value = row[field] if field != "clean_sheet" else "שער נקי"
-            self._detail_line(player_name(player) if player else row["id"], value)
+            self._detail_line(self._round_player_name(row["id"]), value)
+
+    def _round_player_name(self, player_id):
+        player = self.screen.draft.players.get(player_id)
+        return player_name(player) if player else player_id
 
     def _card(self, parent, title, row, column):
         screen = self.screen

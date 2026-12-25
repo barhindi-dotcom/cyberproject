@@ -1123,16 +1123,20 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
             team = connection.execute("""
-                SELECT player_ids FROM round_teams WHERE season=? AND round_number=? AND user_id=?
+                SELECT player_ids, captain_id FROM round_teams WHERE season=? AND round_number=? AND user_id=?
             """, (season, number, user_id)).fetchone()
             if not team:
                 return {"locked": False, "players": []}
             fixtures = connection.execute("""
-                SELECT player_details FROM scored_fixtures
-                WHERE season=? AND round_number=? AND player_details IS NOT NULL
+                SELECT player_points, player_details FROM scored_fixtures
+                WHERE season=? AND round_number=?
             """, (season, number)).fetchall()
-        lineup = dict.fromkeys(json.loads(team[0]))
-        for (details,) in fixtures:
+        player_ids, captain = team
+        points = self._lineup_points(player_ids, captain, [row[0] for row in fixtures]) if fixtures else {}
+        lineup = dict.fromkeys(json.loads(player_ids))
+        for _, details in fixtures:
+            if details is None:
+                continue
             for player, event in json.loads(details).items():
                 if player not in lineup or not event.get("appeared", event.get("minutes", 0) > 0):
                     continue
@@ -1143,7 +1147,8 @@ class Database:
                 conceded = event.get("goals_conceded_on_pitch")
                 stats["conceded"] = stats["conceded"] + conceded if stats["conceded"] is not None and conceded is not None else None
                 stats["clean_sheet"] |= event.get("clean_sheet_bonus", 0) > 0
-        return {"locked": True, "players": [row for row in lineup.values() if row is not None]}
+        return {"locked": True, "players": [row for row in lineup.values() if row is not None],
+                "player_points": points, "captain_id": captain}
 
     def home_overview(self, user_id, season, now=None):
         now = time() if now is None else now
