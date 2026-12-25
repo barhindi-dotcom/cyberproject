@@ -127,6 +127,9 @@ class Server:
         profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
                                                                 sports_id, aliases, self.historical_basic_profiles.get(player_id, {}),
                                                                 self.chart_evidence, catalog)
+        disputes = {game['fixture_id'] for row in profile['round_chart'] for game in row['games'] if game['role'] == 'conflict'}
+        if disputes:
+            self.database.queue_score_verification(player_id, disputes, time())
         if sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile
@@ -440,14 +443,18 @@ class Server:
                         chart_retry[chart_fixture] = monotonic() + 3600
                 if monotonic() >= next_review:
                     next_review = monotonic() + 600
-                    review = next(((fixture, scope) for fixture, scope in self.database.due_score_reviews(self.season, time())
-                                   if review_retry.get(fixture, 0) <= monotonic()), None)
+                    review = self.database.next_score_verification(self.season, time())
+                    if review is None:
+                        review = next(((fixture, scope, ()) for fixture, scope in self.database.due_score_reviews(self.season, time())
+                                       if review_retry.get(fixture, 0) <= monotonic()), None)
                     if review:
-                        fixture, scope = review
+                        fixture, scope, players = review
                         try:
                             api = FootballAPI()
-                            fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id)
-                            review_fixture(self.database, api, fixture, self.round_schedule.league_id, self.season, scope, fallback)
+                            fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id,
+                                                            profile_only=bool(players) and scope == 'profile')
+                            review_fixture(self.database, api, fixture, self.round_schedule.league_id, self.season, scope,
+                                           fallback, pending_players=players)
                             review_retry.pop(fixture, None)
                         except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
                             review_retry[fixture] = monotonic() + 3600

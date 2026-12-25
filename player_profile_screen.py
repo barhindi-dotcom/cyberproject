@@ -190,7 +190,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         canvas.configure(xscrollcommand=scrollbar.set)
         detail = self.label(panel, "בחר מחזור להצגת פירוט המשחק", 13, self.MUTED, wraplength=570, justify="right")
         roles = {"starter": "פתח בהרכב", "substitute": "נכנס כמחליף", "bench": "נשאר בספסל", "played": "שיחק",
-                 "absent": "לא היה בסגל", "missing": "נתונים חסרים", "conflict": "נתונים סותרים"}
+                 "absent": "לא היה בסגל", "missing": "נתונים חסרים", "conflict": "ממתין לאימות"}
         events = {"goals": "שערים", "assists": "בישולים", "yellow_cards": "צהובים", "red_cards": "אדומים", "own_goals": "שערים עצמיים"}
 
         def select(row):
@@ -252,7 +252,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         toggle.pack(anchor="e", padx=12)
         canvas.pack(fill="x", padx=10, pady=(5, 0))
         scrollbar.pack(fill="x", padx=10)
-        self.label(panel, "× מחוץ לסגל · ○ ספסל · — חסר · ! סתירה · ניקוד לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
+        self.label(panel, "× מחוץ לסגל · ○ ספסל · — חסר · ! ממתין לאימות · ניקוד לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
         detail.pack(fill="x", padx=12, pady=(4, 10))
         canvas.bind("<Configure>", draw)
         canvas.after_idle(lambda: (draw(), canvas.xview_moveto(1)))

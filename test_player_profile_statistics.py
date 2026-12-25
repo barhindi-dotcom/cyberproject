@@ -1,10 +1,12 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock
 
 from database import Database
 from discipline_sync import sports_discipline
 from player_profile import read_player_profile, summarize_matches
+from round_admin import review_fixture
 
 
 class ProfileStatisticsTests(unittest.TestCase):
@@ -32,6 +34,31 @@ class ProfileStatisticsTests(unittest.TestCase):
             rejected = db.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]
             self.assertEqual((accepted['minutes'], accepted['points']), (90, 2))
             self.assertEqual((rejected['games'][0]['role'], rejected['points']), ('conflict', None))
+            db.queue_score_verification('canonical2', ['next'], 100)
+            reopened = Database(db.path)
+            self.assertEqual(reopened.next_score_verification(season, 100), ('next', 'profile', ['canonical2']))
+            reopened.queue_score_verification('canonical2', ['next'], 101)
+            self.assertIsNone(reopened.next_score_verification(season, 101))
+            self.assertEqual(reopened.due_score_reviews(season, 9999999999), [])
+            api, fallback = Mock(), Mock()
+            fallback.mapping = {'players': [{'goal_player_id': 'canonical2', 'sports_player_id': 2, 'status': 'verified'}]}
+            details = {'id': 'next', 'leagueId': 'league', 'leagueYear': season, 'matchStatus': 'FINISHED', 'matchRound': 16}
+            row = {'role': 'starter', 'minutes': 90, 'total_points': 5, 'goals': 1}
+            api.fixture_lineups.return_value = {'data': goal}
+            api.fixture_scoring_data.return_value = details, {'goal2': row}
+            fallback.fixture_scoring_data.return_value = details, {'canonical2': row}
+            with self.assertRaisesRegex(ValueError, 'awaits verification'):
+                review_fixture(reopened, api, 'next', 'league', season, 'profile', fallback, pending_players=['canonical2'])
+            self.assertIsNone(reopened.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]['points'])
+            self.assertEqual(reopened.fixture_score_history('next'), [])
+            self.assertEqual(reopened.next_score_verification(season, 3700), ('next', 'profile', ['canonical2']))
+            sports['home']['players'][1]['player']['name'] = 'Player 2'
+            reopened.save_sports_fixture_fallback('next', 54321, sports, [])
+            review_fixture(reopened, api, 'next', 'league', season, 'profile', fallback, pending_players=['canonical2'])
+            updated = reopened.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]
+            self.assertEqual((updated['minutes'], updated['points']), (90, 5))
+            self.assertIsNone(reopened.next_score_verification(season, 9999999999))
+            self.assertEqual(len(reopened.fixture_score_history('next')), 1)
 
     def test_round_chart_distinguishes_negative_zero_and_missing(self):
         with TemporaryDirectory() as directory:

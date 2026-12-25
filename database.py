@@ -237,6 +237,13 @@ class Database:
                     id INTEGER PRIMARY KEY, fixture_id TEXT NOT NULL, scope TEXT NOT NULL,
                     changed_at REAL NOT NULL, changes TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS pending_score_verification (
+                    fixture_id TEXT NOT NULL, player_id TEXT NOT NULL, due_at REAL NOT NULL,
+                    PRIMARY KEY(fixture_id, player_id)
+                );
+                CREATE TABLE IF NOT EXISTS reverified_goal_lineups (
+                    fixture_id TEXT PRIMARY KEY, lineup TEXT NOT NULL
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -442,7 +449,7 @@ class Database:
             fixtures = connection.execute("""
                 SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
                        s.player_points, s.player_details, COALESCE(p.details, g.player_details),
-                       sf.sports_match_id, sf.lineups, sf.incidents, g.match_id, cl.lineup
+                       sf.sports_match_id, sf.lineups, sf.incidents, g.match_id, COALESCE(rv.lineup, cl.lineup)
                 FROM scheduled_fixtures f LEFT JOIN scored_fixtures s
                   ON s.fixture_id=f.fixture_id AND s.season=f.season
                 LEFT JOIN goal_historical_match_statistics g
@@ -450,10 +457,12 @@ class Database:
                 LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
                 LEFT JOIN sports_fixture_fallback sf ON sf.fixture_id=f.fixture_id
                 LEFT JOIN catalog_lineups cl ON cl.fixture_id=f.fixture_id AND cl.season=f.season AND cl.status='FINISHED'
+                LEFT JOIN reverified_goal_lineups rv ON rv.fixture_id=f.fixture_id
                 WHERE f.season=? AND f.status='FINISHED'
                 ORDER BY f.round_number, f.kickoff
             """, (season_id, season)).fetchall()
             roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
+            pending = {row[0] for row in connection.execute("SELECT fixture_id FROM pending_score_verification WHERE player_id=?", (player_id,))}
         history = {row['match_id']: row['statistics'] for row in self.get_player_match_statistics(season_id, sports_id)} if sports_id is not None else {}
         rounds = defaultdict(list)
         for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
@@ -471,7 +480,7 @@ class Database:
             cached = {**basic.get(fixture, {}), **history.get(sports_match or historical_match, {})}
             if sports_row:
                 cached = {**cached, **(sports_row.get('statistics') or {})}
-            if detail is None and not home_club and not away_club and not cached and sports_row is None:
+            if detail is None and not home_club and not away_club and not cached and sports_row is None and fixture not in pending:
                 continue
             goal_roster = evidence.get('goal_rosters', {}).get(fixture)
             goal = None
@@ -540,6 +549,8 @@ class Database:
                 else:
                     role = 'missing'
             opponent = away if home_club else home if away_club else f'{home} – {away}'
+            if fixture in pending:
+                role, value, minutes = 'conflict', None, None
             events = {} if role in ('conflict', 'absent') else (detail or {'goals': cached.get('goals'), 'assists': cached.get('goalAssist')})
             rounds[number].append({'fixture_id': fixture, 'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
                                    **{key: events[key] for key in ('goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals') if events.get(key)}})
@@ -559,15 +570,62 @@ class Database:
                 LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
                 LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
                 WHERE f.season=? AND f.status='FINISHED' AND p.fixture_id IS NULL AND s.player_details IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM pending_score_verification q WHERE q.fixture_id=f.fixture_id)
                 ORDER BY f.kickoff DESC
             """, (season,))]
 
-    def save_profile_scores(self, fixture_id, details):
+    def save_profile_scores(self, fixture_id, details, *, verification=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
             previous = connection.execute("SELECT details FROM profile_fixture_scores WHERE fixture_id=?", (fixture_id,)).fetchone()
-            self._record_score_review(connection, fixture_id, 'profile', json.loads(previous[0]) if previous else None, details)
+            old = json.loads(previous[0]) if previous else None
+            if verification is not None:
+                details = self._merge_verified_players(old or {}, details, verification)
+            self._record_score_review(connection, fixture_id, 'profile', old, details)
             connection.execute("INSERT OR REPLACE INTO profile_fixture_scores VALUES (?, ?)", (fixture_id, json.dumps(details)))
+            self._finish_score_verification(connection, fixture_id, verification)
+
+    def queue_score_verification(self, player_id, fixtures, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("INSERT OR IGNORE INTO pending_score_verification VALUES (?, ?, ?)",
+                                   [(fixture, player_id, now) for fixture in fixtures])
+
+    def next_score_verification(self, season, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute('BEGIN IMMEDIATE')
+            row = connection.execute("""
+                SELECT q.fixture_id, CASE WHEN s.fixture_id IS NULL THEN 'profile' ELSE 'league' END
+                FROM pending_score_verification q JOIN scheduled_fixtures f ON f.fixture_id=q.fixture_id
+                LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id
+                WHERE f.season=? AND f.status='FINISHED' AND q.due_at<=?
+                ORDER BY q.due_at, q.fixture_id LIMIT 1
+            """, (season, now)).fetchone()
+            if row is None:
+                return None
+            fixture, scope = row
+            players = [r[0] for r in connection.execute('SELECT player_id FROM pending_score_verification WHERE fixture_id=?', (fixture,))]
+            connection.execute('UPDATE pending_score_verification SET due_at=? WHERE fixture_id=?', (now + 3600, fixture))
+            return fixture, scope, players
+
+    def sports_verification_lineup(self, fixture_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute('SELECT lineups FROM sports_fixture_fallback WHERE fixture_id=?', (fixture_id,)).fetchone()
+            return json.loads(row[0]) if row else {}
+
+    @staticmethod
+    def _merge_verified_players(previous, reviewed, verification):
+        _, identities = verification
+        result = {key: value for key, value in previous.items() if key not in identities.values()}
+        result.update({key: reviewed[key] for key in identities})
+        return result
+
+    @staticmethod
+    def _finish_score_verification(connection, fixture_id, verification):
+        if verification is not None:
+            lineup, players = verification
+            connection.execute('INSERT OR REPLACE INTO reverified_goal_lineups VALUES (?, ?)', (fixture_id, json.dumps(lineup)))
+            connection.executemany('DELETE FROM pending_score_verification WHERE fixture_id=? AND player_id=?',
+                                   [(fixture_id, player) for player in players])
 
     @staticmethod
     def _record_score_review(connection, fixture_id, scope, previous, current):
@@ -597,6 +655,7 @@ class Database:
                 LEFT JOIN fixture_score_reviews r ON r.fixture_id=f.fixture_id
                   AND r.scope=CASE WHEN s.fixture_id IS NULL THEN 'profile' ELSE 'league' END
                 WHERE f.season=? AND f.status='FINISHED' AND (s.player_details IS NOT NULL OR (s.fixture_id IS NULL AND p.fixture_id IS NOT NULL))
+                  AND NOT EXISTS (SELECT 1 FROM pending_score_verification q WHERE q.fixture_id=f.fixture_id)
                   AND (r.checked_at IS NULL OR r.checked_at <= ?)
                 ORDER BY COALESCE(r.checked_at, 0), f.kickoff DESC
             """, (season, now - 86400)).fetchall()
@@ -1215,7 +1274,7 @@ class Database:
                 ON CONFLICT(id) DO UPDATE SET refreshed_at = excluded.refreshed_at
             """, (now,))
 
-    def record_fixture(self, fixture_id, season, round_number, player_points, player_details=None):
+    def record_fixture(self, fixture_id, season, round_number, player_points, player_details=None, *, verification=None):
         validate_round(season, round_number)
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
@@ -1230,6 +1289,9 @@ class Database:
                 raise ValueError("The fixture is already assigned to a different season or round.")
             old_points = json.loads(previous[2]) if previous else {}
             old_details = json.loads(previous[3]) if previous and previous[3] else {}
+            if verification is not None:
+                player_points = self._merge_verified_players(old_points, player_points, verification)
+                player_details = self._merge_verified_players(old_details, player_details, verification)
             def snapshot(points, details):
                 return {key: {**(details or {}).get(key, {}), 'total_points': value} for key, value in points.items()}
             self._record_score_review(connection, fixture_id, 'league', snapshot(old_points, old_details) if previous else None,
@@ -1242,6 +1304,7 @@ class Database:
                     player_details = excluded.player_details
             """, (fixture_id, season, round_number, json.dumps(player_points),
                   json.dumps(player_details) if player_details is not None else None))
+            self._finish_score_verification(connection, fixture_id, verification)
 
     def pending_score_fixtures(self, season):
         """List finished games requiring a scoring import for an existing frozen lineup."""
@@ -1251,6 +1314,7 @@ class Database:
                 LEFT JOIN scored_fixtures AS score ON score.fixture_id = fixture.fixture_id
                 WHERE fixture.season = ? AND fixture.status = 'FINISHED'
                   AND score.player_details IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM pending_score_verification q WHERE q.fixture_id=fixture.fixture_id)
                   AND (EXISTS (SELECT 1 FROM pricing_start p WHERE p.season=fixture.season
                                AND fixture.round_number>=p.first_round) OR EXISTS (SELECT 1 FROM round_teams AS team
                               WHERE team.season = fixture.season AND team.round_number = fixture.round_number))

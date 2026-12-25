@@ -8,6 +8,7 @@ from database import Database
 from football_api import FootballAPI, FootballAPIError
 from sports_api_pro import SportsAPIPro, SportsAPIProError
 from sports_fixture_fallback import SportsFixtureFallback
+from player_identity import verified_lineup_pairs
 
 
 def verified_fixture_scores(api, fixture_id, fallback=None):
@@ -34,8 +35,10 @@ def import_fixture(database, api, fixture_id, league_id, fallback=None):
     return season, round_number, len(points)
 
 
-def review_fixture(database, api, fixture_id, league_id, season, scope, fallback=None):
-    details, scores = verified_fixture_scores(api, fixture_id, fallback)
+def review_fixture(database, api, fixture_id, league_id, season, scope, fallback=None, *, pending_players=()):
+    details, scores = (api.fixture_scoring_data(fixture_id) if pending_players
+                       else verified_fixture_scores(api, fixture_id, fallback))
+    goal_scores = scores
     if (details.get('id'), details.get('leagueYear'), details.get('leagueId'), details.get('matchStatus')) != (
         fixture_id, season, league_id, 'FINISHED'
     ) or not scores:
@@ -47,11 +50,42 @@ def review_fixture(database, api, fixture_id, league_id, season, scope, fallback
         if len(normalized) != len(scores) or set(normalized) & set(evidence.get('confirmed_absences', {}).get(fixture_id, [])):
             raise ValueError('Recalculated lineup conflicts with verified match identities.')
         scores = normalized
+    verification = None
+    if pending_players:
+        if fallback is None:
+            raise ValueError('A second source is required to verify the disputed score.')
+        sports_details, sports_scores = fallback.fixture_scoring_data(fixture_id)
+        if (sports_details.get('id'), sports_details.get('leagueYear'), sports_details.get('leagueId'), sports_details.get('matchStatus')) != (
+            fixture_id, season, league_id, 'FINISHED'
+        ):
+            raise ValueError('Providers did not verify the requested fixture.')
+        goal_lineup = api.fixture_lineups(fixture_id)['data']
+        pairs = {sid: gid for gid, sid in verified_lineup_pairs(goal_lineup, database.sports_verification_lineup(fixture_id))}
+        mapping = {row['goal_player_id']: row['sports_player_id'] for row in fallback.mapping['players'] if row['status'] == 'verified'}
+        mapping.update({row['player_id']: row['sports_id'] for row in database.catalog_players(season) if row['sports_id'] is not None})
+        identities = {}
+        for player_id in pending_players:
+            goal_id = pairs.get(mapping.get(player_id))
+            left, right = goal_scores.get(goal_id), sports_scores.get(player_id)
+            fields = ('role', 'appeared', 'minutes', 'goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals', 'total_points')
+            if not left or not right or (goal_id != player_id and goal_id in mapping) or any(left.get(key) != right.get(key) for key in fields):
+                continue
+            if goal_id != player_id and goal_id in scores:
+                # Keep the verified profile ID even if GOAL returned a fixture-local alias.
+                if player_id in scores:
+                    continue
+                scores[player_id] = scores.pop(goal_id)
+            if player_id not in scores:
+                continue
+            identities[player_id] = goal_id
+        if not identities:
+            raise ValueError('Player data still awaits verification.')
+        verification = (goal_lineup, identities)
     if scope == 'league':
         database.record_fixture(fixture_id, season, int(details['matchRound']),
-                                {key: row['total_points'] for key, row in scores.items()}, scores)
+                                {key: row['total_points'] for key, row in scores.items()}, scores, verification=verification)
     else:
-        database.save_profile_scores(fixture_id, scores)
+        database.save_profile_scores(fixture_id, scores, verification=verification)
 
 
 def main():

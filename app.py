@@ -36,6 +36,8 @@ class App(ctk.CTk):
         self.player_profile_dialog = None
         self._profile_return_dialog = None
         self._profile_retries = 0
+        self._profile_refresh_timer = None
+        self._profile_waiting = False
         self.team_name_dialog = None
         self.google_setup_dialog = None
         self._google_cancel = Event()
@@ -398,6 +400,10 @@ class App(ctk.CTk):
         self._refresh_player_profile()
 
     def _close_player_profile(self):
+        if self._profile_refresh_timer is not None:
+            self.after_cancel(self._profile_refresh_timer)
+            self._profile_refresh_timer = None
+        self._profile_waiting = False
         dialog = self.player_profile_dialog
         if dialog is not None:
             self.player_profile_dialog = None
@@ -411,12 +417,19 @@ class App(ctk.CTk):
     def _refresh_player_profile(self):
         dialog = self.player_profile_dialog
         if dialog is not None and not self._busy and self._logged_in:
+            if self._profile_refresh_timer is not None:
+                self.after_cancel(self._profile_refresh_timer)
+                self._profile_refresh_timer = None
             dialog.set_loading(True)
             self._start_request("player_profile", dialog.player_id)
 
     def _retry_player_profile(self, dialog):
-        if dialog is self.player_profile_dialog and not self._closing and not self._busy:
-            self._refresh_player_profile()
+        self._profile_refresh_timer = None
+        if dialog is self.player_profile_dialog and not self._closing:
+            if self._busy:
+                self._profile_refresh_timer = self.after(1000, lambda: self._retry_player_profile(dialog))
+            else:
+                self._refresh_player_profile()
 
     def _show_login(self):
         self._close_player_profile()
@@ -552,9 +565,14 @@ class App(ctk.CTk):
             dialog = self.player_profile_dialog
             if dialog is not None:
                 dialog.receive(response)
-                if response.get("ok") and response["profile"]["status"] in ("pending", "partial") and self._profile_retries < 3:
+                if response.get("ok"):
+                    self._profile_waiting = any(game['role'] == 'conflict'
+                        for row in response['profile'].get('round_chart', []) for game in row['games'])
+                if self._profile_waiting:
+                    self._profile_refresh_timer = self.after(60000, lambda: self._retry_player_profile(dialog))
+                elif response.get("ok") and response["profile"]["status"] in ("pending", "partial") and self._profile_retries < 3:
                     self._profile_retries += 1
-                    self.after(15000, lambda: self._retry_player_profile(dialog))
+                    self._profile_refresh_timer = self.after(15000, lambda: self._retry_player_profile(dialog))
         elif kind == "round_results":
             self.results.receive(response)
         elif self._page == "results":
