@@ -488,10 +488,14 @@ class Server:
                 result = sync.step()
                 try:
                     if catalog_sync is None:
+                        roster_aliases = {alias for aliases in self.chart_evidence.get("goal_roster_aliases", {}).values()
+                                          for alias in aliases}
+                        duplicate = recheck.get("duplicate_removed", {}).get("alias_id")
+                        if duplicate:
+                            roster_aliases.add(duplicate)
                         catalog_sync = CatalogSync(self.database, FootballAPI(), self._catalog_data,
                                                    self.sports_api.SEASON_ID, mapping["players"], audited,
-                                                   recheck.get("removed_players", []),
-                                                   [recheck.get("duplicate_removed", {}).get("alias_id")])
+                                                   recheck.get("removed_players", []), roster_aliases)
                     catalog_sync.step()
                 except (FootballAPIError, ValueError, KeyError, TypeError, AttributeError):
                     pass
