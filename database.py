@@ -1031,11 +1031,7 @@ class Database:
         for round_number, player_points in fixtures:
             round_fixtures[round_number].append(player_points)
         latest_round = max(round_fixtures, default=None)
-        round_totals = defaultdict(dict)
-        for member_id, round_number, player_ids, captain_id in teams:
-            if round_number in round_fixtures:
-                points = self._lineup_points(player_ids, captain_id, round_fixtures[round_number])
-                round_totals[member_id][round_number] = sum(points.values())
+        round_totals = self._league_round_totals(teams, round_fixtures)
         totals = {member_id: sum(round_totals[member_id].values()) for member_id, _, _ in members}
 
         standings = []
@@ -1065,6 +1061,62 @@ class Database:
             "next_offset": offset + LEAGUE_PAGE_SIZE if len(standings) > offset + LEAGUE_PAGE_SIZE else None,
             "viewer": viewer, "leader_points": standings[0]["points"] if standings else 0,
         }
+
+    def _league_round_totals(self, teams, round_fixtures):
+        totals = defaultdict(dict)
+        for member_id, number, players, captain in teams:
+            if number in round_fixtures:
+                totals[member_id][number] = sum(self._lineup_points(players, captain, round_fixtures[number]).values())
+        return totals
+
+    def team_statistics(self, user_id, season):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0").fetchall()
+            teams = connection.execute("""
+                SELECT t.user_id, t.round_number, t.player_ids, t.captain_id
+                FROM round_teams t JOIN users u ON u.id=t.user_id
+                WHERE t.season=? AND u.registration_pending=0
+            """, (season,)).fetchall()
+            fixtures = connection.execute("""
+                SELECT s.round_number, s.player_points, s.player_details, f.home_score, f.away_score
+                FROM scored_fixtures s LEFT JOIN scheduled_fixtures f ON f.fixture_id=s.fixture_id AND f.season=s.season
+                WHERE s.season=? ORDER BY s.round_number
+            """, (season,)).fetchall()
+        round_fixtures = defaultdict(list)
+        for number, points, _, _, _ in fixtures:
+            round_fixtures[number].append(points)
+        totals = self._league_round_totals(teams, round_fixtures)
+        leader = min(members, key=lambda member: (-sum(totals[member[0]].values()), member[1]), default=None)
+        leader_totals = totals[leader[0]] if leader else {}
+        own_teams = {number: set(json.loads(players)) for member, number, players, _ in teams if member == user_id}
+        own_metrics = {}
+        for number, _, details, home_score, away_score in fixtures:
+            if details is None or number not in own_teams:
+                continue
+            goals, conceded, clean = own_metrics.setdefault(number, [0, [], set()])
+            active_sides = set()
+            for player, event in json.loads(details).items():
+                if player not in own_teams[number] or not event.get("appeared", event.get("minutes", 0) > 0):
+                    continue
+                goals += event.get("goals", 0)
+                active_sides.add(event.get("team_side"))
+                if event.get("clean_sheet_bonus", 0) > 0:
+                    clean.add(player)
+            against = {"home": away_score, "away": home_score}
+            conceded.extend(against.get(side) for side in active_sides)
+            own_metrics[number][0] = goals
+        rows = []
+        for number in round_fixtures:
+            counted = [scores[number] for scores in totals.values() if scores.get(number, 0) != 0]
+            goals, conceded, clean = own_metrics.get(number, (None, None, None))
+            rows.append({
+                "round": number, "points": totals[user_id].get(number), "leader_points": leader_totals.get(number),
+                "average": round(sum(counted) / len(counted), 2) if counted else None, "goals": goals,
+                "conceded": sum(conceded) if conceded is not None and None not in conceded else None,
+                "clean_sheets": len(clean) if clean is not None else None,
+            })
+        return {"leader": (leader[2] or leader[1]) if leader else None, "rounds": rows}
 
     def home_overview(self, user_id, season, now=None):
         now = time() if now is None else now

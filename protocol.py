@@ -21,6 +21,7 @@ REQUEST_FIELDS = {
     "set_team_name": ({"token": str, "name": str}, {}),
     "market_prices": ({}, {}),
     "market_statistics": ({"token": str}, {"offset": int}),
+    "team_statistics": ({"token": str}, {}),
     "catalog_updates": ({}, {"offset": int}),
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),

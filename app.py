@@ -315,7 +315,7 @@ class App(ctk.CTk):
             self.squad = SquadScreen(self, self._login_name, self._return_home,
                                      self._load_squad, self._save_squad, self._logout,
                                      self._open_player_profile, self._show_leagues, self._show_results,
-                                     self._refresh_market)
+                                     self._refresh_market, self._load_team_statistics)
             self.squad.grid(row=0, column=0, columnspan=2, sticky="nsew")
             self._load_squad()
         else:
@@ -368,6 +368,9 @@ class App(ctk.CTk):
     def _refresh_market(self):
         if not self._busy and self._logged_in:
             self._start_request("refresh_market")
+
+    def _load_team_statistics(self):
+        self._start_request("team_statistics")
 
     def _save_squad(self, player_ids, captain_id):
         if not self._busy and self._logged_in:
@@ -487,6 +490,8 @@ class App(ctk.CTk):
                 response = self.client.player_profile(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
+            elif kind == "team_statistics":
+                response = self.client.team_statistics()
             elif kind in ("load_squad", "refresh_market"):
                 response = self.client.load_team()
                 if response["ok"] and kind == "refresh_market":
@@ -561,6 +566,8 @@ class App(ctk.CTk):
             self.squad.render_team(response["team"], response)
         elif response["ok"] and kind == "refresh_market":
             self.squad.apply_market(response)
+        elif kind == "team_statistics":
+            self.squad.statistics.receive(response)
         elif response["ok"] and kind == "save_squad":
             self.squad.saved(response["total_millions"], response)
         elif kind == "player_profile":

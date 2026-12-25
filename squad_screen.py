@@ -10,6 +10,7 @@ from PIL import Image, ImageTk
 
 from client import player_club, player_name, read_players
 from fantasy_team import FantasyTeam
+from team_statistics_screen import TeamStatisticsPanel
 
 
 FORMATIONS = ("3-4-3", "3-5-2", "4-3-3", "4-4-2", "4-5-1", "5-3-2", "5-4-1")
@@ -311,13 +312,15 @@ class SquadScreen(ctk.CTkFrame):
         "Maccabi Petah Tikva": "#285FCA", "Maccabi Tel Aviv": "#F6D137",
     }
 
-    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None, open_results=None, refresh_market=None):
+    def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None,
+                 open_results=None, refresh_market=None, load_statistics=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
         self._load = load_team
         self.open_profile = open_profile
         self.refresh_market = refresh_market
+        self._load_statistics = load_statistics
         self._busy = False
         self._dialog = None
         self.grid_columnconfigure(0, weight=1)
@@ -325,12 +328,14 @@ class SquadScreen(ctk.CTkFrame):
         self._build_header(username, go_home, logout, open_leagues, open_results)
 
         body = ctk.CTkFrame(self, fg_color=self.INK, corner_radius=0)
+        self._pitch_body = body
         body.grid(row=1, column=0, sticky="nsew", padx=14, pady=(8, 0))
         body.grid_columnconfigure(0, weight=1)
         body.grid_rowconfigure(0, weight=1)
         self._build_pitch(body)
 
         footer = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
+        self._pitch_footer = footer
         footer.grid(row=2, column=0, sticky="ew", padx=14, pady=(9, 12))
         self.save_button = ctk.CTkButton(
             footer, text="שמירת הרכב", width=165, height=40, command=self._submit,
@@ -343,9 +348,27 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
+        if load_statistics is not None:
+            ctk.CTkButton(footer, text="סטטיסטיקות קבוצתיות", command=self._show_statistics,
+                          width=155, height=40, fg_color=self.PANEL, hover_color=self.LINE).pack(side="left", padx=5)
+        self.statistics = TeamStatisticsPanel(self, self._show_pitch)
         self.status = self._label(footer, "לחץ על עמדה במגרש לבחירת שחקן", 13, self.MUTED)
         self.status.pack(side="right", padx=12)
         self._refresh()
+
+    def _show_statistics(self):
+        if self._busy:
+            return
+        self._pitch_body.grid_remove()
+        self._pitch_footer.grid_remove()
+        self.statistics.grid(row=1, column=0, sticky="nsew", padx=14, pady=(8, 12))
+        self.statistics.loading()
+        self._load_statistics()
+
+    def _show_pitch(self):
+        self.statistics.grid_remove()
+        self._pitch_body.grid()
+        self._pitch_footer.grid()
 
     def _label(self, parent, text, size=14, color=None, bold=False):
         return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
