@@ -118,6 +118,7 @@ class SquadDraft:
 
 class TransferMarket(ctk.CTkToplevel):
     PAGE_SIZE = 12
+    ALL_CLUBS = "כל הקבוצות"
 
     def __init__(self, screen, position, outgoing=None):
         super().__init__(screen)
@@ -153,11 +154,22 @@ class TransferMarket(ctk.CTkToplevel):
             screen._label(details, "זיכוי מכירה", 13, screen.MUTED).pack(side="left", padx=6)
         else:
             screen._label(details, "בחר שחקן בעמדה זו מתוך המאגר", 15, screen.MUTED, True).pack(side="right")
+        filters = ctk.CTkFrame(self, fg_color="transparent")
+        filters.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
+        filters.grid_columnconfigure(1, weight=1)
+        self.club_ids = {player_club(player): player["club_id"] for player in screen.draft.players.values()}
+        self.club_filter = ctk.CTkOptionMenu(
+            filters, values=[self.ALL_CLUBS, *sorted(self.club_ids, key=str.casefold)],
+            width=180, height=40, fg_color=screen.PANEL, button_color=screen.LINE,
+            command=lambda _: self._reset(),
+        )
+        self.club_filter.set(self.ALL_CLUBS)
+        self.club_filter.grid(row=0, column=0, padx=(0, 8))
         self.search = ctk.CTkEntry(
-            self, placeholder_text="חיפוש לפי שם שחקן או קבוצה", height=40,
+            filters, placeholder_text="חיפוש לפי שם שחקן או קבוצה", height=40,
             fg_color=screen.PANEL, border_color=screen.LINE, justify="right",
         )
-        self.search.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
+        self.search.grid(row=0, column=1, sticky="ew")
         self.search.bind("<KeyRelease>", lambda _: self._reset())
         self.rows = ctk.CTkScrollableFrame(self, fg_color=screen.PANEL, corner_radius=3)
         self.rows.grid(row=3, column=0, sticky="nsew", padx=16)
@@ -177,9 +189,11 @@ class TransferMarket(ctk.CTkToplevel):
 
     def matching_players(self):
         query = search_text(self.search.get())
+        club_id = self.club_ids.get(self.club_filter.get())
         return sorted(
             (player for player in self.screen.draft.players.values()
              if player["position"] == self.position and player["player_id"] != self.outgoing
+             and (club_id is None or player["club_id"] == club_id)
              and any(query in search_text(value) for value in
                      (player_name(player), player_club(player), player["name"], player["club"]))),
             key=lambda player: player_name(player).casefold(),

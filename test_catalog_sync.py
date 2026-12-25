@@ -122,7 +122,7 @@ class CatalogSyncTests(unittest.TestCase):
             for player_id in ("home11", "new-bench"):
                 player = draft.players[player_id]
                 market = SimpleNamespace(screen=SimpleNamespace(draft=draft), position=player["position"],
-                                         outgoing=None, search=Mock())
+                                         outgoing=None, search=Mock(), club_filter=Mock(), club_ids={})
                 market.search.get.return_value = player["name_he"]
                 self.assertEqual([row["player_id"] for row in TransferMarket.matching_players(market)], [player_id])
             chart = db.player_round_chart(season, season_id, "home11", 111, {"beitarjerusalem"}, {},
