@@ -119,6 +119,9 @@ class SquadDraft:
 class TransferMarket(ctk.CTkToplevel):
     PAGE_SIZE = 12
     ALL_CLUBS = "כל הקבוצות"
+    SORT_BY_NAME = "מיון לפי שם"
+    SORT_LOW_TO_HIGH = "מחיר מהזול ליקר"
+    SORT_HIGH_TO_LOW = "מחיר מהיקר לזול"
 
     def __init__(self, screen, position, outgoing=None):
         super().__init__(screen)
@@ -171,6 +174,17 @@ class TransferMarket(ctk.CTkToplevel):
         )
         self.search.grid(row=0, column=1, sticky="ew")
         self.search.bind("<KeyRelease>", lambda _: self._reset())
+        self.sort_order = ctk.CTkOptionMenu(
+            filters, values=[self.SORT_BY_NAME, self.SORT_LOW_TO_HIGH, self.SORT_HIGH_TO_LOW],
+            width=180, height=34, fg_color=screen.PANEL, button_color=screen.LINE,
+            command=lambda _: self._reset(),
+        )
+        self.sort_order.set(self.SORT_BY_NAME)
+        self.sort_order.grid(row=1, column=0, padx=(0, 8), pady=(8, 0))
+        self.affordable_only = ctk.CTkCheckBox(
+            filters, text="רק שחקנים בתקציב הזמין", command=self._reset,
+        )
+        self.affordable_only.grid(row=1, column=1, sticky="e", pady=(8, 0))
         self.rows = ctk.CTkScrollableFrame(self, fg_color=screen.PANEL, corner_radius=3)
         self.rows.grid(row=3, column=0, sticky="nsew", padx=16)
         footer = ctk.CTkFrame(self, fg_color="transparent")
@@ -190,13 +204,17 @@ class TransferMarket(ctk.CTkToplevel):
     def matching_players(self):
         query = search_text(self.search.get())
         club_id = self.club_ids.get(self.club_filter.get())
+        draft = self.screen.draft
+        budget = draft.available_budget(self.outgoing) if self.affordable_only.get() else None
+        price_order = {TransferMarket.SORT_LOW_TO_HIGH: 1, TransferMarket.SORT_HIGH_TO_LOW: -1}.get(self.sort_order.get(), 0)
         return sorted(
-            (player for player in self.screen.draft.players.values()
+            (player for player in draft.players.values()
              if player["position"] == self.position and player["player_id"] != self.outgoing
              and (club_id is None or player["club_id"] == club_id)
+             and (budget is None or player["price_millions"] <= budget)
              and any(query in search_text(value) for value in
                      (player_name(player), player_club(player), player["name"], player["club"]))),
-            key=lambda player: player_name(player).casefold(),
+            key=lambda player: (price_order * player["price_millions"], player_name(player).casefold()),
         )
 
     def _reset(self):
