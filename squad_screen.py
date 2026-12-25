@@ -348,9 +348,6 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
-        if load_statistics is not None:
-            ctk.CTkButton(footer, text="סטטיסטיקות קבוצתיות", command=self._show_statistics,
-                          width=155, height=40, fg_color=self.PANEL, hover_color=self.LINE).pack(side="left", padx=5)
         self.statistics = TeamStatisticsPanel(self, self._show_pitch)
         self.status = self._label(footer, "לחץ על עמדה במגרש לבחירת שחקן", 13, self.MUTED)
         self.status.pack(side="right", padx=12)
@@ -409,17 +406,28 @@ class SquadScreen(ctk.CTkFrame):
         pitch.grid_rowconfigure(1, weight=1)
         stats = ctk.CTkFrame(pitch, fg_color=self.PANEL, corner_radius=0)
         stats.grid(row=0, column=0, sticky="ew", padx=10, pady=6)
-        self._label(stats, "ניהול הרכב", 23, self.WHITE, True).pack(side="right", padx=(8, 12))
+        stats.grid_columnconfigure((0, 2), weight=1, uniform="pitch_controls")
+        budget_controls = ctk.CTkFrame(stats, fg_color="transparent")
+        budget_controls.grid(row=0, column=0, sticky="w")
+        lineup_controls = ctk.CTkFrame(stats, fg_color="transparent")
+        lineup_controls.grid(row=0, column=2, sticky="e")
+        self._label(lineup_controls, "ניהול הרכב", 23, self.WHITE, True).pack(side="right", padx=(8, 12))
+        if self._load_statistics is not None:
+            self.statistics_button = ctk.CTkButton(
+                stats, text="סטטיסטיקות קבוצתיות", command=self._show_statistics,
+                width=165, height=36, fg_color=self.LINE, hover_color=self.INK,
+            )
+            self.statistics_button.grid(row=0, column=1, padx=8)
         self.formation = ctk.CTkOptionMenu(
-            stats, values=list(FORMATIONS), command=self._formation_changed, width=93,
+            lineup_controls, values=list(FORMATIONS), command=self._formation_changed, width=93,
             fg_color=self.INK, button_color=self.LINE, button_hover_color=self.LINE,
         )
         self.formation.pack(side="right", padx=7)
         self.formation.set(self.draft.formation)
-        self.budget = self._label(stats, "", 17, self.ACID, True)
+        self.budget = self._label(budget_controls, "", 17, self.ACID, True)
         self.budget.pack(side="left", padx=(10, 3))
-        self._label(stats, "כסף בקופה", 15, self.MUTED, True).pack(side="left", padx=(0, 10))
-        self.count = self._label(stats, "", 15, self.WHITE, True)
+        self._label(budget_controls, "כסף בקופה", 15, self.MUTED, True).pack(side="left", padx=(0, 10))
+        self.count = self._label(budget_controls, "", 15, self.WHITE, True)
         self.count.pack(side="left", padx=10)
         self.canvas = tk.Canvas(pitch, bg=self.INK, highlightthickness=0)
         self.canvas.grid(row=1, column=0, sticky="nsew")
@@ -637,6 +645,8 @@ class SquadScreen(ctk.CTkFrame):
 
     def set_busy(self, busy):
         self._busy = busy
+        if self._load_statistics is not None:
+            self.statistics_button.configure(state="disabled" if busy else "normal")
         for widget in (self.formation, self.home_button, self.logout_button,
                        self.load_button, self.save_button):
             widget.configure(state="disabled" if busy else "normal")

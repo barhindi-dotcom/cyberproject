@@ -17,7 +17,7 @@ class TeamStatisticsPanel(ctk.CTkFrame):
         header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         parent._label(header, "סטטיסטיקות קבוצתיות", 23, bold=True).pack(side="right", padx=14, pady=10)
         ctk.CTkButton(header, text="חזרה להרכב", command=back, fg_color=parent.LINE).pack(side="left", padx=14)
-        self.content = ctk.CTkScrollableFrame(self, fg_color=parent.PANEL)
+        self.content = ctk.CTkScrollableFrame(self, fg_color=parent.INK)
         self.content.grid(row=1, column=0, sticky="nsew")
 
     def loading(self):
@@ -41,35 +41,53 @@ class TeamStatisticsPanel(ctk.CTkFrame):
             return
         self._clear()
         screen = self.screen
-        screen._label(self.content, "נקודות לפי מחזור", 19, screen.ACID, True).pack(anchor="e", padx=12, pady=(10, 3))
-        legend = ctk.CTkFrame(self.content, fg_color="transparent")
-        legend.pack(fill="x", padx=12)
+        board = ctk.CTkFrame(self.content, fg_color="transparent")
+        board.pack(fill="x")
+        board.grid_columnconfigure((0, 1), weight=1, uniform="statistics_cards")
+        chart = self._card(board, "נקודות לפי מחזור", 0, 1)
+        legend = ctk.CTkFrame(chart, fg_color="transparent")
+        legend.pack(fill="x", padx=8)
         leader = response.get("leader")
-        labels = ("הקבוצה שלי", f"מקום ראשון · {leader}" if leader else "מקום ראשון", "ממוצע הליגה")
+        labels = ("הקבוצה שלי", "מקום ראשון", "ממוצע הליגה")
         for label, (_, color) in zip(labels, self.SERIES):
             screen._label(legend, f"● {label}", 13, color).pack(side="right", padx=8)
-        canvas = tk.Canvas(self.content, height=220, bg=screen.INK, highlightthickness=0)
+        canvas = tk.Canvas(chart, height=220, bg=screen.INK, highlightthickness=0)
         canvas.pack(fill="x", padx=12, pady=(5, 0))
-        scrollbar = ctk.CTkScrollbar(self.content, orientation="horizontal", command=canvas.xview)
+        scrollbar = ctk.CTkScrollbar(chart, orientation="horizontal", command=canvas.xview)
         scrollbar.pack(fill="x", padx=12)
         canvas.configure(xscrollcommand=scrollbar.set)
         canvas.bind("<Configure>", lambda _: self._draw_chart(canvas, rounds))
-        screen._label(self.content, "הממוצע מחושב בכל מחזור לפי ההרכבים שקיבלו ניקוד שונה מאפס.",
-                      12, screen.MUTED).pack(anchor="e", padx=12, pady=(0, 10))
+        self._draw_chart(canvas, rounds)
+        if leader:
+            screen._label(chart, f"מוביל הליגה · {leader}", 12, self.SERIES[1][1]).pack(anchor="e", padx=12)
+        screen._label(chart, "הממוצע כולל הרכבים שקיבלו ניקוד שונה מאפס במחזור.",
+                      12, screen.MUTED).pack(anchor="e", padx=12, pady=(0, 8))
 
-        table = ctk.CTkFrame(self.content, fg_color=screen.INK)
-        table.pack(fill="x", padx=12, pady=(4, 6))
-        table.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="team_stats")
-        for column, label in enumerate(("שחקנים עם שער נקי", "שערים שספגנו", "שערים שהבקענו", "מחזור")):
-            screen._label(table, label, 14, screen.ACID, True).grid(row=0, column=column, padx=6, pady=7)
+        self._round_table(self._card(board, "הבקעות לפי מחזור", 0, 0), rounds, "goals", "שערים", 236)
+        self._round_table(self._card(board, "ספיגות לפי מחזור", 1, 1), rounds, "conceded", "שערים שספגנו", 160)
+        self._round_table(self._card(board, "שערים נקיים לפי מחזור", 1, 0), rounds, "clean_sheets", "שחקנים עם שער נקי", 160)
+
+    def _card(self, parent, title, row, column):
+        screen = self.screen
+        card = ctk.CTkFrame(parent, fg_color=screen.PANEL)
+        card.grid(row=row, column=column, sticky="nsew", padx=5, pady=5)
+        screen._label(card, title, 19, screen.ACID, True).pack(anchor="e", padx=12, pady=(8, 3))
+        return card
+
+    def _round_table(self, card, rounds, field, title, height):
+        screen = self.screen
+        table = ctk.CTkScrollableFrame(card, height=height, fg_color=screen.INK)
+        table.pack(fill="both", expand=True, padx=12, pady=(4, 8))
+        table.grid_columnconfigure((0, 1), weight=1, uniform="round_columns")
+        for column, label in enumerate((title, "מחזור")):
+            screen._label(table, label, 14, screen.ACID, True).grid(row=0, column=column, padx=6, pady=3)
         for index, row in enumerate(rounds, start=1):
-            for column, field in enumerate(("clean_sheets", "conceded", "goals", "round")):
-                value = row[field]
-                screen._label(table, "—" if value is None else str(value), 14).grid(
-                    row=index, column=column, padx=6, pady=3
-                )
-        screen._label(self.content, "ספיגות נספרות פעם אחת לכל מועדון שהשתתף דרך שחקן בהרכב שלך בכל משחק.",
-                      12, screen.MUTED).pack(anchor="e", padx=12, pady=(0, 10))
+            value = row[field]
+            screen._label(table, "—" if value is None else str(value), 14).grid(row=index, column=0, padx=6, pady=1)
+            screen._label(table, str(row["round"]), 14).grid(row=index, column=1, padx=6, pady=1)
+        if field == "conceded":
+            screen._label(card, "ספיגות נספרות פעם אחת לכל מועדון מיוצג במשחק.",
+                          12, screen.MUTED).pack(anchor="e", padx=12, pady=(0, 6))
 
     def _draw_chart(self, canvas, rounds):
         canvas.delete("all")
