@@ -1,5 +1,6 @@
 """Interactive formation editor for the Fantasy XI desktop client."""
 
+import re
 import tkinter as tk
 from collections import Counter
 from pathlib import Path
@@ -13,6 +14,12 @@ from fantasy_team import FantasyTeam
 
 FORMATIONS = ("3-4-3", "3-5-2", "4-3-3", "4-4-2", "4-5-1", "5-3-2", "5-4-1")
 POSITIONS = ("GK", "DEF", "MID", "FWD")
+CLUB_SEARCH_WORDS = {"תא": "תל אביב", "פת": "פתח תקווה", "בש": "באר שבע", "תקוה": "תקווה"}
+
+
+def search_text(value):
+    value = re.sub(r"""['"׳״‘’“”]""", "", value.casefold())
+    return " ".join(CLUB_SEARCH_WORDS.get(word, word) for word in re.findall(r"[^\W_]+", value))
 
 
 class SquadDraft:
@@ -147,7 +154,7 @@ class TransferMarket(ctk.CTkToplevel):
         else:
             screen._label(details, "בחר שחקן בעמדה זו מתוך המאגר", 15, screen.MUTED, True).pack(side="right")
         self.search = ctk.CTkEntry(
-            self, placeholder_text="חיפוש שחקן או מועדון", height=40,
+            self, placeholder_text="חיפוש לפי שם שחקן או קבוצה", height=40,
             fg_color=screen.PANEL, border_color=screen.LINE, justify="right",
         )
         self.search.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
@@ -169,11 +176,11 @@ class TransferMarket(ctk.CTkToplevel):
         self._render()
 
     def matching_players(self):
-        query = self.search.get().strip().casefold()
+        query = search_text(self.search.get())
         return sorted(
             (player for player in self.screen.draft.players.values()
              if player["position"] == self.position and player["player_id"] != self.outgoing
-             and any(query in value.casefold() for value in
+             and any(query in search_text(value) for value in
                      (player_name(player), player_club(player), player["name"], player["club"]))),
             key=lambda player: player_name(player).casefold(),
         )
@@ -226,7 +233,7 @@ class TransferMarket(ctk.CTkToplevel):
                           text_color=screen.WHITE, font=("Segoe UI", 16, "bold")).pack(anchor="e")
             screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
         if not players:
-            screen._label(self.rows, "לא נמצאו שחקנים", 15, screen.MUTED).pack(pady=20)
+            screen._label(self.rows, "לא נמצא שחקן מתאים", 15, screen.MUTED).pack(pady=20)
 
 
 class SquadScreen(ctk.CTkFrame):
