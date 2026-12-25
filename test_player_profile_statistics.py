@@ -16,7 +16,13 @@ class ProfileStatisticsTests(unittest.TestCase):
             season = '2026/2027'
             db.update_transfer_windows(season, [], 0, fixtures=[
                 ('next', season, 16, 1000, 'My Club', 'Other', 'FINISHED', 0, 0),
+                ('parallel', season, 16, 1000, 'Third Club', 'Fourth Club', 'FINISHED', 0, 0),
             ])
+            db.create_user('tester', b'salt', b'hash')
+            user_id = db.find_user('tester')[0]
+            db.save_team(user_id, ['canonical2', 'parallel-player'] + [f'p{i}' for i in range(9)], 'canonical2')
+            db.lock_round(season, 16)
+            db.record_fixture('parallel', season, 16, {'parallel-player': 3})
             goal, sports = {}, {'confirmed': True}
             for side, offset in (('home', 0), ('away', 100)):
                 goal[side] = {'startingLineups': [
@@ -28,15 +34,17 @@ class ProfileStatisticsTests(unittest.TestCase):
             sports['home']['players'][1]['player']['name'] = 'Different player'
             db.record_catalog_lineup(season, 'next', 'FINISHED', goal, [], {})
             db.save_sports_fixture_fallback('next', 54321, sports, [])
-            db.save_profile_scores('next', {key: {'source': 'SportsAPIPro', 'role': 'starter', 'minutes': 90, 'total_points': 2}
-                                           for key in ('canonical1', 'canonical2')})
+            initial = {key: {'source': 'SportsAPIPro', 'role': 'starter', 'minutes': 90, 'total_points': 2}
+                       for key in ('canonical1', 'canonical2')}
+            db.record_fixture('next', season, 16, {key: 2 for key in initial}, initial)
+            self.assertEqual(db.round_score(user_id, season, 16)['total_points'], 7)
             accepted = db.player_round_chart(season, 96740, 'canonical1', 1, {'myclub'}, {})[0]
             rejected = db.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]
             self.assertEqual((accepted['minutes'], accepted['points']), (90, 2))
             self.assertEqual((rejected['games'][0]['role'], rejected['points']), ('conflict', None))
             db.queue_score_verification('canonical2', ['next'], 100)
             reopened = Database(db.path)
-            self.assertEqual(reopened.next_score_verification(season, 100), ('next', 'profile', ['canonical2']))
+            self.assertEqual(reopened.next_score_verification(season, 100), ('next', 'league', ['canonical2']))
             reopened.queue_score_verification('canonical2', ['next'], 101)
             self.assertIsNone(reopened.next_score_verification(season, 101))
             self.assertEqual(reopened.due_score_reviews(season, 9999999999), [])
@@ -48,17 +56,27 @@ class ProfileStatisticsTests(unittest.TestCase):
             api.fixture_scoring_data.return_value = details, {'goal2': row}
             fallback.fixture_scoring_data.return_value = details, {'canonical2': row}
             with self.assertRaisesRegex(ValueError, 'awaits verification'):
-                review_fixture(reopened, api, 'next', 'league', season, 'profile', fallback, pending_players=['canonical2'])
+                review_fixture(reopened, api, 'next', 'league', season, 'league', fallback, pending_players=['canonical2'])
             self.assertIsNone(reopened.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]['points'])
+            self.assertEqual(reopened.round_score(user_id, season, 16)['total_points'], 7)
             self.assertEqual(reopened.fixture_score_history('next'), [])
-            self.assertEqual(reopened.next_score_verification(season, 3700), ('next', 'profile', ['canonical2']))
+            self.assertEqual(reopened.next_score_verification(season, 3700), ('next', 'league', ['canonical2']))
             sports['home']['players'][1]['player']['name'] = 'Player 2'
+            sports['away']['players'][-1]['player']['id'] = 2
             reopened.save_sports_fixture_fallback('next', 54321, sports, [])
-            review_fixture(reopened, api, 'next', 'league', season, 'profile', fallback, pending_players=['canonical2'])
+            with self.assertRaisesRegex(ValueError, 'awaits verification'):
+                review_fixture(reopened, api, 'next', 'league', season, 'league', fallback, pending_players=['canonical2'])
+            sports['away']['players'][-1]['player']['id'] = 111
+            reopened.save_sports_fixture_fallback('next', 54321, sports, [])
+            for _ in range(2):
+                review_fixture(reopened, api, 'next', 'league', season, 'league', fallback, pending_players=['canonical2'])
             updated = reopened.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]
             self.assertEqual((updated['minutes'], updated['points']), (90, 5))
             self.assertIsNone(reopened.next_score_verification(season, 9999999999))
             self.assertEqual(len(reopened.fixture_score_history('next')), 1)
+            final = reopened.round_score(user_id, season, 16)
+            self.assertEqual((final['matches_imported'], final['total_points']), (2, 13))
+            self.assertEqual(reopened.fixture_score_history('parallel'), [])
 
     def test_round_chart_distinguishes_negative_zero_and_missing(self):
         with TemporaryDirectory() as directory:
