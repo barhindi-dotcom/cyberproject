@@ -313,7 +313,7 @@ class SquadScreen(ctk.CTkFrame):
     }
 
     def __init__(self, parent, username, go_home, load_team, save_team, logout, open_profile, open_leagues=None,
-                 open_results=None, refresh_market=None, load_statistics=None):
+                 open_results=None, refresh_market=None, load_statistics=None, load_statistics_round=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self.draft = SquadDraft(read_players())
         self._save = save_team
@@ -348,7 +348,7 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
-        self.statistics = TeamStatisticsPanel(self, self._show_pitch)
+        self.statistics = TeamStatisticsPanel(self, self._show_pitch, load_statistics_round)
         self.status = self._label(footer, "לחץ על עמדה במגרש לבחירת שחקן", 13, self.MUTED)
         self.status.pack(side="right", padx=12)
         self._refresh()
@@ -363,6 +363,7 @@ class SquadScreen(ctk.CTkFrame):
         self._load_statistics()
 
     def _show_pitch(self):
+        self.statistics.close_round()
         self.statistics.grid_remove()
         self._pitch_body.grid()
         self._pitch_footer.grid()

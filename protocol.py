@@ -22,6 +22,7 @@ REQUEST_FIELDS = {
     "market_prices": ({}, {}),
     "market_statistics": ({"token": str}, {"offset": int}),
     "team_statistics": ({"token": str}, {}),
+    "team_statistics_round": ({"token": str, "round": int}, {}),
     "catalog_updates": ({}, {"offset": int}),
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),

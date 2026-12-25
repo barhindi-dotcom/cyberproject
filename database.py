@@ -1118,6 +1118,33 @@ class Database:
             })
         return {"leader": (leader[2] or leader[1]) if leader else None, "rounds": rows}
 
+    def team_statistics_round(self, user_id, season, number):
+        validate_round(season, number)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            team = connection.execute("""
+                SELECT player_ids FROM round_teams WHERE season=? AND round_number=? AND user_id=?
+            """, (season, number, user_id)).fetchone()
+            if not team:
+                return {"locked": False, "players": []}
+            fixtures = connection.execute("""
+                SELECT player_details FROM scored_fixtures
+                WHERE season=? AND round_number=? AND player_details IS NOT NULL
+            """, (season, number)).fetchall()
+        lineup = dict.fromkeys(json.loads(team[0]))
+        for (details,) in fixtures:
+            for player, event in json.loads(details).items():
+                if player not in lineup or not event.get("appeared", event.get("minutes", 0) > 0):
+                    continue
+                if lineup[player] is None:
+                    lineup[player] = {"id": player, "goals": 0, "conceded": 0, "clean_sheet": False}
+                stats = lineup[player]
+                stats["goals"] += event.get("goals", 0)
+                conceded = event.get("goals_conceded_on_pitch")
+                stats["conceded"] = stats["conceded"] + conceded if stats["conceded"] is not None and conceded is not None else None
+                stats["clean_sheet"] |= event.get("clean_sheet_bonus", 0) > 0
+        return {"locked": True, "players": [row for row in lineup.values() if row is not None]}
+
     def home_overview(self, user_id, season, now=None):
         now = time() if now is None else now
         with closing(sqlite3.connect(self.path)) as connection, connection:

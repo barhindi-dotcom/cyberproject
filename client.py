@@ -106,6 +106,9 @@ class Client:
     def team_statistics(self):
         return self._team_request("team_statistics", token=self._token)
 
+    def team_statistics_round(self, number):
+        return self._team_request("team_statistics_round", token=self._token, round=number)
+
     def catalog_updates(self):
         players = []
         offset = 0

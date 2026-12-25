@@ -242,7 +242,8 @@ class Server:
                     self.security_log.record("logout", source_ip=source_ip, user_id=session[0])
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile", "market_statistics", "team_statistics",
-                      "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name"):
+                      "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
+                      "team_statistics_round"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -303,6 +304,8 @@ class Server:
             return {"ok": True, "players": rows, "next_offset": end if end < len(catalog) else None}
         if action == "team_statistics":
             return {"ok": True, **self.database.team_statistics(user_id, self.season)}
+        if action == "team_statistics_round":
+            return {"ok": True, **self.database.team_statistics_round(user_id, self.season, message["round"])}
         if action == "catalog_updates":
             offset = message.get("offset", 0)
             if not 0 <= offset <= 1_000_000:

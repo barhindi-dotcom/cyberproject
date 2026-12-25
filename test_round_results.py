@@ -97,14 +97,22 @@ class RoundResultsTests(unittest.TestCase):
             ("match", 14, 1, 0, 0), ("next", 15, 0, 2, 3)
         ):
             self.db.record_fixture(fixture, self.season, number, {old_player: 3, "new-player": 7}, {
-                old_player: {"appeared": True, "team_side": "home", "goals": old_goals},
-                "new-player": {"appeared": True, "team_side": "home", "goals": new_goals, "clean_sheet_bonus": clean},
+                old_player: {"appeared": True, "team_side": "home", "goals": old_goals, "goals_conceded_on_pitch": 1},
+                "new-player": {"appeared": True, "team_side": "home", "goals": new_goals, "clean_sheet_bonus": clean,
+                               "goals_conceded_on_pitch": 0},
             })
         statistics = Database(self.path).team_statistics(self.alpha, self.season)
         self.assertEqual(
             [(r["round"], r["points"], r["goals"], r["conceded"], r["clean_sheets"]) for r in statistics["rounds"]],
             [(14, 6, 1, 2, 0), (15, 14, 2, 0, 1)],
         )
+        self.assertEqual(self.db.team_statistics_round(self.alpha, self.season, 14), {
+            "locked": True, "players": [{"id": old_player, "goals": 1, "conceded": 1, "clean_sheet": False}],
+        })
+        self.assertEqual(self.db.team_statistics_round(self.alpha, self.season, 15), {
+            "locked": True, "players": [{"id": "new-player", "goals": 2, "conceded": 0, "clean_sheet": True}],
+        })
+        self.assertEqual(self.db.team_statistics_round(self.alpha, self.season, 13), {"locked": False, "players": []})
 
     def test_future_preview_and_legacy_results(self):
         future = self.db.round_results(self.alpha, self.season, 15, now=200000)
