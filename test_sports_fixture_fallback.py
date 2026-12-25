@@ -49,3 +49,10 @@ class SportsFixtureFallbackTests(unittest.TestCase):
             self.assertEqual(len(scores), 21)
             self.assertNotIn(players[0]["goal_player_id"], scores)
             self.assertEqual(scores[players[1]["goal_player_id"]]["total_points"], 2)
+            match = sports.finished_matches.return_value[0]
+            sports.finished_matches.return_value = [match, {**match, 'id': 556}]
+            with self.assertRaisesRegex(MatchScoringError, 'Ambiguous'):
+                SportsFixtureFallback(sports, database, goal, 'league').fixture_scoring_data('fixture')
+            sports.finished_matches.return_value = [{**match, 'roundInfo': {'round': 2}}]
+            with self.assertRaisesRegex(MatchScoringError, 'not found'):
+                SportsFixtureFallback(sports, database, goal, 'league').fixture_scoring_data('fixture')

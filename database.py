@@ -12,7 +12,7 @@ from time import time
 
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
-from player_identity import normalize_name
+from player_identity import normalize_name, verified_lineup_pairs
 
 
 def hash_password(password_bytes, salt):
@@ -428,13 +428,13 @@ class Database:
                     ) if key in player}
             return result
 
-    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None):
+    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None, known_players=()):
         evidence = evidence or {}
         with closing(sqlite3.connect(self.path)) as connection:
             fixtures = connection.execute("""
                 SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
                        s.player_points, s.player_details, COALESCE(p.details, g.player_details),
-                       sf.sports_match_id, sf.lineups, g.match_id, cl.lineup
+                       sf.sports_match_id, sf.lineups, sf.incidents, g.match_id, cl.lineup
                 FROM scheduled_fixtures f LEFT JOIN scored_fixtures s
                   ON s.fixture_id=f.fixture_id AND s.season=f.season
                 LEFT JOIN goal_historical_match_statistics g
@@ -448,7 +448,7 @@ class Database:
             roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
         history = {row['match_id']: row['statistics'] for row in self.get_player_match_statistics(season_id, sports_id)} if sports_id is not None else {}
         rounds = defaultdict(list)
-        for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, historical_match, goal_lineup in fixtures:
+        for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
             home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
             breakdown = json.loads(scored or historical or '{}')
             detail = breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
@@ -466,6 +466,8 @@ class Database:
             if detail is None and not home_club and not away_club and not cached and sports_row is None:
                 continue
             goal_roster = evidence.get('goal_rosters', {}).get(fixture)
+            goal = None
+            goal_started = None
             if goal_lineup:
                 goal = json.loads(goal_lineup)
                 if 'incomplete' not in goal and all(len(goal.get(side, {}).get('startingLineups', [])) == 11 for side in ('home', 'away')):
@@ -475,6 +477,14 @@ class Database:
                 aliases = evidence.get('goal_roster_aliases', {}).get(fixture, {})
                 goal_roster = {aliases.get(key, key) for key in goal_roster}
                 goal_roster.update(evidence.get('confirmed_bench', {}).get(fixture, []))
+                if goal is not None and 'incomplete' not in goal and player_id in goal_roster:
+                    goal_started = any(aliases.get(row['playerId'], row['playerId']) == player_id
+                                       for side in ('home', 'away') for row in goal.get(side, {}).get('startingLineups', []))
+                if goal is not None and sports_row and player_id not in goal_roster:
+                    pairs = verified_lineup_pairs(goal, lineup)
+                    if any(sid == sports_id and (aliases.get(gid) == player_id or gid not in known_players)
+                           for gid, sid in pairs):
+                        goal_roster.add(player_id)
             minutes = detail.get('minutes', cached.get('minutesPlayed')) if detail else cached.get('minutesPlayed')
             value = json.loads(points).get(player_id) if points else None
             if value is None and detail:
@@ -491,9 +501,27 @@ class Database:
                     role, minutes = 'bench', 0
             if player_id in evidence.get('confirmed_absences', {}).get(fixture, []):
                 role, value, minutes = 'absent', None, None
+            elif (sports_row and goal_started is not None and not alternate
+                  and player_id not in aliases.values() and player_id not in evidence.get('confirmed_bench', {}).get(fixture, [])
+                  and goal_started != (sports_row.get('substitute') is False)):
+                role, value, minutes = 'conflict', None, None
             elif (roster and sports_id is not None and goal_roster is not None and not alternate
                   and ((player_id in goal_roster) != (sports_row is not None))):
-                role, value, minutes = 'conflict', None, None
+                # A verified substitution plus minutes independently confirms a missing roster entry.
+                same_shirt = False
+                if goal is not None and sports_row and sports_row.get('shirtNumber') is not None:
+                    side = next(side for side in ('home', 'away') if sports_row in lineup[side]['players'])
+                    same_shirt = any(str(row.get('lineupNumber')) == str(sports_row['shirtNumber'])
+                                     for group in ('startingLineups', 'substitutes') for row in goal[side][group])
+                entered = (goal is not None and player_id not in goal_roster and sports_row is not None
+                           and not same_shirt
+                           and detail and detail.get('source') == 'SportsAPIPro'
+                           and (sports_row.get('statistics') or {}).get('minutesPlayed', 0) > 0
+                           and any(row.get('incidentType') == 'substitution' and row.get('rescinded') is not True
+                                   and (row.get('playerIn') or {}).get('id') == sports_id
+                                   for row in json.loads(sports_incidents or '[]')))
+                if not entered:
+                    role, value, minutes = 'conflict', None, None
             if detail is None and role is None and minutes is None and value is None:
                 if roster and sports_id is not None and goal_roster is not None and player_id in goal_roster:
                     role = 'conflict'

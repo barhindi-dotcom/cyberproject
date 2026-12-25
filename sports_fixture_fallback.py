@@ -7,7 +7,7 @@ from time import monotonic
 
 from football_api import FootballAPIError
 from match_scoring import MatchScoringError, score_match
-from player_identity import match_lineup_identities, normalize_name
+from player_identity import verified_lineup_pairs, normalize_name
 
 
 # Verified team IDs from the 2026/27 tournament and the GOAL catalog.
@@ -127,19 +127,25 @@ class SportsFixtureFallback:
         if monotonic() - self.refreshed_at > 300:
             self.pages.clear()
             self.refreshed_at = monotonic()
+        matches = {}
         for page in range(7):
             if page not in self.pages:
                 self.pages[page] = self.api.finished_matches(page)
             rows = self.pages[page]
-            matches = [row for row in rows if row.get("status", {}).get("type") == "finished"
+            candidates = [row for row in rows if row.get("status", {}).get("type") == "finished"
                        and row["homeTeam"]["id"] == home and row["awayTeam"]["id"] == away
-                       and datetime.fromtimestamp(row["startTimestamp"], timezone.utc).date().isoformat() == details["matchDate"]]
-            if len(matches) == 1:
-                return matches[0]
+                       and datetime.fromtimestamp(row["startTimestamp"], timezone.utc).date().isoformat() == details["matchDate"]
+                       and str((row.get("roundInfo") or {}).get("round", details.get("matchRound"))) == str(details.get("matchRound"))]
+            for row in candidates:
+                if row['id'] in matches and matches[row['id']] != row:
+                    raise MatchScoringError("Conflicting SportsAPIPro fixture records.")
+                matches[row['id']] = row
             if len(matches) > 1:
                 raise MatchScoringError("Ambiguous SportsAPIPro fixture.")
-            if not rows:
+            if len(rows) < 30:
                 break
+        if len(matches) == 1:
+            return next(iter(matches.values()))
         raise MatchScoringError("SportsAPIPro fixture not found.")
 
     def fixture_scoring_data(self, fixture_id):
@@ -147,7 +153,7 @@ class SportsFixtureFallback:
             details = self.goal_api.fixture_details(fixture_id)["data"]
         except FootballAPIError:
             details = self.database.scheduled_fixture_details(fixture_id, self.league_id)
-        if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED" or details.get("leagueYear") != self.mapping["season"] or details.get("leagueId") != self.league_id:
+        if not isinstance(details, dict) or details.get("id") != fixture_id or details.get("matchStatus") != "FINISHED" or details.get("leagueYear") != self.mapping["season"] or details.get("leagueId") != self.league_id:
             raise MatchScoringError("Fallback requires a finished fixture in the configured season.")
         fixture = self._fixture(details)
         for side in ("home", "away"):
@@ -182,7 +188,7 @@ class SportsFixtureFallback:
                         identities[sports_id] = goal_id
         try:
             goal_lineup = self.goal_api.fixture_lineups(fixture_id)["data"]
-            observed = match_lineup_identities(goal_lineup, lineups)
+            observed = verified_lineup_pairs(goal_lineup, lineups)
         except (FootballAPIError, KeyError, TypeError, ValueError):
             observed = []
         for goal_id, sports_id in observed:

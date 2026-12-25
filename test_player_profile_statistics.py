@@ -8,6 +8,31 @@ from player_profile import read_player_profile, summarize_matches
 
 
 class ProfileStatisticsTests(unittest.TestCase):
+    def test_next_round_reconciles_alias_but_preserves_real_roster_conflict(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / 'test.sqlite3')
+            season = '2026/2027'
+            db.update_transfer_windows(season, [], 0, fixtures=[
+                ('next', season, 16, 1000, 'My Club', 'Other', 'FINISHED', 0, 0),
+            ])
+            goal, sports = {}, {'confirmed': True}
+            for side, offset in (('home', 0), ('away', 100)):
+                goal[side] = {'startingLineups': [
+                    {'playerId': f'goal{offset+n}', 'lineupNumber': str(n), 'lineupPlayer': f'Player {offset+n}'}
+                    for n in range(1, 12)], 'substitutes': []}
+                sports[side] = {'players': [
+                    {'player': {'id': offset+n, 'name': f'Player {offset+n}'}, 'shirtNumber': n, 'substitute': False}
+                    for n in range(1, 12)]}
+            sports['home']['players'][1]['player']['name'] = 'Different player'
+            db.record_catalog_lineup(season, 'next', 'FINISHED', goal, [], {})
+            db.save_sports_fixture_fallback('next', 54321, sports, [])
+            db.save_profile_scores('next', {key: {'source': 'SportsAPIPro', 'role': 'starter', 'minutes': 90, 'total_points': 2}
+                                           for key in ('canonical1', 'canonical2')})
+            accepted = db.player_round_chart(season, 96740, 'canonical1', 1, {'myclub'}, {})[0]
+            rejected = db.player_round_chart(season, 96740, 'canonical2', 2, {'myclub'}, {})[0]
+            self.assertEqual((accepted['minutes'], accepted['points']), (90, 2))
+            self.assertEqual((rejected['games'][0]['role'], rejected['points']), ('conflict', None))
+
     def test_round_chart_distinguishes_negative_zero_and_missing(self):
         with TemporaryDirectory() as directory:
             db = Database(Path(directory) / "test.sqlite3")

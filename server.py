@@ -125,7 +125,8 @@ class Server:
         team = TEAM_IDS.get(player[1])
         aliases = {name for name, team_id in TEAM_NAMES.items() if team_id == team}
         profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
-                                                                sports_id, aliases, self.historical_basic_profiles.get(player_id, {}), self.chart_evidence)
+                                                                sports_id, aliases, self.historical_basic_profiles.get(player_id, {}),
+                                                                self.chart_evidence, catalog)
         if sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile

@@ -43,6 +43,32 @@ def match_lineup_identities(goal_lineup, sports_lineup):
     return matches
 
 
+def verified_lineup_pairs(goal_lineup, sports_lineup):
+    """Match players within an already verified fixture and confirmed lineups."""
+    sides = ('home', 'away')
+    if sports_lineup.get('confirmed') is not True or goal_lineup.get('hasLineups') is False or 'incomplete' in goal_lineup:
+        return []
+    starters = set()
+    sports_roles = {}
+    goal_ids = []
+    sports_ids = []
+    for side in sides:
+        goal = goal_lineup.get(side, {})
+        sports = sports_lineup.get(side, {}).get('players', [])
+        if len(goal.get('startingLineups', [])) != 11 or sum(row.get('substitute') is False for row in sports) != 11:
+            return []
+        if any(type(row.get('substitute')) is not bool for row in sports):
+            return []
+        starters.update(row.get('playerId') for row in goal['startingLineups'])
+        goal_ids.extend(row.get('playerId') for row in goal['startingLineups'] + goal.get('substitutes', []))
+        sports_ids.extend(row['player']['id'] for row in sports)
+        sports_roles.update((row['player']['id'], not row['substitute']) for row in sports)
+    if None in goal_ids or len(set(goal_ids)) != len(goal_ids) or len(set(sports_ids)) != len(sports_ids):
+        return []
+    return [(goal, sports) for goal, sports in match_lineup_identities(goal_lineup, sports_lineup)
+            if (goal in starters) == sports_roles[sports]]
+
+
 def match_repeated_lineup_identities(paired_lineups, catalog_ids=None):
     """Corroborate unique shirt numbers and identical roles across distinct matches."""
     observations = {}
