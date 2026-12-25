@@ -24,6 +24,7 @@ def score_match(details, lineups, substitutions, cards, events):
         for group in ("startingLineups", "substitutes")
         for row in lineups[side][group]
     }
+    team_sides = {player: side for (side, _), player in player_ids.items()}
 
     def identify(side, key):
         try:
@@ -100,6 +101,7 @@ def score_match(details, lineups, substitutions, cards, events):
         hat_trick_bonus = 3 if goals[player] >= 3 else 0
         clean_sheet_bonus = clean_sheet_points.get(player, 0)
         totals[player] = {
+            "team_side": team_sides[player],
             "minutes": played,
             "appeared": player in appeared,
             "role": "starter" if player in starters else "substitute" if player in appeared else "bench",

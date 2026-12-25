@@ -10,6 +10,23 @@ from round_admin import review_fixture
 
 
 class ProfileStatisticsTests(unittest.TestCase):
+    def test_defender_chart_counts_team_concessions_only_in_appearances(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / 'test.sqlite3')
+            season = '2026/2027'
+            db.update_transfer_windows(season, [], 0, fixtures=[
+                ('home', season, 1, 100, 'My Club', 'Other', 'FINISHED', 4, 2),
+                ('away', season, 2, 200, 'Other', 'My Club', 'FINISHED', 0, 3),
+                ('bench', season, 3, 300, 'My Club', 'Other', 'FINISHED', 0, 5),
+                ('unknown', season, 4, 400, 'My Club', 'Other', 'FINISHED', 0, None),
+            ])
+            for fixture in ('home', 'away', 'bench', 'unknown'):
+                db.save_profile_scores(fixture, {'player': {'appeared': fixture != 'bench', 'minutes': 0 if fixture == 'bench' else 45, 'total_points': 0}})
+            args = (season, 96740, 'player', None, {'myclub'}, {})
+            chart = db.player_round_chart(*args, include_conceded=True)
+            self.assertEqual([row['team_goals_conceded'] for row in chart], [2, 0, None, None])
+            self.assertNotIn('team_goals_conceded', db.player_round_chart(*args)[0])
+
     def test_next_round_reconciles_alias_but_preserves_real_roster_conflict(self):
         with TemporaryDirectory() as directory:
             db = Database(Path(directory) / 'test.sqlite3')

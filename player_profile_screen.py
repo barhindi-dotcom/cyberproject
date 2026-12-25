@@ -185,6 +185,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         panel.grid(row=1, column=0, columnspan=2, sticky="ew", padx=3, pady=(0, 10))
         self.label(panel, "ביצועים לפי מחזור", 19, self.ACID, True).pack(anchor="e", padx=12, pady=8)
         titles = {"נקודות פנטזי": "points", "דקות משחק": "minutes"}
+        if self.player['position'] == 'DEF':
+            titles['שערים שספגה הקבוצה'] = 'team_goals_conceded'
         canvas = tk.Canvas(panel, height=172, background=self.PANEL, highlightthickness=0)
         scrollbar = ctk.CTkScrollbar(panel, orientation="horizontal", command=canvas.xview)
         canvas.configure(xscrollcommand=scrollbar.set)
@@ -201,6 +203,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                     for key, word in (("minutes", "דקות"), ("points", "נקודות")):
                         value = game[key]
                         items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
+                    if game.get('team_goals_conceded') is not None:
+                        items.append(f"הקבוצה ספגה {game['team_goals_conceded']}")
                 items.extend(f"{game[key]} {label}" for key, label in events.items() if key in game)
                 lines.append(" · ".join(items))
             detail.configure(text="\n".join(lines))
@@ -235,7 +239,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                 tag = f"round{index}"
                 if value is None:
                     roles_in_round = {game['role'] for game in row['games']}
-                    symbol = '×' if roles_in_round == {'absent'} else '!' if 'conflict' in roles_in_round else '–'
+                    symbol = ('×' if roles_in_round == {'absent'} else '!' if 'conflict' in roles_in_round
+                              else '○' if roles_in_round <= {'bench', 'absent'} and 'bench' in roles_in_round else '–')
                     canvas.create_text(x, zero-10, text=symbol, fill=self.MUTED, tags=tag)
                 else:
                     height = y(value)
@@ -253,6 +258,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         canvas.pack(fill="x", padx=10, pady=(5, 0))
         scrollbar.pack(fill="x", padx=10)
         self.label(panel, "× מחוץ לסגל · ○ ספסל · — חסר · ! ממתין לאימות · ניקוד לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
+        if self.player['position'] == 'DEF':
+            self.label(panel, "ספיגות הקבוצה במשחקים שבהם השחקן השתתף, לפי תוצאת הסיום", 12, self.MUTED).pack(anchor="e", padx=12)
         detail.pack(fill="x", padx=12, pady=(4, 10))
         canvas.bind("<Configure>", draw)
         canvas.after_idle(lambda: (draw(), canvas.xview_moveto(1)))

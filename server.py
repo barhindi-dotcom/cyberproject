@@ -126,7 +126,7 @@ class Server:
         aliases = {name for name, team_id in TEAM_NAMES.items() if team_id == team}
         profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
                                                                 sports_id, aliases, self.historical_basic_profiles.get(player_id, {}),
-                                                                self.chart_evidence, catalog)
+                                                                self.chart_evidence, catalog, include_conceded=player[2] == 'DEF')
         disputes = {game['fixture_id'] for row in profile['round_chart'] for game in row['games'] if game['role'] == 'conflict'}
         if disputes:
             self.database.queue_score_verification(player_id, disputes, time())
