@@ -23,7 +23,7 @@ def _clock(row):
     return minute, added
 
 
-def _side_minutes(starters, bench, changes):
+def _side_minutes(starters, bench, changes, intervals):
     player_ids = {}
     for row in starters + bench:
         key, player_id = row.get("playerKey"), row.get("playerId")
@@ -34,6 +34,7 @@ def _side_minutes(starters, bench, changes):
         raise MatchMinutesError("Expected 11 distinct starters and unique player IDs.")
 
     on_pitch = {str(row["playerKey"]): 0 for row in starters}
+    spans = {key: [None, None] for key in on_pitch}
     minutes = dict.fromkeys(player_ids, 0)
     played = set(on_pitch)
     sent_off = set()
@@ -46,6 +47,7 @@ def _side_minutes(starters, bench, changes):
             sent_off.add(outgoing)
             if outgoing in on_pitch:
                 minutes[outgoing] = minute - on_pitch.pop(outgoing)
+                spans[outgoing][1] = clock
             continue
 
         # GOAL API reports the sampled interval substitutions at 46.
@@ -55,12 +57,16 @@ def _side_minutes(starters, bench, changes):
             raise MatchMinutesError("Substitution conflicts with the lineup or earlier events.")
         minutes[outgoing] = minute - on_pitch.pop(outgoing)
         on_pitch[incoming] = minute
+        spans[outgoing][1] = clock
+        spans[incoming] = [clock, None]
         played.add(incoming)
 
     for key, entered in on_pitch.items():
         minutes[key] = 90 - entered
     if any(value < 0 for value in minutes.values()):
         raise MatchMinutesError("Events imply negative playing time.")
+    if intervals is not None:
+        intervals.update((player_ids[key], span) for key, span in spans.items())
     return {player_ids[key]: value for key, value in minutes.items()}, {player_ids[key] for key in played}
 
 
@@ -106,13 +112,16 @@ def reconstruct_minutes(lineups, substitutions, cards):
     return minutes
 
 
-def reconstruct_participation(lineups, substitutions, cards):
+def reconstruct_participation(lineups, substitutions, cards, *, intervals=None):
     """Return regulation minutes and the IDs of players who entered the pitch."""
     if not isinstance(lineups, dict) or lineups.get("hasLineups") is False:
         raise MatchMinutesError("Match lineups are unavailable.")
     changes = {"home": [], "away": []}
     for row in _rows(substitutions, "substitutions"):
         side, value = row.get("team"), row.get("substitutionPlayerId")
+        if side in changes and row.get('exitPlayerId') and value is None:
+            changes[side].append((_clock(row), str(row['exitPlayerId']), None))
+            continue
         if side not in ("home", "away") or not isinstance(value, str):
             raise MatchMinutesError("Missing substitution team or player IDs.")
         pair = [key.strip() for key in value.split("|")]
@@ -132,7 +141,7 @@ def reconstruct_participation(lineups, substitutions, cards):
             raise MatchMinutesError(f"Missing {side} lineup.")
         starters = _rows(lineup.get("startingLineups"), f"{side} starters")
         bench = _rows(lineup.get("substitutes"), f"{side} bench")
-        side_minutes, side_appeared = _side_minutes(starters, bench, side_changes)
+        side_minutes, side_appeared = _side_minutes(starters, bench, side_changes, intervals)
         appeared.update(side_appeared)
         if minutes.keys() & side_minutes.keys():
             raise MatchMinutesError("The same player appears for both teams.")

@@ -77,6 +77,9 @@ def review_fixture(database, api, fixture_id, league_id, season, scope, fallback
                 scores[player_id] = scores.pop(goal_id)
             if player_id not in scores:
                 continue
+            if left.get('goals_conceded_on_pitch') != right.get('goals_conceded_on_pitch'):
+                scores[player_id] = {key: value for key, value in scores[player_id].items()
+                                     if key != 'goals_conceded_on_pitch'}
             identities[player_id] = goal_id
         if not identities:
             raise ValueError('Player data still awaits verification.')

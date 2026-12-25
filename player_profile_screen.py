@@ -186,7 +186,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.label(panel, "ביצועים לפי מחזור", 19, self.ACID, True).pack(anchor="e", padx=12, pady=8)
         titles = {"נקודות פנטזי": "points", "דקות משחק": "minutes"}
         if self.player['position'] == 'DEF':
-            titles['שערים שספגה הקבוצה'] = 'team_goals_conceded'
+            titles['ספיגות בזמן משחק'] = 'goals_conceded_on_pitch'
         canvas = tk.Canvas(panel, height=172, background=self.PANEL, highlightthickness=0)
         scrollbar = ctk.CTkScrollbar(panel, orientation="horizontal", command=canvas.xview)
         canvas.configure(xscrollcommand=scrollbar.set)
@@ -203,8 +203,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                     for key, word in (("minutes", "דקות"), ("points", "נקודות")):
                         value = game[key]
                         items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
-                    if game.get('team_goals_conceded') is not None:
-                        items.append(f"הקבוצה ספגה {game['team_goals_conceded']}")
+                    if game.get('goals_conceded_on_pitch') is not None:
+                        items.append(f"ספיגות בזמן משחק: {game['goals_conceded_on_pitch']}")
                 items.extend(f"{game[key]} {label}" for key, label in events.items() if key in game)
                 lines.append(" · ".join(items))
             detail.configure(text="\n".join(lines))
@@ -259,7 +259,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         scrollbar.pack(fill="x", padx=10)
         self.label(panel, "× מחוץ לסגל · ○ ספסל · — חסר · ! ממתין לאימות · ניקוד לפני כפל קפטן", 12, self.MUTED).pack(anchor="e", padx=12)
         if self.player['position'] == 'DEF':
-            self.label(panel, "ספיגות הקבוצה במשחקים שבהם השחקן השתתף, לפי תוצאת הסיום", 12, self.MUTED).pack(anchor="e", padx=12)
+            self.label(panel, "רק שערים שספגה הקבוצה בזמן שהשחקן היה על המגרש", 12, self.MUTED).pack(anchor="e", padx=12)
         detail.pack(fill="x", padx=12, pady=(4, 10))
         canvas.bind("<Configure>", draw)
         canvas.after_idle(lambda: (draw(), canvas.xview_moveto(1)))

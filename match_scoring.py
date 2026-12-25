@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from match_minutes import card_events, minutes_bonus, reconstruct_participation
+from match_minutes import MatchMinutesError, _clock, card_events, minutes_bonus, reconstruct_participation
 
 
 CLEAN_SHEET_POINTS = {"Goalkeepers": 5, "Defenders": 3, "Midfielders": 0, "Forwards": 0}
@@ -15,7 +15,8 @@ class MatchScoringError(ValueError):
 def score_match(details, lineups, substitutions, cards, events):
     if not isinstance(details, dict) or details.get("matchStatus") != "FINISHED":
         raise MatchScoringError("Scoring requires a finished match.")
-    minutes, appeared = reconstruct_participation(lineups, substitutions, cards)
+    intervals = {}
+    minutes, appeared = reconstruct_participation(lineups, substitutions, cards, intervals=intervals)
     starters = {row['playerId'] for side in ('home', 'away') for row in lineups[side]['startingLineups']}
     sides = ("home", "away")
     player_ids = {
@@ -36,6 +37,7 @@ def score_match(details, lineups, substitutions, cards, events):
         raise MatchScoringError("Goal events are unavailable.")
     goals, assists, own_goals, goals_per_side = Counter(), Counter(), Counter(), Counter()
     seen_goals = {}
+    goal_clocks = defaultdict(list)
     for row in events:
         if not isinstance(row, dict) or row.get("type") != "GOAL" or not row.get("id"):
             raise MatchScoringError("Unverified goal event.")
@@ -51,6 +53,10 @@ def score_match(details, lineups, substitutions, cards, events):
         if len(scorers) != 1:
             raise MatchScoringError("Missing or ambiguous scorer.")
         side = scorers[0]
+        try:
+            goal_clocks[side].append(_clock(row))
+        except MatchMinutesError:
+            goal_clocks[side].append(None)
         scorer_name = row.get(side + "Scorer")
         # For an own goal, GOAL API puts the conceding player in the
         # scorer fields of the team whose score increased.
@@ -121,4 +127,12 @@ def score_match(details, lineups, substitutions, cards, events):
                 + hat_trick_bonus + clean_sheet_bonus - 2 * own_goals[player]
             ),
         }
+        if player in intervals:
+            entered, exited = intervals[player]
+            clocks = goal_clocks['away' if team_sides[player] == 'home' else 'home']
+            if entered is None and exited is None:
+                totals[player]['goals_conceded_on_pitch'] = len(clocks)
+            elif all(clock is not None and clock not in (entered, exited) for clock in clocks):
+                totals[player]['goals_conceded_on_pitch'] = sum(
+                    (entered is None or entered < clock) and (exited is None or clock < exited) for clock in clocks)
     return totals

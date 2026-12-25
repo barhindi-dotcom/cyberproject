@@ -447,7 +447,7 @@ class Database:
         evidence = evidence or {}
         with closing(sqlite3.connect(self.path)) as connection:
             fixtures = connection.execute("""
-                SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away, f.home_score, f.away_score,
+                SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
                        s.player_points, s.player_details, COALESCE(p.details, g.player_details),
                        sf.sports_match_id, sf.lineups, sf.incidents, g.match_id, COALESCE(rv.lineup, cl.lineup)
                 FROM scheduled_fixtures f LEFT JOIN scored_fixtures s
@@ -465,7 +465,7 @@ class Database:
             pending = {row[0] for row in connection.execute("SELECT fixture_id FROM pending_score_verification WHERE player_id=?", (player_id,))}
         history = {row['match_id']: row['statistics'] for row in self.get_player_match_statistics(season_id, sports_id)} if sports_id is not None else {}
         rounds = defaultdict(list)
-        for fixture, number, _kickoff, home, away, home_score, away_score, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
+        for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
             home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
             breakdown = json.loads(scored or historical or '{}')
             detail = breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
@@ -555,19 +555,8 @@ class Database:
             game = {'fixture_id': fixture, 'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
                     **{key: events[key] for key in ('goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals') if events.get(key)}}
             if include_conceded:
-                side = (detail or {}).get('team_side')
-                if side is None and sports_row:
-                    side = 'home' if sports_row in lineup['home']['players'] else 'away'
-                if side is None and goal is not None and 'incomplete' not in goal and goal_roster is not None:
-                    sides = [team for team in ('home', 'away') if any(
-                        aliases.get(row['playerId'], row['playerId']) == player_id
-                        for group in ('startingLineups', 'substitutes') for row in goal.get(team, {}).get(group, []))]
-                    if len(sides) == 1:
-                        side = sides[0]
-                if side is None and home_club != away_club:
-                    side = 'home' if home_club else 'away'
-                game['team_goals_conceded'] = ({'home': away_score, 'away': home_score}.get(side)
-                                               if role in ('starter', 'substitute', 'played') else None)
+                game['goals_conceded_on_pitch'] = ((detail or {}).get('goals_conceded_on_pitch')
+                                                   if role in ('starter', 'substitute', 'played') else None)
             rounds[number].append(game)
         result = []
         for number, games in sorted(rounds.items())[-40:]:
@@ -577,8 +566,8 @@ class Database:
                 for key in ('points', 'minutes')
             }}
             if include_conceded:
-                played_or_unknown = [game['team_goals_conceded'] for game in included if game['role'] != 'bench']
-                row['team_goals_conceded'] = sum(played_or_unknown) if played_or_unknown and None not in played_or_unknown else None
+                played_or_unknown = [game['goals_conceded_on_pitch'] for game in included if game['role'] != 'bench']
+                row['goals_conceded_on_pitch'] = sum(played_or_unknown) if played_or_unknown and None not in played_or_unknown else None
             result.append(row)
         return result
 

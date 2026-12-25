@@ -31,6 +31,23 @@ class MatchScoringTests(unittest.TestCase):
                          (45, 1, -5, -2))
         self.assertEqual(rows["home-player-1"]["total_points"], 4)
 
+    def test_concessions_follow_substitutions_red_cards_and_added_time(self):
+        details = dict(self.details, homeTeamFtScore='0', awayTeamFtScore='4')
+        events = [{'id': t, 'type': 'GOAL', 'awayScorerId': 'away0', 'time': t}
+                  for t in ('20', '65', '90+1', '90+4')]
+        subs = [{'team': 'home', 'time': '60', 'substitutionPlayerId': 'home0 | home11'},
+                {'team': 'home', 'time': '90+2', 'exitPlayerId': 'home11'}]
+        rows = score_match(details, self.lineups, subs, [card('red card', 'home1', '70')], events)
+        self.assertEqual(rows['home-player-0']['goals_conceded_on_pitch'], 1)
+        self.assertEqual(rows['home-player-11']['goals_conceded_on_pitch'], 2)
+        self.assertEqual(rows['home-player-1']['goals_conceded_on_pitch'], 2)
+        self.assertEqual(rows['home-player-2']['goals_conceded_on_pitch'], 4)
+        self.assertNotIn('goals_conceded_on_pitch', rows['home-player-12'])
+        events[1]['time'] = '60'
+        tied = score_match(details, self.lineups, subs, [], events)
+        self.assertNotIn('goals_conceded_on_pitch', tied['home-player-0'])
+        self.assertNotIn('goals_conceded_on_pitch', tied['home-player-11'])
+
     def test_earlier_yellow_and_direct_red_at_different_minutes(self):
         cards = [card("yellow card", "home0", "35"), card("red card", "home0", "60")]
         scorer = score_match(self.details, self.lineups, [], cards, [self.goal])["home-player-0"]

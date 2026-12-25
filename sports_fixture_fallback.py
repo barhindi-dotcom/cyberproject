@@ -76,8 +76,7 @@ def adapt_match(lineups, incidents, identities):
         if kind == "substitution":
             if (category == "injury" and row.get("injury") is True and row.get("time") == 90
                     and not row.get("playerIn") and player_sides.get(row.get("playerOut", {}).get("id")) == side):
-                # An injury exit with no replacement at 90+ cannot change regulation minutes.
-                _clock(row)
+                substitutions.append({'team': side, 'time': _clock(row), 'exitPlayerId': str(row['playerOut']['id'])})
                 continue
             substitutions.append({"team": side, "time": _clock(row),
                                   "substitutionPlayerId": f"{row['playerOut']['id']} | {row['playerIn']['id']}"})
@@ -100,6 +99,10 @@ def adapt_match(lineups, incidents, identities):
                 side = "away" if player_sides[scorer["id"]] == "home" else "home"
             event = {"id": str(row["id"]), "type": "GOAL", side + "ScorerId": str(scorer["id"]),
                      side + "Scorer": scorer["name"] + (" (o.g.)" if category == "ownGoal" else "")}
+            try:
+                event['time'] = _clock(row)
+            except MatchScoringError:
+                pass
             if row.get("assist1") and category != "ownGoal":
                 event[side + "AssistId"] = str(row["assist1"]["id"])
             goals.append(event)
