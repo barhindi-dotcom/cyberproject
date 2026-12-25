@@ -27,6 +27,7 @@ class SquadDraft:
 
     def __init__(self, players):
         self.players = {player["player_id"]: dict(player) for player in players}
+        self.market_statistics = {}
         self.base_prices = {key: round(row["price_millions"] * 10) for key, row in self.players.items()}
         self.budget_units = 1000
         self.formation = "4-4-2"
@@ -40,6 +41,8 @@ class SquadDraft:
 
     def apply_market(self, market):
         self.budget_units = market["team_value_units"]
+        if "market_statistics" in market:
+            self.market_statistics = market["market_statistics"]
         for row in market.get("catalog_updates", []):
             key = row["player_id"]
             self.players[key] = dict(row)
@@ -122,6 +125,9 @@ class TransferMarket(ctk.CTkToplevel):
     SORT_BY_NAME = "מיון לפי שם"
     SORT_LOW_TO_HIGH = "מחיר מהזול ליקר"
     SORT_HIGH_TO_LOW = "מחיר מהיקר לזול"
+    SORT_POINTS = "נקודות מהגבוה לנמוך"
+    SORT_OWNERSHIP_HIGH = "אחוז בחירה מהגבוה לנמוך"
+    SORT_OWNERSHIP_LOW = "אחוז בחירה מהנמוך לגבוה"
 
     def __init__(self, screen, position, outgoing=None):
         super().__init__(screen)
@@ -175,8 +181,9 @@ class TransferMarket(ctk.CTkToplevel):
         self.search.grid(row=0, column=1, sticky="ew")
         self.search.bind("<KeyRelease>", lambda _: self._reset())
         self.sort_order = ctk.CTkOptionMenu(
-            filters, values=[self.SORT_BY_NAME, self.SORT_LOW_TO_HIGH, self.SORT_HIGH_TO_LOW],
-            width=180, height=34, fg_color=screen.PANEL, button_color=screen.LINE,
+            filters, values=[self.SORT_BY_NAME, self.SORT_LOW_TO_HIGH, self.SORT_HIGH_TO_LOW,
+                             self.SORT_POINTS, self.SORT_OWNERSHIP_HIGH, self.SORT_OWNERSHIP_LOW],
+            width=205, height=34, fg_color=screen.PANEL, button_color=screen.LINE,
             command=lambda _: self._reset(),
         )
         self.sort_order.set(self.SORT_BY_NAME)
@@ -206,7 +213,19 @@ class TransferMarket(ctk.CTkToplevel):
         club_id = self.club_ids.get(self.club_filter.get())
         draft = self.screen.draft
         budget = draft.available_budget(self.outgoing) if self.affordable_only.get() else None
-        price_order = {TransferMarket.SORT_LOW_TO_HIGH: 1, TransferMarket.SORT_HIGH_TO_LOW: -1}.get(self.sort_order.get(), 0)
+        order = self.sort_order.get()
+
+        def sort_key(player):
+            points, ownership = draft.market_statistics.get(player["player_id"], (0, 0))
+            metric = {
+                TransferMarket.SORT_LOW_TO_HIGH: player["price_millions"],
+                TransferMarket.SORT_HIGH_TO_LOW: -player["price_millions"],
+                TransferMarket.SORT_POINTS: -points,
+                TransferMarket.SORT_OWNERSHIP_HIGH: -ownership,
+                TransferMarket.SORT_OWNERSHIP_LOW: ownership,
+            }.get(order, 0)
+            return metric, player_name(player).casefold()
+
         return sorted(
             (player for player in draft.players.values()
              if player["position"] == self.position and player["player_id"] != self.outgoing
@@ -214,7 +233,7 @@ class TransferMarket(ctk.CTkToplevel):
              and (budget is None or player["price_millions"] <= budget)
              and any(query in search_text(value) for value in
                      (player_name(player), player_club(player), player["name"], player["club"]))),
-            key=lambda player: (price_order * player["price_millions"], player_name(player).casefold()),
+            key=sort_key,
         )
 
     def _reset(self):
@@ -258,6 +277,13 @@ class TransferMarket(ctk.CTkToplevel):
             button.pack(side="left", padx=10, pady=7)
             self.buttons[key] = button
             screen._label(row, f"{player['price_millions']}M", 17, screen.ACID, True).pack(side="left")
+            stats = screen.draft.market_statistics.get(key)
+            points = "—" if stats is None else str(stats[0])
+            ownership = "—" if stats is None else f"{stats[1]:.1f}".rstrip("0").rstrip(".") + "%"
+            metrics = ctk.CTkFrame(row, fg_color="transparent")
+            metrics.pack(side="left", padx=12)
+            screen._label(metrics, f"{points} נק׳ עונה", 13, screen.WHITE).pack(anchor="e")
+            screen._label(metrics, f"נבחר ב־{ownership}", 12, screen.MUTED).pack(anchor="e")
             details = ctk.CTkFrame(row, fg_color="transparent")
             details.pack(side="right", fill="x", expand=True, padx=10, pady=3)
             ctk.CTkButton(details, text=player_name(player), command=lambda row=player: screen.open_profile(row, (), self),

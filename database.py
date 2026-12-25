@@ -4,7 +4,7 @@ import json
 import re
 import secrets
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1149,6 +1149,40 @@ class Database:
                 row = connection.execute("SELECT player_ids, captain_id FROM user_teams WHERE user_id=?", (user_id,)).fetchone()
                 market["team"] = {"player_ids": json.loads(row[0]), "captain_id": row[1]} if row else None
             return market
+
+    def market_statistics(self, season, season_id, player_ids, official_scores):
+        """Aggregate season points and ownership across currently saved lineups."""
+        totals = dict.fromkeys(player_ids, 0)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN")
+            teams = connection.execute("SELECT player_ids FROM user_teams").fetchall()
+            fixtures = connection.execute("""
+                SELECT f.fixture_id, p.details, h.player_details, s.player_points
+                FROM scheduled_fixtures f
+                LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
+                LEFT JOIN goal_historical_match_statistics h ON h.goal_fixture_id=f.fixture_id AND h.season_id=?
+                LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
+                WHERE f.season=? AND f.status='FINISHED'
+                UNION ALL
+                SELECT s.fixture_id, NULL, NULL, s.player_points
+                FROM scored_fixtures s WHERE s.season=? AND NOT EXISTS (
+                    SELECT 1 FROM scheduled_fixtures f WHERE f.fixture_id=s.fixture_id AND f.season=s.season
+                )
+            """, (season_id, season, season)).fetchall()
+        for fixture_id, profile, historical, scored in fixtures:
+            details = json.loads(profile or historical or "{}")
+            points = json.loads(scored or "{}")
+            official = official_scores.get(fixture_id, {})
+            for player_id in totals.keys() & (details.keys() | points.keys() | official.keys()):
+                if player_id in official:
+                    totals[player_id] += official[player_id]["total_points"]
+                elif player_id in points:
+                    totals[player_id] += points[player_id]
+                else:
+                    totals[player_id] += details[player_id].get("total_points", 0)
+        owned = Counter(player for (lineup,) in teams for player in set(json.loads(lineup)))
+        return [[player, points, owned[player] * 100 / len(teams) if teams else 0]
+                for player, points in totals.items()]
 
     def update_player_prices(self, season, catalog):
         """Finalize each fully scored round once, in chronological order."""

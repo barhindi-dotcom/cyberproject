@@ -489,6 +489,8 @@ class App(ctk.CTk):
                 response = self.client.home_overview()
             elif kind in ("load_squad", "refresh_market"):
                 response = self.client.load_team()
+                if response["ok"] and kind == "refresh_market":
+                    response["market_statistics"] = self.client.market_statistics()
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league"):

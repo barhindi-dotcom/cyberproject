@@ -114,6 +114,17 @@ class Client:
             offset = response["next_offset"]
         return players
 
+    def market_statistics(self):
+        players = {}
+        offset = 0
+        while offset is not None:
+            response = self._team_request("market_statistics", token=self._token, offset=offset)
+            if not response["ok"]:
+                raise ValueError(response["error"])
+            players.update({player: (points, ownership) for player, points, ownership in response["players"]})
+            offset = response["next_offset"]
+        return players
+
     def _with_catalog(self, response):
         if response["ok"]:
             response["catalog_updates"] = self.catalog_updates() if response.pop("catalog_next_offset", None) is not None else []
