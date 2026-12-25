@@ -10,6 +10,35 @@ from round_admin import review_fixture
 
 
 class ProfileStatisticsTests(unittest.TestCase):
+    def test_goalkeeper_chart_links_saves_to_the_verified_fixture(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / 'test.sqlite3')
+            season, season_id = '2026/2027', 96740
+            db.update_transfer_windows(season, [], 0, fixtures=[
+                ('first', season, 1, 100, 'My Club', 'Other', 'FINISHED', 0, 2),
+                ('second', season, 2, 90000, 'Other', 'My Club', 'FINISHED', 0, 0),
+                ('bench', season, 3, 180000, 'My Club', 'Other', 'FINISHED', 0, 1),
+            ])
+            for fixture, minutes, conceded in [('first', 45, 1), ('second', 90, 0), ('bench', 0, None)]:
+                db.save_profile_scores(fixture, {'keeper': {
+                    'appeared': minutes > 0, 'minutes': minutes, 'total_points': 0,
+                    'goals_conceded_on_pitch': conceded,
+                }})
+            for match, number, kickoff, home, away, saves in [
+                (11, 1, 100, 1, 2, 4), (12, 1, 100, 3, 4, 99),
+                (21, 2, 90000, 2, 1, 0), (31, 3, 180000, 1, 2, 3),
+            ]:
+                db.discover_statistics_matches(season_id, [{
+                    'id': match, 'roundInfo': {'round': number}, 'startTimestamp': kickoff,
+                    'homeTeam': {'id': home}, 'awayTeam': {'id': away},
+                }], 0)
+                db.save_player_match_statistics(season_id, match, {7: {'saves': saves}})
+            args = (season, season_id, 'keeper', 7, {'myclub'}, {})
+            chart = db.player_round_chart(*args, include_conceded=True, save_team_ids={'myclub': 1, 'other': 2})
+            self.assertEqual([row['saves'] for row in chart], [4, 0, None])
+            self.assertEqual([row['goals_conceded_on_pitch'] for row in chart], [1, 0, None])
+            self.assertNotIn('saves', db.player_round_chart(*args, include_conceded=True)[0])
+
     def test_defender_chart_displays_verified_on_pitch_concessions(self):
         with TemporaryDirectory() as directory:
             db = Database(Path(directory) / 'test.sqlite3')

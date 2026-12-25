@@ -44,6 +44,7 @@ class Server:
         self.season = catalog["season"]
         basic = json.loads(Path(__file__).with_name("historical_basic_profiles.json").read_text(encoding="utf-8"))
         self.historical_basic_profiles = basic["players"] if basic["season"] == self.season else {}
+        self.goalkeeper_corrections = json.loads(Path(__file__).with_name('historical_goalkeeper_corrections.json').read_text(encoding='utf-8'))
         evidence = json.loads(Path(__file__).with_name("verified_chart_identities.json").read_text(encoding="utf-8"))
         self.chart_evidence = evidence if evidence["season"] == self.season else {}
         self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
@@ -124,9 +125,15 @@ class Server:
         profile["price_millions"] = prices.get(player_id, player[0] * 10) / 10
         team = TEAM_IDS.get(player[1])
         aliases = {name for name, team_id in TEAM_NAMES.items() if team_id == team}
+        goalkeeper = player[2] == 'GK'
+        correction = self.goalkeeper_corrections
+        keeper_saves = correction['goalkeepers'].get(str(sports_id), {}).get('saves')
+        verified_saves = {correction['goal_fixture_id']: keeper_saves} if (
+            goalkeeper and correction['season_id'] == self.sports_api.SEASON_ID and keeper_saves is not None) else {}
         profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
                                                                 sports_id, aliases, self.historical_basic_profiles.get(player_id, {}),
-                                                                self.chart_evidence, catalog, include_conceded=player[2] == 'DEF')
+                                                                self.chart_evidence, catalog, include_conceded=goalkeeper or player[2] == 'DEF',
+                                                                save_team_ids=TEAM_NAMES if goalkeeper else None, verified_saves=verified_saves)
         disputes = {game['fixture_id'] for row in profile['round_chart'] for game in row['games'] if game['role'] == 'conflict'}
         if disputes:
             self.database.queue_score_verification(player_id, disputes, time())

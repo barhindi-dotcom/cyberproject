@@ -443,7 +443,8 @@ class Database:
                     ) if key in player}
             return result
 
-    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None, known_players=(), *, include_conceded=False):
+    def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None, known_players=(), *,
+                           include_conceded=False, save_team_ids=None, verified_saves=None):
         evidence = evidence or {}
         with closing(sqlite3.connect(self.path)) as connection:
             fixtures = connection.execute("""
@@ -463,9 +464,16 @@ class Database:
             """, (season_id, season)).fetchall()
             roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
             pending = {row[0] for row in connection.execute("SELECT fixture_id FROM pending_score_verification WHERE player_id=?", (player_id,))}
+            matches = defaultdict(set)
+            if save_team_ids is not None:
+                for match_id, number, kickoff, home_id, away_id in connection.execute("""
+                    SELECT match_id, round_number, kickoff, home_team_id, away_team_id FROM sports_finished_matches
+                    WHERE season_id=? AND kickoff IS NOT NULL AND home_team_id IS NOT NULL AND away_team_id IS NOT NULL
+                """, (season_id,)):
+                    matches[number, int(kickoff // 86400), home_id, away_id].add(match_id)
         history = {row['match_id']: row['statistics'] for row in self.get_player_match_statistics(season_id, sports_id)} if sports_id is not None else {}
         rounds = defaultdict(list)
-        for fixture, number, _kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
+        for fixture, number, kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
             home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
             breakdown = json.loads(scored or historical or '{}')
             detail = breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
@@ -477,7 +485,13 @@ class Database:
             roster = {row['player']['id']: row for side in ('home', 'away')
                       for row in lineup[side]['players']} if complete_sports else {}
             sports_row = roster.get(alternate or sports_id)
-            cached = {**basic.get(fixture, {}), **history.get(sports_match or historical_match, {})}
+            linked_match = sports_match or historical_match
+            if linked_match is None and save_team_ids is not None and kickoff is not None:
+                candidates = matches.get((number, int(kickoff // 86400), save_team_ids.get(normalize_name(home)),
+                                          save_team_ids.get(normalize_name(away))), set())
+                if len(candidates) == 1:
+                    linked_match = next(iter(candidates))
+            cached = {**basic.get(fixture, {}), **history.get(linked_match, {})}
             if sports_row:
                 cached = {**cached, **(sports_row.get('statistics') or {})}
             if detail is None and not home_club and not away_club and not cached and sports_row is None and fixture not in pending:
@@ -557,6 +571,9 @@ class Database:
             if include_conceded:
                 game['goals_conceded_on_pitch'] = ((detail or {}).get('goals_conceded_on_pitch')
                                                    if role in ('starter', 'substitute', 'played') else None)
+            if save_team_ids is not None:
+                saves = (verified_saves or {}).get(fixture, cached.get('saves'))
+                game['saves'] = (saves if role in ('starter', 'substitute', 'played') and type(saves) is int and saves >= 0 else None)
             rounds[number].append(game)
         result = []
         for number, games in sorted(rounds.items())[-40:]:
@@ -565,9 +582,10 @@ class Database:
                 key: sum(game[key] for game in included) if included and all(game[key] is not None for game in included) else None
                 for key in ('points', 'minutes')
             }}
-            if include_conceded:
-                played_or_unknown = [game['goals_conceded_on_pitch'] for game in included if game['role'] != 'bench']
-                row['goals_conceded_on_pitch'] = sum(played_or_unknown) if played_or_unknown and None not in played_or_unknown else None
+            extra_metrics = (['goals_conceded_on_pitch'] if include_conceded else []) + (['saves'] if save_team_ids is not None else [])
+            for metric in extra_metrics:
+                played_or_unknown = [game[metric] for game in included if game['role'] != 'bench']
+                row[metric] = sum(played_or_unknown) if played_or_unknown and None not in played_or_unknown else None
             result.append(row)
         return result
 
