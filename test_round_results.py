@@ -84,6 +84,28 @@ class RoundResultsTests(unittest.TestCase):
         self.assertEqual(data["scheduled_details_count"], 0)
         self.assertEqual(data["matches"], [])
 
+    def test_team_statistics_keep_the_locked_squad_for_each_round(self):
+        old_player = self.players[0]
+        self.db.update_transfer_windows(self.season, [], 500000, fixtures=[
+            ("match", self.season, 14, 100000, "Home", "Away", "FINISHED", 1, 2),
+            ("next", self.season, 15, 400000, "Home", "Away", "FINISHED", 2, 0),
+        ])
+        self.db.save_team(self.alpha, ["new-player", *self.players[1:]], "new-player")
+        self.db.lock_round(self.season, 15)
+        self.db.save_team(self.alpha, ["later-player", *self.players[1:]], "later-player")
+        for fixture, number, old_goals, new_goals, clean in (
+            ("match", 14, 1, 0, 0), ("next", 15, 0, 2, 3)
+        ):
+            self.db.record_fixture(fixture, self.season, number, {old_player: 3, "new-player": 7}, {
+                old_player: {"appeared": True, "team_side": "home", "goals": old_goals},
+                "new-player": {"appeared": True, "team_side": "home", "goals": new_goals, "clean_sheet_bonus": clean},
+            })
+        statistics = Database(self.path).team_statistics(self.alpha, self.season)
+        self.assertEqual(
+            [(r["round"], r["points"], r["goals"], r["conceded"], r["clean_sheets"]) for r in statistics["rounds"]],
+            [(14, 6, 1, 2, 0), (15, 14, 2, 0, 1)],
+        )
+
     def test_future_preview_and_legacy_results(self):
         future = self.db.round_results(self.alpha, self.season, 15, now=200000)
         self.assertFalse(future["frozen"])
