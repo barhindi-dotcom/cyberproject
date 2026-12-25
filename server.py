@@ -47,6 +47,7 @@ class Server:
         self.goalkeeper_corrections = json.loads(Path(__file__).with_name('historical_goalkeeper_corrections.json').read_text(encoding='utf-8'))
         evidence = json.loads(Path(__file__).with_name("verified_chart_identities.json").read_text(encoding="utf-8"))
         self.chart_evidence = evidence if evidence["season"] == self.season else {}
+        self.database.clear_official_score_verifications(self.chart_evidence.get("official_scores", {}))
         self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
         self._catalog_data = catalog
         self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
@@ -133,7 +134,8 @@ class Server:
         profile["round_chart"] = self.database.player_round_chart(self.season, self.sports_api.SEASON_ID, player_id,
                                                                 sports_id, aliases, self.historical_basic_profiles.get(player_id, {}),
                                                                 self.chart_evidence, catalog, include_conceded=goalkeeper or player[2] == 'DEF',
-                                                                save_team_ids=TEAM_NAMES if goalkeeper else None, verified_saves=verified_saves)
+                                                                save_team_ids=TEAM_NAMES if goalkeeper else None, verified_saves=verified_saves,
+                                                                fixture_team_ids=TEAM_NAMES)
         disputes = {game['fixture_id'] for row in profile['round_chart'] for game in row['games'] if game['role'] == 'conflict'}
         if disputes:
             self.database.queue_score_verification(player_id, disputes, time())

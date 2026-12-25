@@ -201,7 +201,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             lines = [f"מחזור {row['round']}"]
             for game in row['games']:
                 items = [game['opponent'], roles.get(game['role'], "השתתפות לא ידועה")]
-                if game['role'] not in ('absent', 'conflict'):
+                if game['role'] not in ('absent', 'bench', 'conflict'):
                     for key, word in (("minutes", "דקות"), ("points", "נקודות")):
                         value = game[key]
                         items.append(f"{value} {word}" if value is not None else f"{word} – אין נתונים")
@@ -248,10 +248,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                     canvas.create_text(x, zero-10, text=symbol, fill=self.MUTED, tags=tag)
                 else:
                     height = y(value)
-                    bench = bool(row['games']) and all(game['role'] in ('bench', 'absent') for game in row['games'])
                     canvas.create_oval(x-4, height-4, x+4, height+4,
-                                       fill=self.PANEL if bench else '#FF978A' if value < 0 else self.ACID,
-                                       outline=self.ACID if bench else self.PANEL, tags=tag)
+                                       fill='#FF978A' if value < 0 else self.ACID, outline=self.PANEL, tags=tag)
                     canvas.create_text(x, y(value) + (9 if value < 0 else -9), text=str(value), fill=self.WHITE, tags=tag)
                 canvas.create_text(x, 160, text=str(row['round']), fill=self.MUTED, tags=tag)
                 canvas.tag_bind(tag, '<Button-1>', lambda _, selected=row: select(selected))

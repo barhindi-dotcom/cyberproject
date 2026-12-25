@@ -2,17 +2,22 @@ import json
 import sqlite3
 import unittest
 from contextlib import closing
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 from catalog_sync import CatalogSync
 from database import Database
 from fantasy_team import FantasyTeam
 from football_api import FootballAPIError
+from match_scoring import score_match
 from player_profile import read_player_profile
 from statistics_sync import StatisticsSync
-from squad_screen import SquadDraft
+from sports_api_pro import SportsAPIProError
+from sports_fixture_fallback import TEAM_NAMES
+from squad_screen import SquadDraft, TransferMarket
 
 
 class CatalogSyncTests(unittest.TestCase):
@@ -69,6 +74,7 @@ class CatalogSyncTests(unittest.TestCase):
             self.assertEqual(set(rows), {"home11", "new-bench"})
             self.assertEqual(rows["new-bench"]["price_millions"], 6)
             self.assertEqual(rows["new-bench"]["name_he"], "שוער חדש")
+            self.assertRegex(rows["home11"]["name_he"], "[א-ת]")
             self.assertEqual(db.catalog_appearance_counts(season, "home11"), (1, 1))
             self.assertEqual(db.catalog_appearance_counts(season, "new-bench"), (0, 0))
             self.assertEqual(read_player_profile(db, season, season_id, "new-bench", None, "GK", True)["status"], "bench_only")
@@ -77,8 +83,15 @@ class CatalogSyncTests(unittest.TestCase):
             self.assertEqual(db.catalog_appearance_counts(season, "home11"), (1, 1))
 
             db.discover_statistics_matches(season_id, [{"id": 910, "startTimestamp": kickoff,
+                "roundInfo": {"round": 16},
                 "homeTeam": {"id": 5204}, "awayTeam": {"id": 5396}}], kickoff)
             db.save_catalog_sports_lineup(season_id, 910, sports)
+            duplicate = {"id": 913, "startTimestamp": kickoff, "roundInfo": {"round": 16},
+                         "homeTeam": {"id": 5204}, "awayTeam": {"id": 5396}}
+            db.discover_statistics_matches(season_id, [duplicate], kickoff)
+            sync.reconcile(kickoff)
+            self.assertTrue(all(row["sports_id"] is None for row in db.catalog_players(season)))
+            db.discover_statistics_matches(season_id, [{**duplicate, "roundInfo": {"round": 15}}], kickoff)
             sync.reconcile(kickoff)
             rows = {row["player_id"]: row for row in Database(path).catalog_players(season)}
             self.assertEqual(rows["home11"]["sports_id"], 111)
@@ -86,7 +99,11 @@ class CatalogSyncTests(unittest.TestCase):
             mapping_path = Path(folder) / "mapping.json"
             mapping_path.write_text(json.dumps({"season": season, "season_id": season_id, "players": []}), encoding="utf8")
             api = Mock(SEASON_ID=season_id)
-            api.match_lineups.return_value = sports
+            def match_lineups(match_id):
+                if match_id == 913:
+                    raise SportsAPIProError("Lineup unavailable", 404)
+                return sports
+            api.match_lineups.side_effect = match_lineups
             api.player_statistics.side_effect = lambda player_id: {"appearances": int(player_id == 111), "goals": int(player_id == 111)}
             statistics = StatisticsSync(Database(path), api, season, mapping_path)
             for tick in range(5):
@@ -102,6 +119,16 @@ class CatalogSyncTests(unittest.TestCase):
             draft = SquadDraft(static)
             draft.apply_market({"team_value_units": 1000, "price_units": {}, "catalog_updates": list(rows.values())})
             self.assertIn("new-bench", draft.players)
+            for player_id in ("home11", "new-bench"):
+                player = draft.players[player_id]
+                market = SimpleNamespace(screen=SimpleNamespace(draft=draft), position=player["position"],
+                                         outgoing=None, search=Mock())
+                market.search.get.return_value = player["name_he"]
+                self.assertEqual([row["player_id"] for row in TransferMarket.matching_players(market)], [player_id])
+            chart = db.player_round_chart(season, season_id, "home11", 111, {"beitarjerusalem"}, {},
+                                          fixture_team_ids=TEAM_NAMES)
+            self.assertEqual(chart[0]["minutes"], 90)
+            self.assertEqual(chart[0]["games"][0]["role"], "starter")
 
             # A second finished match has no GOAL lineup. The Sports lineup confirms
             # the reserve's first appearance and another new bench player.
@@ -114,12 +141,43 @@ class CatalogSyncTests(unittest.TestCase):
             sports["home"]["players"][-1]["statistics"] = {"minutesPlayed": 12}
             sports["home"]["players"].append({"player": {"id": 889, "name": "New Defender", "position": "D"},
                                              "shirtNumber": 26, "substitute": True, "statistics": {}})
+            sports["home"]["players"].append({"player": {"id": 890, "name": "New Winger", "position": "F"},
+                                             "shirtNumber": 27, "substitute": True, "statistics": {}})
             db.save_catalog_sports_lineup(season_id, 911, sports)
             goal_api.fixture_lineups.side_effect = FootballAPIError("Lineup missing")
             goal_api.team_players.return_value = {"data": [{"id": "new-defender", "name": "New Defender", "number": "26", "type": "Defenders"}]}
             self.assertEqual(sync.step(second+10000), "second-fixture")
             self.assertEqual(db.catalog_appearance_counts(season, "new-bench"), (1, 0))
             self.assertEqual({row["player_id"]: row["sports_id"] for row in db.catalog_players(season)}["new-defender"], 889)
+            self.assertEqual({row["player_id"]: row["sports_id"] for row in db.catalog_players(season)}["sports:890"], 890)
+
+            # GOAL supplies another ID for a known starter and another key
+            # for a known static player. Neither becomes a market entry.
+            third = second + 604800
+            goal_aliases = deepcopy(goal)
+            goal_aliases["home"]["startingLineups"][-1]["playerId"] = "alias-home11"
+            goal_aliases["away"]["startingLineups"][0].update(playerId="alias-away1", playerKey="different-away-key")
+            goal_aliases["home"]["substitutes"].append({"playerId": "goal-winger", "playerKey": "goal-winger-key",
+                "lineupPlayer": "New Winger", "lineupNumber": "27", "playerPosition": "Forwards"})
+            goal_api.fixture_lineups.side_effect = None
+            goal_api.fixture_lineups.return_value = {"data": goal_aliases}
+            db.update_transfer_windows(season, [], 0, fixtures=[
+                ("third-fixture", season, 18, third, clubs[0][1], clubs[1][1], "FINISHED", 0, 0),
+            ])
+            db.discover_statistics_matches(season_id, [{"id": 912, "startTimestamp": third, "roundInfo": {"round": 18},
+                "homeTeam": {"id": 5204}, "awayTeam": {"id": 5396}}], third)
+            db.save_catalog_sports_lineup(season_id, 912, sports)
+            points = score_match({"matchStatus": "FINISHED", "homeTeamFtScore": 0, "awayTeamFtScore": 0},
+                                 goal_aliases, [], [], [])
+            db.save_profile_scores("third-fixture", points)
+            self.assertEqual(sync.step(third+10000), "third-fixture")
+            self.assertEqual({r["player_id"] for r in db.catalog_players(season)},
+                             {"home11", "new-bench", "new-defender", "sports:890"})
+            self.assertEqual(db.catalog_appearance_counts(season, "home11"), (3, 3))
+            chart = db.player_round_chart(season, season_id, "home11", 111, {"beitarjerusalem"}, {},
+                                          fixture_team_ids=TEAM_NAMES)
+            self.assertEqual(chart[-1]["points"], points["alias-home11"]["total_points"])
+            self.assertEqual(chart[-1]["minutes"], 90)
 
 
 if __name__ == "__main__":

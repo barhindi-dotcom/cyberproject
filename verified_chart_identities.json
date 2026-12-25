@@ -167,7 +167,8 @@
       "cmri91741f2qxlb0718fgerfn",
       "cmrib667zfrn8lb07orae20em",
       "cms1b5ktqam5wkw06c8s1uz77",
-      "cmtyvhd320pw2pf076g897vqk"
+      "cmtyvhd320pw2pf076g897vqk",
+      "cmri2kmbvcd44lb07r1j554m7"
     ],
     "cmt71qrwkspqzt107kyyw0ghg": [
       "cmr7fpuhq2x75rx062dxgskn0",
@@ -571,5 +572,30 @@
     "cmt71rbcksuw8t107zp4qus09": [
       "cmri8zjb0eh98lb07dj6q0a5z"
     ]
+  },
+  "official_scores": {
+    "cmt1fhucc7726pd07nshet4oq": {
+      "cmri2kmbvcd44lb07r1j554m7": {
+        "team_side": "home",
+        "minutes": 78,
+        "appeared": true,
+        "role": "starter",
+        "yellow_cards": 0,
+        "red_cards": 0,
+        "second_yellow": false,
+        "minutes_bonus": 1,
+        "goals": 0,
+        "assists": 0,
+        "own_goals": 0,
+        "own_goal_points": 0,
+        "card_points": 0,
+        "hat_trick_bonus": 0,
+        "clean_sheet_bonus": 0,
+        "total_points": 1,
+        "goals_conceded_on_pitch": 0,
+        "source": "SportsAPIPro",
+        "sports_match_id": 16931047
+      }
+    }
   }
 }

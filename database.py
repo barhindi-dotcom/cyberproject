@@ -444,8 +444,9 @@ class Database:
             return result
 
     def player_round_chart(self, season, season_id, player_id, sports_id, clubs, basic, evidence=None, known_players=(), *,
-                           include_conceded=False, save_team_ids=None, verified_saves=None):
+                           include_conceded=False, save_team_ids=None, verified_saves=None, fixture_team_ids=None):
         evidence = evidence or {}
+        fixture_team_ids = fixture_team_ids or save_team_ids
         with closing(sqlite3.connect(self.path)) as connection:
             fixtures = connection.execute("""
                 SELECT f.fixture_id, f.round_number, f.kickoff, f.home, f.away,
@@ -465,7 +466,7 @@ class Database:
             roles = dict(connection.execute("SELECT fixture_id, started FROM catalog_appearances WHERE season=? AND player_id=?", (season, player_id)))
             pending = {row[0] for row in connection.execute("SELECT fixture_id FROM pending_score_verification WHERE player_id=?", (player_id,))}
             matches = defaultdict(set)
-            if save_team_ids is not None:
+            if fixture_team_ids is not None:
                 for match_id, number, kickoff, home_id, away_id in connection.execute("""
                     SELECT match_id, round_number, kickoff, home_team_id, away_team_id FROM sports_finished_matches
                     WHERE season_id=? AND kickoff IS NOT NULL AND home_team_id IS NOT NULL AND away_team_id IS NOT NULL
@@ -476,7 +477,8 @@ class Database:
         for fixture, number, kickoff, home, away, points, scored, historical, sports_match, sports_lineup, sports_incidents, historical_match, goal_lineup in fixtures:
             home_club, away_club = normalize_name(home) in clubs, normalize_name(away) in clubs
             breakdown = json.loads(scored or historical or '{}')
-            detail = breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
+            official = evidence.get('official_scores', {}).get(fixture, {}).get(player_id)
+            detail = official or breakdown.get(player_id) or evidence.get('verified_scores', {}).get(fixture, {}).get(player_id)
             alternate = evidence.get('sports_player_overrides', {}).get(fixture, {}).get(player_id)
             lineup = json.loads(sports_lineup) if sports_lineup else {}
             complete_sports = lineup.get('confirmed') is True and all(
@@ -486,9 +488,9 @@ class Database:
                       for row in lineup[side]['players']} if complete_sports else {}
             sports_row = roster.get(alternate or sports_id)
             linked_match = sports_match or historical_match
-            if linked_match is None and save_team_ids is not None and kickoff is not None:
-                candidates = matches.get((number, int(kickoff // 86400), save_team_ids.get(normalize_name(home)),
-                                          save_team_ids.get(normalize_name(away))), set())
+            if linked_match is None and fixture_team_ids is not None and kickoff is not None:
+                candidates = matches.get((number, int(kickoff // 86400), fixture_team_ids.get(normalize_name(home)),
+                                          fixture_team_ids.get(normalize_name(away))), set())
                 if len(candidates) == 1:
                     linked_match = next(iter(candidates))
             cached = {**basic.get(fixture, {}), **history.get(linked_match, {})}
@@ -497,10 +499,13 @@ class Database:
             if detail is None and not home_club and not away_club and not cached and sports_row is None and fixture not in pending:
                 continue
             goal_roster = evidence.get('goal_rosters', {}).get(fixture)
-            goal = None
+            goal = json.loads(goal_lineup) if goal_lineup else None
+            if goal:
+                fixture_aliases = [alias for alias, canonical in goal.get('player_aliases', {}).items() if canonical == player_id]
+                if len(fixture_aliases) == 1 and detail is None:
+                    detail = breakdown.get(fixture_aliases[0])
             goal_started = None
-            if goal_lineup:
-                goal = json.loads(goal_lineup)
+            if goal:
                 if 'incomplete' not in goal and all(len(goal.get(side, {}).get('startingLineups', [])) == 11 for side in ('home', 'away')):
                     goal_roster = {row['playerId'] for side in ('home', 'away') for group in ('startingLineups', 'substitutes')
                                    for row in goal[side][group]}
@@ -523,6 +528,8 @@ class Database:
             appeared = detail.get('appeared') if detail else True if minutes is not None else None
             role = ('starter' if roles[fixture] else 'substitute') if fixture in roles else (detail or {}).get('role') or (
                 'bench' if appeared is False else 'played' if appeared is True else None)
+            if role is None and goal and goal.get('participation_complete') is True and player_id in (goal_roster or ()):
+                role, minutes = 'bench', 0
             if not detail and sports_row:
                 if sports_row.get('substitute') is False:
                     role = 'starter'
@@ -563,8 +570,12 @@ class Database:
                 else:
                     role = 'missing'
             opponent = away if home_club else home if away_club else f'{home} – {away}'
-            if fixture in pending:
+            if official:
+                role, value, minutes = official['role'], official['total_points'], official['minutes']
+            elif fixture in pending:
                 role, value, minutes = 'conflict', None, None
+            if role == 'bench':
+                value, minutes = None, None
             events = {} if role in ('conflict', 'absent') else (detail or {'goals': cached.get('goals'), 'assists': cached.get('goalAssist')})
             game = {'fixture_id': fixture, 'opponent': opponent, 'points': value, 'minutes': minutes, 'role': role,
                     **{key: events[key] for key in ('goals', 'assists', 'yellow_cards', 'red_cards', 'own_goals') if events.get(key)}}
@@ -577,14 +588,14 @@ class Database:
             rounds[number].append(game)
         result = []
         for number, games in sorted(rounds.items())[-40:]:
-            included = [game for game in games if game['role'] != 'absent']
+            included = [game for game in games if game['role'] not in ('absent', 'bench')]
             row = {'round': number, 'games': games, **{
                 key: sum(game[key] for game in included) if included and all(game[key] is not None for game in included) else None
                 for key in ('points', 'minutes')
             }}
             extra_metrics = (['goals_conceded_on_pitch'] if include_conceded else []) + (['saves'] if save_team_ids is not None else [])
             for metric in extra_metrics:
-                played_or_unknown = [game[metric] for game in included if game['role'] != 'bench']
+                played_or_unknown = [game[metric] for game in included]
                 row[metric] = sum(played_or_unknown) if played_or_unknown and None not in played_or_unknown else None
             result.append(row)
         return result
@@ -615,6 +626,12 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.executemany("INSERT OR IGNORE INTO pending_score_verification VALUES (?, ?, ?)",
                                    [(fixture, player_id, now) for fixture in fixtures])
+
+    def clear_official_score_verifications(self, scores):
+        if scores:
+            with closing(sqlite3.connect(self.path)) as connection, connection:
+                connection.executemany("DELETE FROM pending_score_verification WHERE fixture_id=? AND player_id=?",
+                                       [(fixture, player) for fixture, players in scores.items() for player in players])
 
     def next_score_verification(self, season, now):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -730,16 +747,18 @@ class Database:
     def catalog_lineup_pairs(self, season, season_id):
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("""
-                SELECT c.lineup, s.lineup, m.home_team_id, m.away_team_id
+                SELECT c.lineup, s.lineup, m.home_team_id, m.away_team_id,
+                       COUNT(*) OVER (PARTITION BY f.fixture_id, m.home_team_id, m.away_team_id)
                 FROM catalog_lineups c JOIN scheduled_fixtures f ON c.fixture_id=f.fixture_id AND c.season=f.season
                 JOIN sports_finished_matches m ON m.season_id=? AND ABS(m.kickoff-f.kickoff)<86400
-                JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
+                    AND (m.round_number IS NULL OR m.round_number=f.round_number)
+                LEFT JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
                 WHERE c.season=? AND c.status IN ('FINISHED', 'INCOMPLETE')
             """, (season_id, season)).fetchall()
         pairs = []
-        for goal, sports, home, away in rows:
+        for goal, sports, home, away, candidates in rows:
             lineup = json.loads(goal)
-            if home is not None and away is not None and lineup.get('sports_teams') == [home, away]:
+            if candidates == 1 and sports and home is not None and away is not None and lineup.get('sports_teams') == [home, away]:
                 pairs.append((lineup, json.loads(sports)))
         return pairs
 
@@ -748,10 +767,11 @@ class Database:
             rows = connection.execute("""
                 SELECT s.lineup FROM scheduled_fixtures f JOIN sports_finished_matches m
                   ON m.season_id=? AND ABS(m.kickoff-f.kickoff)<86400
-                JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
+                    AND (m.round_number IS NULL OR m.round_number=f.round_number)
+                LEFT JOIN catalog_sports_lineups s ON s.season_id=m.season_id AND s.match_id=m.match_id
                 WHERE f.fixture_id=? AND m.home_team_id=? AND m.away_team_id=?
             """, (season_id, fixture_id, home_id, away_id)).fetchall()
-        return json.loads(rows[0][0]) if len(rows) == 1 else None
+        return json.loads(rows[0][0]) if len(rows) == 1 and rows[0][0] else None
 
     def map_catalog_player(self, season, season_id, player_id, sports_id, now):
         with closing(sqlite3.connect(self.path)) as connection, connection:

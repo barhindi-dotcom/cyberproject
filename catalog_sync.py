@@ -1,13 +1,31 @@
 """Discover players from confirmed GOAL lineups and link their statistics safely."""
 
+import re
+import unicodedata
+from copy import deepcopy
 from time import time
 
 from football_api import FootballAPIError
-from player_identity import match_lineup_identities, name_variants, normalize_name
+from player_identity import match_repeated_lineup_identities, name_variants, normalize_name, verified_lineup_pairs
 from sports_fixture_fallback import POSITIONS as SPORTS_POSITIONS, TEAM_IDS, TEAM_NAMES
 
 POSITIONS = {"Goalkeepers": "GK", "Defenders": "DEF", "Midfielders": "MID", "Forwards": "FWD"}
 STARTING_PRICES = {"GK": 6, "DEF": 8, "MID": 9, "FWD": 10}
+HEBREW_SOUNDS = dict(zip("abcdefghijklmnopqrstuvwxyz", (
+    "א", "ב", "ק", "ד", "א", "פ", "ג", "ה", "י", "ג׳", "ק", "ל", "מ",
+    "נ", "ו", "פ", "ק", "ר", "ס", "ט", "ו", "ו", "ו", "קס", "י", "ז",
+)))
+HEBREW_SOUNDS.update(sh="ש", ch="צ׳", ph="פ", th="ת", kh="ח", ts="צ", oo="ו", ee="י")
+
+
+def hebrew_name(name, *supplied):
+    """Prefer the published Hebrew spelling and transliterate when none is available."""
+    for candidate in (*supplied, name):
+        if isinstance(candidate, str) and re.search(r"[א-ת]", candidate):
+            return candidate.strip()[:100]
+    latin = unicodedata.normalize("NFKD", name.casefold()).encode("ascii", "ignore").decode("ascii")
+    sounds = re.findall(r"sh|ch|ph|th|kh|ts|oo|ee|[a-z]|[^a-z]", latin)
+    return "".join(HEBREW_SOUNDS.get(sound, sound) for sound in sounds)[:100] or name[:100]
 
 
 class CatalogSync:
@@ -79,9 +97,16 @@ class CatalogSync:
                     except (ValueError, KeyError, TypeError, AttributeError):
                         # Keep confirmed starters and reserves available while retrying the missing participation data.
                         lineup["incomplete"] = True
-        known_ids = self.known.keys() | {row["player_id"] for row in self.database.catalog_players(self.season)}
+        dynamic = self.database.catalog_players(self.season)
+        lineup = deepcopy(lineup)
+        known = {**self.known, **{row["player_id"]: row for row in dynamic}}
+        keys = {row["goal_key"]: row["player_id"] for row in dynamic if row.get("goal_key")}
+        owners = {**self.static_identities, **{row["sports_id"]: row["player_id"] for row in dynamic if row["sports_id"] is not None}}
+        sports = self.database.catalog_sports_fixture(self.season_id, fixture_id, *sports_teams)
+        identities = dict(verified_lineup_pairs(lineup, sports)) if sports else {}
         additions = []
         appearances = {}
+        fixture_aliases = {}
         seen = set()
         incomplete = bool(lineup.get("incomplete"))
         for side, (club_id, _) in clubs.items():
@@ -96,9 +121,19 @@ class CatalogSync:
                     raise ValueError("Missing or duplicate lineup identity.")
                 seen.add(player_id)
                 started = row in starters
+                key = str(row.get("playerKey") or "")
+                canonical = keys.get(key) or owners.get(identities.get(player_id))
+                if player_id not in known and canonical and canonical != player_id:
+                    if started or (side, key) in incoming:
+                        appearances[canonical] = started or appearances.get(canonical, False)
+                    row["playerId"] = canonical
+                    fixture_aliases[player_id] = canonical
+                    continue
+                if player_id in self.aliases:
+                    continue
                 if started or (side, str(row["playerKey"])) in incoming:
-                    appearances[player_id] = started
-                if player_id in known_ids:
+                    appearances[player_id] = started or appearances.get(player_id, False)
+                if player_id in known:
                     continue
                 if squad is None:
                     try:
@@ -108,8 +143,13 @@ class CatalogSync:
                 player = squad.get(player_id, {})
                 position = POSITIONS.get(player.get("type")) or POSITIONS.get(row.get("playerPosition"))
                 name = player.get("name") or row.get("lineupPlayer")
+                if isinstance(name, str) and not identities.get(player_id) and any(
+                    other["club_id"] == club_id and (name_variants(name) & name_variants(other["name"])) - {""}
+                    for other in known.values()
+                ):
+                    incomplete = True
+                    continue
                 if position is None and isinstance(name, str):
-                    sports = self.database.catalog_sports_fixture(self.season_id, fixture_id, *sports_teams)
                     if sports and sports.get("confirmed") is True:
                         shirt = str(row.get("lineupNumber") or "")
                         matches = [entry for entry in sports[side]["players"] if shirt.isdigit() and str(entry.get("shirtNumber")) == shirt
@@ -122,17 +162,19 @@ class CatalogSync:
                 if position not in STARTING_PRICES or not isinstance(name, str) or not name.strip():
                     incomplete = True
                     continue
-                # An alternate GOAL identifier for a known player should not create a second market entry.
-                if player_id in self.aliases:
-                    continue
                 metadata = {"player_id": player_id, "name": name.strip()[:100], "club_id": club_id,
                             "club": club["club"], "club_he": club.get("club_he", club["club"]),
-                            "position": position, "price_millions": STARTING_PRICES[position]}
-                hebrew_name = player.get("name_he") or self.archived_players.get(player_id, {}).get("name_he")
-                if isinstance(hebrew_name, str) and hebrew_name:
-                    metadata["name_he"] = hebrew_name[:100]
+                            "position": position, "price_millions": STARTING_PRICES[position],
+                            "name_he": hebrew_name(name, player.get("name_he"), player.get("nameHe"), row.get("name_he"),
+                                                   self.archived_players.get(player_id, {}).get("name_he"))}
+                if key and key != "0" and not lineup.get("sports_source"):
+                    metadata["goal_key"] = key
+                    keys[key] = player_id
                 additions.append(metadata)
+                known[player_id] = metadata
         lineup["sports_teams"] = sports_teams
+        lineup["participation_complete"] = status == "FINISHED" and not incomplete
+        lineup["player_aliases"] = fixture_aliases
         self.database.record_catalog_lineup(self.season, fixture_id, "INCOMPLETE" if incomplete else status, lineup, additions,
                                             appearances if status == "FINISHED" else None)
         if incomplete:
@@ -144,9 +186,10 @@ class CatalogSync:
         sports = self.database.catalog_sports_fixture(self.season_id, fixture_id, clubs["home"][1], clubs["away"][1])
         if not sports or sports.get("confirmed") is not True:
             raise ValueError("No independently confirmed lineup yet.")
+        dynamic = self.database.catalog_players(self.season)
         identities = self.static_identities.copy()
-        identities.update({row["sports_id"]: row["player_id"] for row in self.database.catalog_players(self.season) if row["sports_id"] is not None})
-        result = {"incomplete": False}
+        identities.update({row["sports_id"]: row["player_id"] for row in dynamic if row["sports_id"] is not None})
+        result = {"sports_source": True}
         incoming = set()
         for side, (club_id, _) in clubs.items():
             rows = sports[side]["players"]
@@ -166,10 +209,14 @@ class CatalogSync:
                     shirt = str(row.get("shirtNumber") or "")
                     candidates = [entry for entry in squad if shirt.isdigit() and str(entry.get("number")) == shirt
                                   and name_variants(entry.get("name") or "") & names]
-                    if len(candidates) != 1 or candidates[0]["id"] in identities.values():
+                    if not candidates and not any(entry["club_id"] == club_id and name_variants(entry["name"]) & names
+                                                  for entry in (*self.known.values(), *dynamic)):
+                        goal_id = f"sports:{sports_id}"
+                    elif len(candidates) == 1 and candidates[0]["id"] not in identities.values():
+                        goal_id = candidates[0]["id"]
+                    else:
                         result["incomplete"] = True
                         continue
-                    goal_id = candidates[0]["id"]
                     identities[sports_id] = goal_id
                 group = "substitutes" if row["substitute"] else "startingLineups"
                 position = SPORTS_POSITIONS.get(row.get("position") or player.get("position"))
@@ -186,19 +233,25 @@ class CatalogSync:
         if not unresolved:
             return
         candidates = {key: set() for key in unresolved}
-        for goal, sports in self.database.catalog_lineup_pairs(self.season, self.season_id):
+        pairs = self.database.catalog_lineup_pairs(self.season, self.season_id)
+        for goal, sports in pairs:
             if sports.get("confirmed") is not True:
                 continue
             # Full squad names also corroborate abbreviated lineup names.
             try:
                 expanded = {side: {group: [{**row, "lineupPlayer": unresolved.get(row["playerId"], {}).get("name", row.get("lineupPlayer"))}
                                            for row in goal[side][group]] for group in ("startingLineups", "substitutes")} for side in ("home", "away")}
-                observations = set(match_lineup_identities(goal, sports) + match_lineup_identities(expanded, sports))
+                observations = set(verified_lineup_pairs(goal, sports) + verified_lineup_pairs(expanded, sports))
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
             for goal_id, sports_id in observations:
                 if goal_id in candidates and sports_id not in self.static_sports_ids:
                     candidates[goal_id].add(sports_id)
+        for goal_id, sports_id, _ in match_repeated_lineup_identities(
+            ((index, goal, sports) for index, (goal, sports) in enumerate(pairs) if not goal.get("incomplete")), unresolved
+        ):
+            if sports_id not in self.static_sports_ids:
+                candidates[goal_id].add(sports_id)
         for goal_id, ids in candidates.items():
             if len(ids) == 1:
                 sports_id = next(iter(ids))

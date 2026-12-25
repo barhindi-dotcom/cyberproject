@@ -141,7 +141,7 @@ class ProfileStatisticsTests(unittest.TestCase):
             db.save_player_match_statistics(96740, 456, {12: {"minutesPlayed": 77}})
             chart = db.player_round_chart(season, 96740, "player", 12, {"myclub"}, {},
                                           {"goal_rosters": {"game3": ["another-player"]}})
-            self.assertEqual([(row["points"], row["minutes"]) for row in chart], [(-5, 40), (0, 0), (None, None), (None, None)])
+            self.assertEqual([(row["points"], row["minutes"]) for row in chart], [(-5, 40), (None, None), (None, None), (None, None)])
             self.assertEqual(chart[0]["games"][0]["red_cards"], 1)
             self.assertEqual(chart[1]["games"][0]["role"], "bench")
             self.assertEqual(chart[2]["games"][0]["role"], "absent")
@@ -151,6 +151,13 @@ class ProfileStatisticsTests(unittest.TestCase):
             self.assertEqual(linked[-1]["games"][0]["fixture_id"], "game4")
             self.assertEqual(linked[-1]["minutes"], 77)
             self.assertIsNone(linked[-1]["points"])
+            db.queue_score_verification("player", ["game4"], 0)
+            official = {"game4": {"player": {"role": "starter", "minutes": 78, "total_points": 1}}}
+            corrected = db.player_round_chart(season, 96740, "player", 12, {"myclub"}, {},
+                                             {"official_scores": official, "goal_rosters": {"game4": []}})
+            self.assertEqual((corrected[-1]["points"], corrected[-1]["minutes"]), (1, 78))
+            db.clear_official_score_verifications(official)
+            self.assertIsNone(db.next_score_verification(season, 400))
 
     def test_bench_only_transitions_after_first_appearance(self):
         with TemporaryDirectory() as directory:
