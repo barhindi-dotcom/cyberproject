@@ -34,6 +34,26 @@ def import_fixture(database, api, fixture_id, league_id, fallback=None):
     return season, round_number, len(points)
 
 
+def review_fixture(database, api, fixture_id, league_id, season, scope, fallback=None):
+    details, scores = verified_fixture_scores(api, fixture_id, fallback)
+    if (details.get('id'), details.get('leagueYear'), details.get('leagueId'), details.get('matchStatus')) != (
+        fixture_id, season, league_id, 'FINISHED'
+    ) or not scores:
+        raise ValueError('Unverified score review.')
+    evidence = json.loads(Path(__file__).with_name('verified_chart_identities.json').read_text(encoding='utf-8'))
+    if evidence['season'] == season:
+        aliases = evidence.get('goal_roster_aliases', {}).get(fixture_id, {})
+        normalized = {aliases.get(key, key): row for key, row in scores.items()}
+        if len(normalized) != len(scores) or set(normalized) & set(evidence.get('confirmed_absences', {}).get(fixture_id, [])):
+            raise ValueError('Recalculated lineup conflicts with verified match identities.')
+        scores = normalized
+    if scope == 'league':
+        database.record_fixture(fixture_id, season, int(details['matchRound']),
+                                {key: row['total_points'] for key, row in scores.items()}, scores)
+    else:
+        database.save_profile_scores(fixture_id, scores)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -42,9 +62,14 @@ def main():
     lock.add_argument("round", type=int)
     importer = commands.add_parser("import")
     importer.add_argument("fixture_id")
+    history = commands.add_parser("history", help="Show recorded score corrections for a fixture")
+    history.add_argument("fixture_id")
     args = parser.parse_args()
 
     database = Database()
+    if args.action == "history":
+        print(json.dumps(database.fixture_score_history(args.fixture_id), ensure_ascii=False, indent=2))
+        return
     if args.action == "lock":
         count = database.lock_round(args.season, args.round)
         if count is None:

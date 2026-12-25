@@ -229,6 +229,14 @@ class Database:
                 CREATE TABLE IF NOT EXISTS profile_fixture_scores (
                     fixture_id TEXT PRIMARY KEY, details TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS fixture_score_reviews (
+                    fixture_id TEXT NOT NULL, scope TEXT NOT NULL, checked_at REAL NOT NULL,
+                    PRIMARY KEY (fixture_id, scope)
+                );
+                CREATE TABLE IF NOT EXISTS fixture_score_changes (
+                    id INTEGER PRIMARY KEY, fixture_id TEXT NOT NULL, scope TEXT NOT NULL,
+                    changed_at REAL NOT NULL, changes TEXT NOT NULL
+                );
             """)
             for table, columns in (
                 ("scored_fixtures", {"player_details": "TEXT"}),
@@ -556,7 +564,42 @@ class Database:
 
     def save_profile_scores(self, fixture_id, details):
         with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            previous = connection.execute("SELECT details FROM profile_fixture_scores WHERE fixture_id=?", (fixture_id,)).fetchone()
+            self._record_score_review(connection, fixture_id, 'profile', json.loads(previous[0]) if previous else None, details)
             connection.execute("INSERT OR REPLACE INTO profile_fixture_scores VALUES (?, ?)", (fixture_id, json.dumps(details)))
+
+    @staticmethod
+    def _record_score_review(connection, fixture_id, scope, previous, current):
+        now = time()
+        connection.execute("""
+            INSERT INTO fixture_score_reviews VALUES (?, ?, ?)
+            ON CONFLICT(fixture_id, scope) DO UPDATE SET checked_at=excluded.checked_at
+        """, (fixture_id, scope, now))
+        if previous is not None:
+            changes = {key: {'before': previous.get(key), 'after': current.get(key)}
+                       for key in sorted(previous.keys() | current.keys()) if previous.get(key) != current.get(key)}
+            if changes:
+                connection.execute("INSERT INTO fixture_score_changes(fixture_id, scope, changed_at, changes) VALUES (?, ?, ?, ?)",
+                                   (fixture_id, scope, now, json.dumps(changes, allow_nan=False)))
+
+    def fixture_score_history(self, fixture_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [{'scope': scope, 'changed_at': stamp, 'players': json.loads(changes)} for scope, stamp, changes in connection.execute(
+                "SELECT scope, changed_at, changes FROM fixture_score_changes WHERE fixture_id=? ORDER BY id", (fixture_id,))]
+
+    def due_score_reviews(self, season, now):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return connection.execute("""
+                SELECT f.fixture_id, CASE WHEN s.fixture_id IS NULL THEN 'profile' ELSE 'league' END AS scope
+                FROM scheduled_fixtures f LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
+                LEFT JOIN profile_fixture_scores p ON p.fixture_id=f.fixture_id
+                LEFT JOIN fixture_score_reviews r ON r.fixture_id=f.fixture_id
+                  AND r.scope=CASE WHEN s.fixture_id IS NULL THEN 'profile' ELSE 'league' END
+                WHERE f.season=? AND f.status='FINISHED' AND (s.player_details IS NOT NULL OR (s.fixture_id IS NULL AND p.fixture_id IS NOT NULL))
+                  AND (r.checked_at IS NULL OR r.checked_at <= ?)
+                ORDER BY COALESCE(r.checked_at, 0), f.kickoff DESC
+            """, (season, now - 86400)).fetchall()
 
     def catalog_players(self, season):
         with closing(sqlite3.connect(self.path)) as connection:
@@ -1182,6 +1225,15 @@ class Database:
                 (season, round_number),
             ).fetchone() is None:
                 raise ValueError("Lock the round before importing its matches.")
+            previous = connection.execute("SELECT season, round_number, player_points, player_details FROM scored_fixtures WHERE fixture_id=?", (fixture_id,)).fetchone()
+            if previous and previous[:2] != (season, round_number):
+                raise ValueError("The fixture is already assigned to a different season or round.")
+            old_points = json.loads(previous[2]) if previous else {}
+            old_details = json.loads(previous[3]) if previous and previous[3] else {}
+            def snapshot(points, details):
+                return {key: {**(details or {}).get(key, {}), 'total_points': value} for key, value in points.items()}
+            self._record_score_review(connection, fixture_id, 'league', snapshot(old_points, old_details) if previous else None,
+                                      snapshot(player_points, player_details))
             connection.execute("""
                 INSERT INTO scored_fixtures (fixture_id, season, round_number, player_points, player_details)
                 VALUES (?, ?, ?, ?, ?)

@@ -16,7 +16,7 @@ from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
 from round_schedule import RoundSchedule
-from round_admin import import_fixture, verified_fixture_scores
+from round_admin import import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
 from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
 from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
@@ -404,6 +404,8 @@ class Server:
         retry_at = {}
         chart_retry = {}
         chart_fallback = None
+        review_retry = {}
+        next_review = 0
         while True:
             try:
                 pending = self.database.pending_score_fixtures(self.season)
@@ -436,6 +438,19 @@ class Server:
                         self.database.save_profile_scores(chart_fixture, points)
                     except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
                         chart_retry[chart_fixture] = monotonic() + 3600
+                if monotonic() >= next_review:
+                    next_review = monotonic() + 600
+                    review = next(((fixture, scope) for fixture, scope in self.database.due_score_reviews(self.season, time())
+                                   if review_retry.get(fixture, 0) <= monotonic()), None)
+                    if review:
+                        fixture, scope = review
+                        try:
+                            api = FootballAPI()
+                            fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id)
+                            review_fixture(self.database, api, fixture, self.round_schedule.league_id, self.season, scope, fallback)
+                            review_retry.pop(fixture, None)
+                        except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
+                            review_retry[fixture] = monotonic() + 3600
             except (FootballAPIError, sqlite3.Error):
                 pass
             sleep(60)

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from database import Database
-from round_admin import import_fixture
+from round_admin import import_fixture, review_fixture
 
 
 class RoundScoringTests(unittest.TestCase):
@@ -59,3 +59,26 @@ class RoundScoringTests(unittest.TestCase):
         import_fixture(self.db, api, "canonical", "league")
         score = self.db.round_score(self.alpha, self.season, 14)
         self.assertEqual((score["matches_imported"], score["total_points"]), (1, -10))
+
+    def test_verified_correction_replaces_points_and_logs_once(self):
+        self.db.lock_round(self.season, 14)
+        api = Mock()
+        details = {'id': 'first', 'leagueId': 'league', 'leagueYear': self.season, 'matchRound': 14, 'matchStatus': 'FINISHED'}
+        for scope in ('league', 'profile'):
+            api.fixture_scoring_data.return_value = details, {'p0': {'goals': 0, 'total_points': 2}}
+            review_fixture(self.db, api, 'first', 'league', self.season, scope)
+            api.fixture_scoring_data.return_value = details, {'p0': {'goals': 1, 'total_points': 5}}
+            for _ in range(2):
+                review_fixture(self.db, api, 'first', 'league', self.season, scope)
+        reopened = Database(self.path)
+        score = reopened.round_score(self.alpha, self.season, 14)
+        self.assertEqual((score['matches_imported'], score['total_points']), (1, 10))
+        history = reopened.fixture_score_history('first')
+        self.assertEqual([x['scope'] for x in history], ['league', 'profile'])
+        for event in history:
+            self.assertEqual(event['players']['p0'], {
+                'before': {'goals': 0, 'total_points': 2}, 'after': {'goals': 1, 'total_points': 5}})
+        api.fixture_scoring_data.return_value = {**details, 'id': 'another-game'}, {'p0': {'total_points': 99}}
+        with self.assertRaisesRegex(ValueError, 'Unverified'):
+            review_fixture(reopened, api, 'first', 'league', self.season, 'league')
+        self.assertEqual(reopened.fixture_score_history('first'), history)
