@@ -7006,8 +7006,21 @@
       "goal_player_id": "cmr7fpuhq2x75rx062dxgskn0",
       "name": "Adi Yona",
       "club": "Beitar Jerusalem",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1214480,
+      "status": "verified",
+      "sports_name": "Adi Menachem Yona",
+      "lineup_match_ids": [
+        16364223,
+        16364238,
+        16364243,
+        16364263,
+        16364289,
+        16364298,
+        16364301,
+        16367229,
+        16367251,
+        16367252
+      ]
     },
     {
       "goal_player_id": "cmr7fqmz437lkrx062u49619i",
@@ -7021,15 +7034,32 @@
       "goal_player_id": "cmr7fqmwp37kcrx06mhrh5uqh",
       "name": "Chaim Ganah Amir",
       "club": "Hapoel Be'er Sheva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1417863,
+      "status": "verified",
+      "sports_name": "Amir Chaim Ganah",
+      "lineup_match_ids": [
+        16364225,
+        16364235,
+        16364239,
+        16364287,
+        16364299,
+        16364302,
+        16367229,
+        16367243,
+        16367256
+      ]
     },
     {
       "goal_player_id": "cmri8zjkqehb0lb07t1b51no9",
       "name": "Itay Hazut",
       "club": "Hapoel Be'er Sheva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1493473,
+      "status": "verified",
+      "sports_name": "Itay Hazut",
+      "lineup_match_ids": [
+        16364239,
+        16364302
+      ]
     },
     {
       "goal_player_id": "cmri0gu0jbu5wlb07l24hgs2d",
@@ -7091,8 +7121,18 @@
       "goal_player_id": "cmr7fqmwk37karx061hjf8erd",
       "name": "Anis Porat Ayash",
       "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1598158,
+      "status": "verified",
+      "sports_name": "Anis  Forat Ayias",
+      "lineup_match_ids": [
+        16364234,
+        16364237,
+        16364267,
+        16364297,
+        16367233,
+        16367243,
+        16367254
+      ]
     },
     {
       "goal_player_id": "cmxodmlu8i3tqs107flfauo73",
@@ -7114,15 +7154,31 @@
       "goal_player_id": "cmtyvhmhf3843pf073k8pfu8q",
       "name": "E. Shizinger",
       "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 2735084,
+      "status": "verified",
+      "sports_name": "Eitan Shizinger",
+      "lineup_match_ids": [
+        16364230
+      ]
     },
     {
       "goal_player_id": "cmr7fqmyp37lcrx06v3n9h6se",
       "name": "Noam Malmud",
       "club": "Hapoel Jerusalem",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1138045,
+      "status": "verified",
+      "sports_name": "Noam Gil Melamud",
+      "lineup_match_ids": [
+        16364224,
+        16364230,
+        16364233,
+        16364241,
+        16364289,
+        16364297,
+        16367236,
+        16367239,
+        16367259
+      ]
     },
     {
       "goal_player_id": "cmr7fqmwb37k4rx063axi4v2r",
@@ -7136,8 +7192,22 @@
       "goal_player_id": "cmr7be5t60rg4rx06k7kyfqf5",
       "name": "A. Moucketou-Moussounda",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1141425,
+      "status": "verified",
+      "sports_name": "Alex Moussounda",
+      "lineup_match_ids": [
+        16364229,
+        16364233,
+        16364236,
+        16364239,
+        16364261,
+        16364278,
+        16364290,
+        16364294,
+        16367234,
+        16367249,
+        16367259
+      ]
     },
     {
       "goal_player_id": "cmxu3dx7ll91vnv077wl85f49",
@@ -7151,36 +7221,76 @@
       "goal_player_id": "cmri0h7a6bz7rlb07h9pr79hx",
       "name": "Yves Erick Bile",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1481921,
+      "status": "verified",
+      "sports_name": "Yves Erick Bile",
+      "lineup_match_ids": [
+        16364261,
+        16364278,
+        16364290,
+        16364294,
+        16367234,
+        16367249,
+        16367259
+      ]
     },
     {
       "goal_player_id": "cmri2kf01caoflb07miqhnaz2",
       "name": "Itay Ehud",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1426364,
+      "status": "verified",
+      "sports_name": "Etai Ehud",
+      "lineup_match_ids": [
+        16364229,
+        16364233,
+        16364236,
+        16364239,
+        16364261,
+        16364278,
+        16364290,
+        16364294,
+        16367234
+      ]
     },
     {
       "goal_player_id": "cmtyvhmcz3766pf07iv1m1xfa",
       "name": "N. Asal",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 2680656,
+      "status": "verified",
+      "sports_name": "Nachman Asel",
+      "lineup_match_ids": [
+        16364261,
+        16364278
+      ]
     },
     {
       "goal_player_id": "cmri8zklnehtylb07likm9dhv",
       "name": "O. Dgani",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 54197,
+      "status": "verified",
+      "sports_name": "Orel Dgani",
+      "lineup_match_ids": [
+        16364229,
+        16364233,
+        16364236
+      ]
     },
     {
       "goal_player_id": "cmri8zkkcehtglb07urt73lux",
       "name": "S. Mazal",
       "club": "Hapoel Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1013275,
+      "status": "verified",
+      "sports_name": "Shavit Mazal",
+      "lineup_match_ids": [
+        16364229,
+        16364233,
+        16364236,
+        16364239
+      ]
     },
     {
       "goal_player_id": "cmri0h9ukc0g3lb07om41798p",
@@ -7250,15 +7360,32 @@
       "goal_player_id": "cmr7fqmxv37l2rx061rga2i7v",
       "name": "Yarin Levi",
       "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1145675,
+      "status": "verified",
+      "sports_name": "Yarin Levi",
+      "lineup_match_ids": [
+        16364227,
+        16364236,
+        16364242,
+        16364298,
+        16367233,
+        16367235,
+        16931047
+      ]
     },
     {
       "goal_player_id": "cmri0gu0gbu5ulb07g85jt9np",
       "name": "O. Glazer",
       "club": "Maccabi Haifa",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 797083,
+      "status": "verified",
+      "sports_name": "Omri Glazer",
+      "lineup_match_ids": [
+        16364227,
+        16364236,
+        16364242,
+        16931047
+      ]
     },
     {
       "goal_player_id": "cmri8zmrseictlb079tu760wk",
@@ -7288,8 +7415,15 @@
       "goal_player_id": "cmr7fqn0h37mcrx06c6v24vwb",
       "name": "Lior Kassa",
       "club": "Maccabi Petah Tikva",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1605340,
+      "status": "verified",
+      "sports_name": "Lior Kasa",
+      "lineup_match_ids": [
+        16364279,
+        16364294,
+        16367222,
+        16367255
+      ]
     },
     {
       "goal_player_id": "cmri8zne6eikflb07j1bdbhgm",
@@ -7319,15 +7453,31 @@
       "goal_player_id": "cmri8zjfseh9ylb07s4jnsg8k",
       "name": "Lotem Asres",
       "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1481230,
+      "status": "verified",
+      "sports_name": "Lotem Asres",
+      "lineup_match_ids": [
+        16931047
+      ]
     },
     {
       "goal_player_id": "cmr7fpuhi2x71rx06dqdh3ms1",
       "name": "Noam Ben Harush",
       "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1494612,
+      "status": "verified",
+      "sports_name": "Noam Ben Harosh",
+      "lineup_match_ids": [
+        16364224,
+        16364235,
+        16364263,
+        16364267,
+        16364290,
+        16364293,
+        16367238,
+        16367239,
+        16931047
+      ]
     },
     {
       "goal_player_id": "cmr7fqmuy37jirx06bghhxes6",
@@ -7341,15 +7491,24 @@
       "goal_player_id": "cmr7fpuig2x7frx06b4loxzwy",
       "name": "Roy Revivo",
       "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1142085,
+      "status": "verified",
+      "sports_name": "Roy Revivo",
+      "lineup_match_ids": [
+        16364224,
+        16931047
+      ]
     },
     {
       "goal_player_id": "cmr7fqmwy37kirx06d18xk6g4",
       "name": "S. Abu Farkhi",
       "club": "Maccabi Tel Aviv",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 1426367,
+      "status": "verified",
+      "sports_name": "Saied Abu Farchi",
+      "lineup_match_ids": [
+        16364224
+      ]
     },
     {
       "goal_player_id": "cmri8zjytehialb07l703w3f8",
@@ -7363,8 +7522,12 @@
       "goal_player_id": "cmtyvhtre4pospf07bqeg2pcx",
       "name": "E. E. Abdalla",
       "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 2670241,
+      "status": "verified",
+      "sports_name": "Emad Elden Abdalla",
+      "lineup_match_ids": [
+        16364238
+      ]
     },
     {
       "goal_player_id": "cmri8zk0dehj4lb07981wtkhc",
@@ -7378,8 +7541,12 @@
       "goal_player_id": "cmtyvhl3z2t34pf07jrl7gtef",
       "name": "S. Yunes",
       "club": "Bnei Sakhnin",
-      "sports_player_id": null,
-      "status": "unmatched"
+      "sports_player_id": 2548902,
+      "status": "verified",
+      "sports_name": "Subhi Abu Yunes",
+      "lineup_match_ids": [
+        16367253
+      ]
     }
   ],
   "evidence": {
