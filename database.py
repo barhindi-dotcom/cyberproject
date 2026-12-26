@@ -380,6 +380,20 @@ class Database:
             """, (fixture_id, sports_match_id, json.dumps(lineups, allow_nan=False),
                   json.dumps(incidents, allow_nan=False), time()))
 
+    def ai_upcoming_fixtures(self, season, aliases, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            refreshed = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id=1").fetchone()
+            if not refreshed:
+                return {"schedule_updated_at": None, "upcoming_fixtures": None}
+            rows = connection.execute("""
+                SELECT fixture_id, round_number, kickoff, home, away FROM scheduled_fixtures
+                WHERE season=? AND kickoff>? AND status='SCHEDULED' ORDER BY kickoff, fixture_id
+            """, (season, now)).fetchall()
+        fixtures = [{"fixture_id": fixture, "round": number, "kickoff": kickoff, "home": home, "away": away}
+                    for fixture, number, kickoff, home, away in rows
+                    if aliases.intersection((normalize_name(home), normalize_name(away)))]
+        return {"schedule_updated_at": refreshed[0], "upcoming_fixtures": fixtures[:3] if aliases else None}
+
     def scheduled_fixture_details(self, fixture_id, league_id):
         with closing(sqlite3.connect(self.path)) as connection:
             row = connection.execute("""

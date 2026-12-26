@@ -1,0 +1,48 @@
+"""Verified Fantasy XI context shared by the chat and recommendations."""
+
+from fantasy_team import FantasyTeam
+from match_scoring import CLEAN_SHEET_POINTS
+
+
+def game_rules():
+    return {
+        "game": "בוחרים שחקנים מליגת העל ומקבלים נקודות פנטזי לפי הביצועים שלהם במשחקים.",
+        "lineup": {
+            "size": FantasyTeam.TEAM_SIZE,
+            "starting_budget_millions": FantasyTeam.BUDGET_MILLIONS,
+            "max_players_per_club": FantasyTeam.MAX_PLAYERS_PER_CLUB,
+            "positions": {position: [minimum, maximum]
+                          for position, (minimum, maximum, _) in FantasyTeam.POSITION_LIMITS.items()},
+            "captain": "הקפטן חייב להיות בהרכב. הניקוד שלו מוכפל, כולל ניקוד שלילי.",
+        },
+        "scoring": {
+            "goal": 3, "assist": 2, "own_goal": -2, "yellow": -1, "red": -5,
+            "second_yellow": "הרחקה בצהוב שני מחושבת כאדום בלבד.",
+            "minutes": "משתמשים בשעון 0–90. 60–89 דקות מעניקות נקודה אחת, ו־90 דקות מעניקות שתי נקודות בסך הכול.",
+            "hat_trick": "שלוש נקודות פעם אחת למשחק על שלושה שערים או יותר.",
+            "clean_sheet": {"GK": CLEAN_SHEET_POINTS["Goalkeepers"], "DEF": CLEAN_SHEET_POINTS["Defenders"],
+                            "condition": "לפחות 60 דקות והקבוצה לא ספגה במשחק."},
+        },
+        "transfers": "ההרכב ננעל 24 שעות לפני תחילת המחזור. ההעברות נפתחות שעתיים אחרי סיומו. בהחלפה מתקבל מלוא מחיר המכירה העדכני.",
+        "pricing": "המחיר משתנה ב־0.1 מיליון לאחר שני מחזורים רצופים שעומדים בתנאי. קשר או חלוץ עולים מעל 7 נקודות בכל מחזור, ומגן או שוער עולים מעל 6. ניקוד של מינוס 5 או פחות בכל אחד משני המחזורים מוריד את המחיר. הניקוד לחישוב המחיר הוא לפני כפל קפטן.",
+        "data_policy": "ערך null מציין מידע חסר או נתון שממתין לאימות. אפס הוא ערך ידוע. אין להמציא נתונים חסרים.",
+    }
+
+
+def player_context(player_id, name, club, position, profile, schedule):
+    rounds = [{
+        "round": row["round"], "points": row["points"], "minutes": row["minutes"],
+        "participation": [{"fixture_id": game["fixture_id"], "role": game["role"]} for game in row["games"]],
+    } for row in profile["round_chart"]]
+    known_points = [row["points"] for row in rounds if row["points"] is not None]
+    return {
+        "player_id": player_id, "name": name, "club": club, "position": position, "season": profile["season"],
+        "price_millions": profile["price_millions"], "profile_status": profile["status"],
+        "statistics_updated_at": profile["updated_at"],
+        "recorded_season_points_before_captain": sum(known_points) if known_points else None,
+        "rounds_with_recorded_points": len(known_points),
+        "season_minutes": profile["statistics"].get("minutesPlayed"),
+        "season_minutes_matches_measured": profile.get("field_coverage", {}).get("minutesPlayed"),
+        "rounds": rounds,
+        **schedule,
+    }

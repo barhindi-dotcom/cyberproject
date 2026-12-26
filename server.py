@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
+from ai_context import game_rules, player_context
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI
@@ -94,7 +95,22 @@ class Server:
     def generate_ai_text(self, prompt):
         return self.gemini.generate(prompt, self.database.reserve_gemini_request)
 
-    def player_profile(self, player_id):
+    def ai_game_rules(self):
+        return game_rules()
+
+    def ai_player_context(self, player_id, now=None):
+        profile = self.player_profile(player_id, queue_refresh=False)
+        catalog = self.fantasy_team.catalog
+        _, club_id, position = catalog[player_id]
+        dynamic = self.database.catalog_players(self.season)
+        metadata = next(row for row in (*self._catalog_data["players"], *dynamic) if row["player_id"] == player_id)
+        team = TEAM_IDS.get(club_id)
+        aliases = {name for name, value in TEAM_NAMES.items() if team == value}
+        schedule = self.database.ai_upcoming_fixtures(self.season, aliases, time() if now is None else now)
+        return player_context(player_id, metadata.get("name_he") or metadata["name"], metadata["club"],
+                              position, profile, schedule)
+
+    def player_profile(self, player_id, *, queue_refresh=True):
         catalog = self.fantasy_team.catalog
         player = catalog.get(player_id)
         if player is None:
@@ -142,9 +158,9 @@ class Server:
                                                                 save_team_ids=TEAM_NAMES if goalkeeper else None, verified_saves=verified_saves,
                                                                 fixture_team_ids=TEAM_NAMES)
         disputes = {game['fixture_id'] for row in profile['round_chart'] for game in row['games'] if game['role'] == 'conflict'}
-        if disputes:
+        if queue_refresh and disputes:
             self.database.queue_score_verification(player_id, disputes, time())
-        if sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
+        if queue_refresh and sports_id is not None and (profile["status"] in ("pending", "partial", "history") or profile.get("field_coverage")):
             self.database.prioritize_profile_statistics(self.sports_api.SEASON_ID, sports_id, time())
         return profile
 
