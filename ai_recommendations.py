@@ -6,6 +6,40 @@ import re
 from gemini_api import GeminiError
 
 
+def recommendation_version(data):
+    # Repeated schedule polls with unchanged fixtures do not invalidate results.
+    return json.dumps({key: value for key, value in data.items() if key != "schedule_updated_at"},
+                      sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+class RecommendationSync:
+    BATCH_SIZE = 8
+
+    def __init__(self, database, season, collect, generate):
+        self.database = database
+        self.season = season
+        self.collect = collect
+        self.generate = generate
+
+    def step(self, player_ids, now):
+        saved = self.database.ai_recommendations(self.season)
+        pending = []
+        for data in self.collect(player_ids, now):
+            player = data["player_id"]
+            previous = saved.get(player)
+            version = recommendation_version(data)
+            if previous is None or previous["input_version"] != version:
+                pending.append((previous["generated_at"] if previous else -1, player, data, version))
+        batch = sorted(pending, key=lambda row: row[:2])[:self.BATCH_SIZE]
+        if not batch:
+            return 0
+        results = self.generate([row[2] for row in batch])
+        self.database.save_ai_recommendations(
+            self.season, [(player, version, results[player]) for _, player, _, version in batch], now
+        )
+        return len(batch)
+
+
 def recommendation_prompt(players):
     return (
         "הערך כל שחקן פנטזי לפי צפי נקודות בשלושת המחזורים הקרובים ביחס למחיר ולעמדה. "

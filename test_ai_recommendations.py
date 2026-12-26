@@ -1,10 +1,39 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
 
-from ai_recommendations import parse_recommendations
+from ai_recommendations import RecommendationSync, parse_recommendations
+from database import Database
 from gemini_api import GeminiError
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_refresh_persists_and_retries_changes_without_discarding_last_result(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "recommendations.sqlite3"
+            data = {"player_id": "p", "price_millions": 8, "upcoming_fixtures": ["a", "b"],
+                    "schedule_updated_at": 1, "latest_finished_fixture_round": 1}
+            answer = {"p": {"score": 8, "reason": "מחיר מתאים.", "low_confidence": False}}
+            generate = Mock(return_value=answer)
+            sync = RecommendationSync(Database(path), "season", lambda ids, now: [data], generate)
+            self.assertEqual(sync.step(["p"], 100), 1)
+            data["schedule_updated_at"] = 2
+            self.assertEqual(sync.step(["p"], 101), 0)
+            for now, change in enumerate((
+                {"price_millions": 8.1}, {"upcoming_fixtures": ["b"]}, {"latest_finished_fixture_round": 2}
+            ), 102):
+                data.update(change)
+                self.assertEqual(sync.step(["p"], now), 1)
+            data["price_millions"] = 9
+            generate.side_effect = GeminiError("Quota reached")
+            with self.assertRaises(GeminiError):
+                sync.step(["p"], 105)
+            saved = Database(path).ai_recommendations("season")["p"]
+            self.assertEqual((saved["score"], saved["generated_at"]), (8, 104))
+            generate.side_effect = None
+            self.assertEqual(sync.step(["p"], 106), 1)
+
     def test_valid_hebrew_recommendation(self):
         result = parse_recommendations('[{"player_id":"p","score":8,"reason":"מחיר נמוך ביחס לעמדה."}]', ["p"])
         self.assertEqual(result["p"]["score"], 8)

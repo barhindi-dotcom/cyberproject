@@ -1278,6 +1278,34 @@ class Database:
                 market["team"] = {"player_ids": json.loads(row[0]), "captain_id": row[1]} if row else None
             return market
 
+    def ai_recommendations(self, season):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            self._ensure_ai_recommendations(connection)
+            rows = connection.execute("""
+                SELECT player_id, input_version, generated_at, result FROM ai_recommendations WHERE season=?
+            """, (season,)).fetchall()
+        return {player: {**json.loads(result), "generated_at": timestamp, "input_version": version}
+                for player, version, timestamp, result in rows}
+
+    @staticmethod
+    def _ensure_ai_recommendations(connection):
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS ai_recommendations (
+                season TEXT NOT NULL, player_id TEXT NOT NULL, input_version TEXT NOT NULL,
+                generated_at REAL NOT NULL, result TEXT NOT NULL, PRIMARY KEY (season, player_id)
+            )
+        """)
+
+    def save_ai_recommendations(self, season, rows, now):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            self._ensure_ai_recommendations(connection)
+            connection.executemany("""
+                INSERT INTO ai_recommendations VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(season, player_id) DO UPDATE SET input_version=excluded.input_version,
+                    generated_at=excluded.generated_at, result=excluded.result
+                WHERE excluded.generated_at >= ai_recommendations.generated_at
+            """, [(season, player, version, now, json.dumps(result, ensure_ascii=False)) for player, version, result in rows])
+
     def reserve_gemini_request(self, now=None):
         """Limit this server to ten attempts in any 24 hours, across restarts."""
         now = time() if now is None else now

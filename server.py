@@ -11,10 +11,10 @@ from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from ai_context import game_rules, player_context
-from ai_recommendations import parse_recommendations, recommendation_prompt
+from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt, recommendation_version
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
-from gemini_api import GeminiAPI
+from gemini_api import GeminiAPI, GeminiError
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
@@ -113,10 +113,17 @@ class Server:
     def ai_player_recommendations(self, player_ids, now=None):
         if not 1 <= len(player_ids) <= 8 or len(set(player_ids)) != len(player_ids):
             raise ValueError("Choose between one and eight distinct players.")
+        return self._generate_recommendations(self._recommendation_inputs(player_ids, now))
+
+    def _recommendation_inputs(self, player_ids, now):
         catalog = self.fantasy_team.catalog
         market = self.database.market_state(None, catalog)["price_units"]
         with closing(sqlite3.connect(self.database.path)) as connection:
             kickoffs = dict(connection.execute("SELECT fixture_id, kickoff FROM scheduled_fixtures WHERE season=?", (self.season,)))
+            latest_round = connection.execute("""
+                SELECT MAX(round_number) FROM scheduled_fixtures
+                WHERE season=? AND status='FINISHED'
+            """, (self.season,)).fetchone()[0]
         inputs = []
         for player_id in player_ids:
             data = self.ai_player_context(player_id, now)
@@ -124,18 +131,41 @@ class Server:
             inputs.append({key: data[key] for key in ("player_id", "name", "club", "position", "price_millions",
                                                          "upcoming_fixtures", "schedule_updated_at")})
             inputs[-1]["recent_matches"] = appearances[-3:]
+            inputs[-1]["latest_finished_fixture_round"] = latest_round
             inputs[-1]["position_median_price_millions"] = median(
                 market.get(key, round(base * 10)) / 10 for key, (base, _, position) in catalog.items()
                 if position == data["position"]
             )
+        return inputs
+
+    def _generate_recommendations(self, inputs):
         answer = self.gemini.generate(recommendation_prompt(inputs), self.database.reserve_gemini_request, structured=True)
-        results = parse_recommendations(answer, player_ids)
+        results = parse_recommendations(answer, [data["player_id"] for data in inputs])
         for data in inputs:
             result = results[data["player_id"]]
             result["low_confidence"] = (len(data["recent_matches"]) < 3 or len(data["upcoming_fixtures"] or ()) < 3
                                         or any(row["points"] is None or row["minutes"] is None
                                                for row in data["recent_matches"]))
         return results
+
+    def saved_ai_recommendation(self, player_id, now=None):
+        record = self.database.ai_recommendations(self.season).get(player_id)
+        if record is None:
+            return None
+        current = self._recommendation_inputs([player_id], now)[0]
+        return {
+            **{key: value for key, value in record.items() if key != "input_version"},
+            "stale": record["input_version"] != recommendation_version(current),
+        }
+
+    def _recommendation_loop(self):
+        sync = RecommendationSync(self.database, self.season, self._recommendation_inputs, self._generate_recommendations)
+        while True:
+            try:
+                sync.step(self.fantasy_team.catalog, time())
+            except (GeminiError, sqlite3.Error, ValueError, KeyError) as error:
+                print(f"Gemini recommendation refresh deferred ({type(error).__name__}).", flush=True)
+            sleep(300)
 
     def ai_player_context(self, player_id, now=None):
         profile = self.player_profile(player_id, queue_refresh=False)
@@ -600,6 +630,7 @@ class Server:
             Thread(target=self._schedule_loop, daemon=True).start()
             Thread(target=self._score_loop, daemon=True).start()
             Thread(target=self._statistics_loop, daemon=True).start()
+            Thread(target=self._recommendation_loop, daemon=True).start()
 
             while True:
                 connection, address = listener.accept()
