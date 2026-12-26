@@ -7,7 +7,7 @@ from unittest.mock import Mock
 from client import Client
 from gemini_api import GeminiError
 from server import Server
-from scout_chat import scout_prompt
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
 
 
 class ScoutIntegrationTests(unittest.TestCase):
@@ -38,7 +38,19 @@ class ScoutIntegrationTests(unittest.TestCase):
         self.assertEqual(context["players"], [])
         self.assertIsNone(context["saved_squad"])
         self.assertEqual(context["rules"]["lineup"]["starting_budget_millions"], 120)
-        self.assertEqual(reserve, server.database.reserve_gemini_request)
+        self.assertTrue(reserve())
+
+        def generate_after_reserving(_prompt, reserve_request):
+            reserve_request()
+            return "תשובה"
+
+        server.gemini.generate.side_effect = generate_after_reserving
+        server.database.reserve_gemini_request = Mock()
+        for message in (ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE):
+            server.database.reserve_gemini_request.side_effect = ValueError(message)
+            response = client.scout_chat("מה התקציב?", [])
+            self.assertFalse(response["ok"])
+            self.assertEqual(response["error"], message)
 
         server.gemini.generate.side_effect = GeminiError("Gemini quota or rate limit reached.")
         self.assertFalse(client.scout_chat("מה תקנון המשחק?", [])["ok"])

@@ -6,7 +6,7 @@ import customtkinter as ctk
 
 from hebrew_ui import Button, Entry, Label
 
-from scout_chat import QUICK_QUESTIONS, WELCOME
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, QUICK_QUESTIONS, SHARED_DAILY_LIMIT_MESSAGE, WELCOME
 
 
 class ScoutPanel(ctk.CTkFrame):
@@ -76,7 +76,8 @@ class ScoutPanel(ctk.CTkFrame):
             self.history = self.history[-4:]
         else:
             error = response.get("error", "").lower()
-            answer = ("מכסת הצ׳אט או קצב הבקשות הגיעו למגבלה. אפשר לנסות שוב מאוחר יותר."
+            answer = (error if error in (ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE)
+                      else "מכסת הצ׳אט או קצב הבקשות הגיעו למגבלה. אפשר לנסות שוב מאוחר יותר."
                       if "quota" in error or "budget" in error or "rate limit" in error
                       else "לא הצלחתי לקבל תשובה כרגע. אפשר לנסות שוב.")
         self.pending = None

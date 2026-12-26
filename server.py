@@ -105,8 +105,8 @@ class Server:
                 return player["sports_player_id"]
         return None
 
-    def generate_ai_text(self, prompt):
-        return self.gemini.generate(prompt, self.database.reserve_gemini_request)
+    def generate_ai_text(self, prompt, user_id):
+        return self.gemini.generate(prompt, lambda: self.database.reserve_gemini_request(user_id))
 
     def ai_game_rules(self):
         return game_rules()
@@ -137,7 +137,8 @@ class Server:
         squad = {"player_ids": market["team"]["player_ids"], "captain_id": market["team"]["captain_id"],
                  "cash_millions": market["cash_units"] / 10} if market["team"] else None
         try:
-            return self.generate_ai_text(scout_prompt(question, history, self.ai_game_rules(), squad, players, stored))
+            return self.generate_ai_text(
+                scout_prompt(question, history, self.ai_game_rules(), squad, players, stored), user_id)
         except GeminiError as error:
             raise ValueError(str(error)) from None
 

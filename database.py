@@ -13,6 +13,7 @@ from time import time
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
 from player_identity import normalize_name, verified_lineup_pairs
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 
 
 def hash_password(password_bytes, salt):
@@ -1315,18 +1316,33 @@ class Database:
                 WHERE season=? AND player_id=? AND input_version=?
             """, [(json.dumps(stale), season, player, version) for player, version, stale in rows])
 
-    def reserve_gemini_request(self, now=None):
-        """Limit chat to ten attempts in any 24 hours, across restarts."""
+    def reserve_gemini_request(self, user_id, now=None):
+        """Reserve one chat attempt for the server's local calendar day."""
         now = time() if now is None else now
+        day = datetime.fromtimestamp(now).date().isoformat()
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
-            connection.execute("CREATE TABLE IF NOT EXISTS gemini_chat_requests (attempted_at REAL NOT NULL)")
-            connection.execute("DELETE FROM gemini_chat_requests WHERE attempted_at <= ?", (now - 86400,))
-            if connection.execute("SELECT COUNT(*) FROM gemini_chat_requests").fetchone()[0] >= 10:
+            connection.execute("""CREATE TABLE IF NOT EXISTS scout_chat_daily_usage (
+                day TEXT NOT NULL, user_id INTEGER NOT NULL, attempts INTEGER NOT NULL,
+                last_attempt_at REAL NOT NULL, PRIMARY KEY (day, user_id))""")
+            total = connection.execute(
+                "SELECT COALESCE(SUM(attempts), 0) FROM scout_chat_daily_usage WHERE day = ?", (day,)
+            ).fetchone()[0]
+            if total >= 440:
+                raise ValueError(SHARED_DAILY_LIMIT_MESSAGE)
+            account = connection.execute(
+                "SELECT attempts, last_attempt_at FROM scout_chat_daily_usage WHERE day = ? AND user_id = ?",
+                (day, user_id),
+            ).fetchone()
+            if account and account[0] >= 20:
+                raise ValueError(ACCOUNT_DAILY_LIMIT_MESSAGE)
+            if account and account[1] > now - 15:
                 return False
-            if connection.execute("SELECT 1 FROM gemini_chat_requests WHERE attempted_at > ?", (now - 15,)).fetchone():
-                return False
-            connection.execute("INSERT INTO gemini_chat_requests VALUES (?)", (now,))
+            connection.execute("""
+                INSERT INTO scout_chat_daily_usage VALUES (?, ?, 1, ?)
+                ON CONFLICT(day, user_id) DO UPDATE SET
+                    attempts = attempts + 1, last_attempt_at = excluded.last_attempt_at
+            """, (day, user_id, now))
             return True
 
     def reserve_gemini_background_request(self, now=None):

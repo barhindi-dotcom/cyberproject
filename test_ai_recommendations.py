@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
@@ -6,6 +7,7 @@ from unittest.mock import Mock
 from ai_recommendations import RecommendationSync, parse_recommendations
 from database import Database
 from gemini_api import GeminiError
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 
 
 class AIRecommendationTests(unittest.TestCase):
@@ -13,13 +15,27 @@ class AIRecommendationTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "quota.sqlite3"
             db = Database(path)
-            for index in range(10):
-                self.assertTrue(db.reserve_gemini_request(100 + 15 * index))
-            self.assertFalse(db.reserve_gemini_request(300))
+            start = datetime(2025, 1, 1, 12).timestamp()
             for index in range(12):
-                self.assertTrue(db.reserve_gemini_background_request(300 + 15 * index))
-                self.assertFalse(Database(path).reserve_gemini_background_request(301 + 15 * index))
-            self.assertFalse(db.reserve_gemini_request(500))
+                self.assertTrue(db.reserve_gemini_background_request(start + 15 * index))
+                self.assertFalse(Database(path).reserve_gemini_background_request(start + 1 + 15 * index))
+            for index in range(20):
+                self.assertTrue(db.reserve_gemini_request(1, start + 15 * index))
+            with self.assertRaisesRegex(ValueError, ACCOUNT_DAILY_LIMIT_MESSAGE):
+                Database(path).reserve_gemini_request(1, start + 300)
+            self.assertTrue(db.reserve_gemini_request(2, start + 300))
+
+    def test_shared_chat_quota_resets_at_local_midnight(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "quota.sqlite3"
+            db = Database(path)
+            midnight = datetime(2025, 1, 2).timestamp()
+            for user_id in range(1, 23):
+                for index in range(20):
+                    self.assertTrue(db.reserve_gemini_request(user_id, midnight - 286 + 15 * index))
+            with self.assertRaisesRegex(ValueError, SHARED_DAILY_LIMIT_MESSAGE):
+                Database(path).reserve_gemini_request(23, midnight - 1)
+            self.assertTrue(db.reserve_gemini_request(1, midnight))
 
     def test_refresh_persists_and_retries_changes_without_discarding_last_result(self):
         with TemporaryDirectory() as folder:

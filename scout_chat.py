@@ -3,6 +3,9 @@
 import json
 import re
 
+ACCOUNT_DAILY_LIMIT_MESSAGE = "הגעת למכסה היום. נסה שוב מחר"
+SHARED_DAILY_LIMIT_MESSAGE = "הגעתי למגבלה היומית תנסה שוב מחר"
+
 
 WELCOME = ("היי, אני הסקאוטר — העוזר האישי שלך ב-FootballXI / Fantasy XI. "
            "אפשר לשאול אותי כל שאלה על האפליקציה, נתונים על שחקנים, בניית הרכב בתקציב או ניתוח הקבוצה שלך.\n\n"
