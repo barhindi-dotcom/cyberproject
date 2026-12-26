@@ -37,13 +37,14 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exponent", type=float, default=1.15)
+    parser.add_argument("--database", type=Path, default=Path(__file__).with_name("fantasy.sqlite3"))
     parser.add_argument("--write", action="store_true", help="Apply the computed prices to players.json.")
     args = parser.parse_args()
     path = Path(__file__).with_name("players.json")
     catalog = json.loads(path.read_text(encoding="utf-8"))
     with TemporaryDirectory() as folder:
         backup = Path(folder) / "pricing.sqlite3"
-        source = path.with_name("fantasy.sqlite3").resolve().as_uri() + "?mode=ro"
+        source = args.database.resolve().as_uri() + "?mode=ro"
         with closing(sqlite3.connect(source, uri=True)) as original, closing(sqlite3.connect(backup)) as snapshot:
             original.backup(snapshot)
         server = Server(database_path=backup)

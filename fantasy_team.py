@@ -4,7 +4,7 @@ from pathlib import Path
 
 class FantasyTeam:
     TEAM_SIZE = 11
-    BUDGET_MILLIONS = 100
+    BUDGET_MILLIONS = 120
     MAX_PLAYER_PRICE_MILLIONS = 20
     MAX_PLAYERS_PER_CLUB = 2
     POSITION_LIMITS = {
@@ -82,5 +82,5 @@ class FantasyTeam:
                 raise ValueError(f"Choose {limit} {name}. Your team has {count}.")
 
         if check_budget and total > self.BUDGET_MILLIONS:
-            raise ValueError(f"The team costs {total} million. The budget is 100 million.")
+            raise ValueError(f"The team costs {total} million. The budget is {self.BUDGET_MILLIONS} million.")
         return total

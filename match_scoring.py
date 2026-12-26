@@ -18,6 +18,8 @@ def score_match(details, lineups, substitutions, cards, events):
     intervals = {}
     minutes, appeared = reconstruct_participation(lineups, substitutions, cards, intervals=intervals)
     starters = {row['playerId'] for side in ('home', 'away') for row in lineups[side]['startingLineups']}
+    positions = {row["playerId"]: row.get("playerPosition") for side in ("home", "away")
+                 for group in ("startingLineups", "substitutes") for row in lineups[side][group]}
     sides = ("home", "away")
     player_ids = {
         (side, str(row["playerKey"])): row["playerId"]
@@ -108,6 +110,9 @@ def score_match(details, lineups, substitutions, cards, events):
         clean_sheet_bonus = clean_sheet_points.get(player, 0)
         totals[player] = {
             "team_side": team_sides[player],
+            "team_score": goals_per_side[team_sides[player]],
+            "opponent_score": goals_per_side["away" if team_sides[player] == "home" else "home"],
+            "position": {"Goalkeepers": "GK", "Defenders": "DEF", "Midfielders": "MID", "Forwards": "FWD"}.get(positions[player]),
             "minutes": played,
             "appeared": player in appeared,
             "role": "starter" if player in starters else "substitute" if player in appeared else "bench",

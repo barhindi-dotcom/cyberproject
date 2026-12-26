@@ -1,7 +1,7 @@
 """Verified Fantasy XI context shared by the chat and recommendations."""
 
 from fantasy_team import FantasyTeam
-from match_scoring import CLEAN_SHEET_POINTS
+from scoring_rules import ASSIST_POINTS, CLEAN_SHEET, GOAL_POINTS
 
 
 def game_rules():
@@ -16,12 +16,16 @@ def game_rules():
             "captain": "הקפטן חייב להיות בהרכב. הניקוד שלו מוכפל, כולל ניקוד שלילי.",
         },
         "scoring": {
-            "goal": 3, "assist": 2, "own_goal": -2, "yellow": -1, "red": -5,
+            "goal": GOAL_POINTS, "assist": ASSIST_POINTS, "own_goal": -2, "yellow": -1, "red": -5,
             "second_yellow": "הרחקה בצהוב שני מחושבת כאדום בלבד.",
             "minutes": "משתמשים בשעון 0–90. 60–89 דקות מעניקות נקודה אחת, ו־90 דקות מעניקות שתי נקודות בסך הכול.",
             "hat_trick": "שלוש נקודות פעם אחת למשחק על שלושה שערים או יותר.",
-            "clean_sheet": {"GK": CLEAN_SHEET_POINTS["Goalkeepers"], "DEF": CLEAN_SHEET_POINTS["Defenders"],
-                            "condition": "לפחות 60 דקות והקבוצה לא ספגה במשחק."},
+            "clean_sheet": {**CLEAN_SHEET, "condition": "לפחות 60 דקות והקבוצה לא ספגה במשחק."},
+            "goalkeeper_saves": "נקודה לכל שלוש הצלות.",
+            "penalty_won": "שתי נקודות גם אם השחקן שסחט את הפנדל כבש אותו.",
+            "win": "נקודה לניצחון הקבוצה אחרי לפחות 60 דקות משחק.",
+            "rating": "אחרי לפחות 45 דקות: ציון מתחת ל־6 מוריד 2 נקודות; 7 עד פחות מ־8 מוסיף 1; 8 עד פחות מ־9 מוסיף 2; 9 ומעלה מוסיף 3.",
+            "conceded": "מגן ושוער מאבדים 1, 2 או 3 נקודות על 2, 3 או לפחות 4 ספיגות בזמן ששיחקו.",
         },
         "transfers": "ההרכב ננעל 24 שעות לפני תחילת המחזור. ההעברות נפתחות שעתיים אחרי סיומו. בהחלפה מתקבל מלוא מחיר המכירה העדכני.",
         "pricing": "המחיר משתנה ב־0.1 מיליון לאחר שני מחזורים רצופים שעומדים בתנאי. קשר או חלוץ עולים מעל 7 נקודות בכל מחזור, ומגן או שוער עולים מעל 6. ניקוד של מינוס 5 או פחות בכל אחד משני המחזורים מוריד את המחיר. הניקוד לחישוב המחיר הוא לפני כפל קפטן.",

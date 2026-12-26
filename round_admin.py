@@ -8,6 +8,7 @@ from database import Database
 from football_api import FootballAPI, FootballAPIError
 from sports_api_pro import SportsAPIPro, SportsAPIProError
 from sports_fixture_fallback import SportsFixtureFallback
+from season_scoring import SeasonScoring
 from player_identity import verified_lineup_pairs
 
 
@@ -104,6 +105,7 @@ def main():
     args = parser.parse_args()
 
     database = Database()
+    database.scoring = SeasonScoring()
     if args.action == "history":
         print(json.dumps(database.fixture_score_history(args.fixture_id), ensure_ascii=False, indent=2))
         return

@@ -30,7 +30,7 @@ class SquadDraft:
         self.players = {player["player_id"]: dict(player) for player in players}
         self.market_statistics = {}
         self.base_prices = {key: round(row["price_millions"] * 10) for key, row in self.players.items()}
-        self.budget_units = 1000
+        self.budget_units = FantasyTeam.BUDGET_MILLIONS * 10
         self.formation = "4-4-2"
         self.player_ids = []
         self.captain_id = None

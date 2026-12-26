@@ -17,7 +17,7 @@ class SquadDraftTests(unittest.TestCase):
                 remaining[position] -= 1
                 clubs[club] += 1
         self.assertEqual(len(draft.player_ids), 11)
-        expected_remaining = 100 - sum(draft.players[player]["price_millions"] for player in draft.player_ids)
+        expected_remaining = 120 - sum(draft.players[player]["price_millions"] for player in draft.player_ids)
         self.assertEqual(draft.remaining, expected_remaining)
         captain = draft.player_ids[0]
         draft.set_captain(captain)
@@ -38,18 +38,18 @@ class SquadDraftTests(unittest.TestCase):
         players = [
             {"player_id": str(i), "position": "DEF" if i < 3 else "MID",
              "club_id": "club" if i < 3 else f"club{i}", "price_millions": 20}
-            for i in range(7)
+            for i in range(8)
         ]
         draft = SquadDraft(players)
         draft.add("0")
         draft.add("1")
         with self.assertRaises(ValueError):
             draft.add("2")
-        for key in ("3", "4", "5"):
+        for key in ("3", "4", "5", "6"):
             draft.add(key)
         self.assertEqual(draft.remaining, 0)
         with self.assertRaises(ValueError):
-            draft.add("6")
+            draft.add("7")
 
     def test_replacement_uses_sale_price_and_is_atomic(self):
         players = [
@@ -57,12 +57,12 @@ class SquadDraftTests(unittest.TestCase):
             {"player_id": "new", "position": "GK", "club_id": "b", "price_millions": 18},
             {"player_id": "wrong", "position": "DEF", "club_id": "c", "price_millions": 5},
         ] + [
-            {"player_id": str(i), "position": "MID", "club_id": str(i), "price_millions": 20}
-            for i in range(4)
+            {"player_id": str(i), "position": "MID" if i < 4 else "DEF", "club_id": str(i), "price_millions": 20}
+            for i in range(5)
         ]
         draft = SquadDraft(players)
         draft.add("old")
-        for i in range(4):
+        for i in range(5):
             draft.add(str(i))
         draft.set_captain("old")
         self.assertEqual(draft.remaining, 0)

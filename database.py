@@ -35,6 +35,7 @@ class Database:
 
     def __init__(self, path=None):
         self.path = Path(__file__).with_name("fantasy.sqlite3") if path is None else path
+        self.scoring = None
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -430,6 +431,14 @@ class Database:
             connection.execute("DELETE FROM player_match_statistics WHERE season_id = ? AND match_id = ?",
                                (season_id, match_id))
             connection.executemany("INSERT INTO player_match_statistics VALUES (?, ?, ?, ?, ?)", rows)
+            if self.scoring and season_id == self.scoring.season_id:
+                connection.execute("""
+                    UPDATE fixture_score_reviews SET checked_at=0 WHERE fixture_id IN (
+                        SELECT fixture_id FROM sports_fixture_fallback WHERE sports_match_id=?
+                        UNION
+                        SELECT goal_fixture_id FROM goal_historical_match_statistics WHERE season_id=? AND match_id=?
+                    )
+                """, (match_id, season_id, match_id))
 
     def save_goal_historical_match_statistics(self, season_id, match_id, goal_fixture_id, player_details):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -627,6 +636,8 @@ class Database:
 
     def save_profile_scores(self, fixture_id, details, *, verification=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
+            if self.scoring:
+                details = self.scoring.apply(connection, fixture_id, details)
             connection.execute("BEGIN IMMEDIATE")
             previous = connection.execute("SELECT details FROM profile_fixture_scores WHERE fixture_id=?", (fixture_id,)).fetchone()
             old = json.loads(previous[0]) if previous else None
@@ -1234,7 +1245,7 @@ class Database:
         row = connection.execute("SELECT player_ids FROM user_teams WHERE user_id = ?", (user_id,)).fetchone()
         owned = set(json.loads(row[0])) if row else set()
         wallet = connection.execute("SELECT cash_units FROM team_wallets WHERE user_id = ?", (user_id,)).fetchone()
-        cash = wallet[0] if wallet else 1000 - sum(base.get(key, 0) for key in owned)
+        cash = wallet[0] if wallet else FantasyTeam.BUDGET_MILLIONS * 10 - sum(base.get(key, 0) for key in owned)
         return prices, owned, cash
 
     def rebase_opening_prices(self, catalog, legacy_prices, model):
@@ -1490,6 +1501,12 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
+            if self.scoring and player_details:
+                original_ids = player_details.keys()
+                player_details = self.scoring.apply(connection, fixture_id, player_details)
+                player_points = {player: value for player, value in player_points.items() if player not in original_ids}
+                player_points.update({player: row["total_points"] for player, row in player_details.items()
+                                      if "total_points" in row})
             if connection.execute(
                 "SELECT 1 FROM scoring_rounds WHERE season = ? AND round_number = ?",
                 (season, round_number),

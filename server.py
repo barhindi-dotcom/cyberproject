@@ -4,6 +4,7 @@ import secrets
 import socket
 import sqlite3
 import ssl
+from contextlib import closing
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
@@ -25,6 +26,7 @@ from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
 from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
 from catalog_sync import CatalogSync, STARTING_PRICES
+from season_scoring import SeasonScoring
 
 
 class Server:
@@ -50,6 +52,12 @@ class Server:
         self.goalkeeper_corrections = json.loads(Path(__file__).with_name('historical_goalkeeper_corrections.json').read_text(encoding='utf-8'))
         evidence = json.loads(Path(__file__).with_name("verified_chart_identities.json").read_text(encoding="utf-8"))
         self.chart_evidence = evidence if evidence["season"] == self.season else {}
+        self.database.scoring = SeasonScoring()
+        with closing(sqlite3.connect(self.database.path)) as connection:
+            for key in ("official_scores", "verified_scores"):
+                if key in self.chart_evidence:
+                    self.chart_evidence[key] = {fixture: self.database.scoring.apply(connection, fixture, scores)
+                                                for fixture, scores in self.chart_evidence[key].items()}
         self.database.clear_official_score_verifications(self.chart_evidence.get("official_scores", {}))
         self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
         if catalog.get("initial_price_model"):
@@ -374,8 +382,8 @@ class Server:
             return {"ok": True, "total_millions": total, **market}
         market = self.database.market_state(None, self.fantasy_team.catalog)
         total_units = sum(market["price_units"].get(key, self.fantasy_team.catalog[key][0] * 10) for key in player_ids)
-        if total_units > 1000:
-            raise ValueError("The team exceeds the 100 million starting budget.")
+        if total_units > FantasyTeam.BUDGET_MILLIONS * 10:
+            raise ValueError(f"The team exceeds the {FantasyTeam.BUDGET_MILLIONS} million starting budget.")
         return {"ok": True, "total_millions": total_units / 10}
 
     def _reply(self, request, source_ip=None):
