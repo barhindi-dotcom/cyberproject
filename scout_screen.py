@@ -1,5 +1,7 @@
 """Floating in-game Scout conversation."""
 
+import re
+
 import customtkinter as ctk
 
 from scout_chat import QUICK_QUESTIONS, WELCOME
@@ -7,7 +9,8 @@ from scout_chat import QUICK_QUESTIONS, WELCOME
 
 class ScoutPanel(ctk.CTkFrame):
     def __init__(self, parent, send):
-        super().__init__(parent, width=390, fg_color="#132538", border_color=parent.ACCENT, border_width=2, corner_radius=18)
+        super().__init__(parent, width=440, fg_color="#132538", border_color=parent.ACCENT, border_width=2, corner_radius=18)
+        self.pack_propagate(False)
         self.send = send
         self.history = []
         self.pending = None
@@ -17,7 +20,8 @@ class ScoutPanel(ctk.CTkFrame):
         ctk.CTkButton(header, text="×", width=34, command=self.place_forget, fg_color="transparent").pack(side="left", padx=8)
         self.messages = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.messages.pack(fill="both", expand=True, padx=5, pady=4)
-        self.bubble(WELCOME, False)
+        self.messages.bind("<Configure>", self._resize_bubbles, add="+")
+        self.bubble(WELCOME, False, scroll=False)
         for label, question in QUICK_QUESTIONS:
             ctk.CTkButton(self.messages, text=label, anchor="e", fg_color="#223E55",
                           command=lambda q=question: self.submit(q)).pack(fill="x", padx=8, pady=3)
@@ -29,13 +33,26 @@ class ScoutPanel(ctk.CTkFrame):
         ctk.CTkButton(footer, text="שלח", width=58, height=36, fg_color=parent.ACCENT, text_color="#0D1927",
                       command=lambda: self.submit(self.entry.get())).pack(side="left")
 
-    def bubble(self, text, user):
-        label = ctk.CTkLabel(self.messages, text=text, wraplength=315, corner_radius=12, justify="right",
+    def _bubble_width(self):
+        return max(120, self.messages.winfo_width() / self._get_widget_scaling() - 42)
+
+    def _resize_bubbles(self, _event):
+        width = self._bubble_width()
+        for child in self.messages.winfo_children():
+            if isinstance(child, ctk.CTkLabel):
+                child.configure(wraplength=width)
+
+    def bubble(self, text, user, *, scroll=True):
+        if not user:
+            text = re.sub(r"(?m)^\s*#{1,6} +", "", text).replace("**", "").replace("__", "")
+        text = "\n".join("\u200f" + line if line else "" for line in text.split("\n"))
+        label = ctk.CTkLabel(self.messages, text=text, wraplength=self._bubble_width(), corner_radius=12, justify="right",
                              padx=11, pady=7, fg_color="#DFEF45" if user else "#203A51",
                              text_color="#101626" if user else "#F7F2E4", font=("Segoe UI", 14))
         label.pack(anchor="e" if user else "w", padx=8, pady=4)
-        self.messages.update_idletasks()
-        self.messages._parent_canvas.yview_moveto(1)
+        if scroll:
+            self.messages.update_idletasks()
+            self.messages._parent_canvas.yview_moveto(1)
         return label
 
     def submit(self, question):
