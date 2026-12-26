@@ -9,6 +9,18 @@ from gemini_api import GeminiError
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_background_attempts_do_not_consume_chat_quota(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "quota.sqlite3"
+            db = Database(path)
+            for index in range(10):
+                self.assertTrue(db.reserve_gemini_request(100 + 15 * index))
+            self.assertFalse(db.reserve_gemini_request(300))
+            for index in range(12):
+                self.assertTrue(db.reserve_gemini_background_request(300 + 15 * index))
+                self.assertFalse(Database(path).reserve_gemini_background_request(301 + 15 * index))
+            self.assertFalse(db.reserve_gemini_request(500))
+
     def test_refresh_persists_and_retries_changes_without_discarding_last_result(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "recommendations.sqlite3"

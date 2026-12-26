@@ -10,6 +10,12 @@ class GeminiError(RuntimeError):
     pass
 
 
+class GeminiRateLimit(GeminiError):
+    def __init__(self, retry_after=None):
+        super().__init__("Gemini quota or rate limit reached.")
+        self.retry_after = retry_after
+
+
 class GeminiAPI:
     MODEL = "gemini-3.1-flash-lite"
     CREDENTIAL_SERVICE = "Fantasy XI Gemini"
@@ -48,9 +54,10 @@ class GeminiAPI:
             answer = "".join(part.get("text", "") for part in parts if not part.get("thought")).strip()
         except HTTPError as error:
             code = error.code
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
             error.close()
             if code == 429:
-                raise GeminiError("Gemini quota or rate limit reached.") from None
+                raise GeminiRateLimit(int(retry_after) if retry_after.isdecimal() else None) from None
             raise GeminiError(f"Gemini returned HTTP {code}.") from None
         except (URLError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
             raise GeminiError("Gemini did not return a readable response.") from None

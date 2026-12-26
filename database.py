@@ -1307,18 +1307,31 @@ class Database:
             """, [(season, player, version, now, json.dumps(result, ensure_ascii=False)) for player, version, result in rows])
 
     def reserve_gemini_request(self, now=None):
-        """Limit this server to ten attempts in any 24 hours, across restarts."""
+        """Limit chat to ten attempts in any 24 hours, across restarts."""
         now = time() if now is None else now
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
-            connection.execute("CREATE TABLE IF NOT EXISTS gemini_requests (attempted_at REAL NOT NULL)")
-            connection.execute("DELETE FROM gemini_requests WHERE attempted_at <= ?", (now - 86400,))
-            if connection.execute("SELECT COUNT(*) FROM gemini_requests").fetchone()[0] >= 10:
+            connection.execute("CREATE TABLE IF NOT EXISTS gemini_chat_requests (attempted_at REAL NOT NULL)")
+            connection.execute("DELETE FROM gemini_chat_requests WHERE attempted_at <= ?", (now - 86400,))
+            if connection.execute("SELECT COUNT(*) FROM gemini_chat_requests").fetchone()[0] >= 10:
                 return False
-            if connection.execute("SELECT 1 FROM gemini_requests WHERE attempted_at > ?", (now - 15,)).fetchone():
+            if connection.execute("SELECT 1 FROM gemini_chat_requests WHERE attempted_at > ?", (now - 15,)).fetchone():
                 return False
-            connection.execute("INSERT INTO gemini_requests VALUES (?)", (now,))
+            connection.execute("INSERT INTO gemini_chat_requests VALUES (?)", (now,))
             return True
+
+    def reserve_gemini_background_request(self, now=None):
+        """Space recommendation requests without charging them to chat."""
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("""CREATE TABLE IF NOT EXISTS gemini_background_budget (
+                id INTEGER PRIMARY KEY CHECK(id=1), next_attempt_at REAL NOT NULL)""")
+            return bool(connection.execute("""
+                INSERT INTO gemini_background_budget VALUES (1, ?)
+                ON CONFLICT(id) DO UPDATE SET next_attempt_at=excluded.next_attempt_at
+                WHERE gemini_background_budget.next_attempt_at <= ?
+            """, (now + 15, now)).rowcount)
 
     def market_statistics(self, season, season_id, player_ids, official_scores):
         """Aggregate season points and ownership across currently saved lineups."""

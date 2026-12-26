@@ -14,7 +14,7 @@ from ai_context import game_rules, player_context
 from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt, recommendation_version
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
-from gemini_api import GeminiAPI, GeminiError
+from gemini_api import GeminiAPI, GeminiError, GeminiRateLimit
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
@@ -139,7 +139,8 @@ class Server:
         return inputs
 
     def _generate_recommendations(self, inputs):
-        answer = self.gemini.generate(recommendation_prompt(inputs), self.database.reserve_gemini_request, structured=True)
+        answer = self.gemini.generate(recommendation_prompt(inputs), self.database.reserve_gemini_background_request,
+                                      structured=True)
         results = parse_recommendations(answer, [data["player_id"] for data in inputs])
         for data in inputs:
             result = results[data["player_id"]]
@@ -168,10 +169,15 @@ class Server:
         sync = RecommendationSync(self.database, self.season, self._recommendation_inputs, self._generate_recommendations)
         while True:
             try:
-                sync.step(self.fantasy_team.catalog, time())
+                count = sync.step(self.fantasy_team.catalog, time())
+                delay = 15 if count else 120
+            except GeminiRateLimit as error:
+                delay = max(60, error.retry_after if error.retry_after is not None else 3600)
+                print("Gemini paused recommendation refresh due to the provider quota.", flush=True)
             except (GeminiError, sqlite3.Error, ValueError, KeyError) as error:
+                delay = 120
                 print(f"Gemini recommendation refresh deferred ({type(error).__name__}).", flush=True)
-            sleep(300)
+            sleep(delay)
 
     def ai_player_context(self, player_id, now=None):
         profile = self.player_profile(player_id, queue_refresh=False)
