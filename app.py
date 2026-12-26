@@ -13,7 +13,7 @@ from squad_screen import SquadScreen
 from league_screen import LeagueScreen
 from results_screen import ResultsScreen
 from player_profile_screen import PlayerProfileDialog
-from scout_screen import ScoutPanel
+from scout_screen import ScoutPanel, scout_avatar
 
 
 class App(ctk.CTk):
@@ -310,8 +310,9 @@ class App(ctk.CTk):
         self._page = "home"
         if self.scout_button is None:
             self.scout_button = Button(
-                self, text="💬", width=54, height=54, corner_radius=27, fg_color=self.ACCENT,
-                text_color=self.BACKGROUND, hover_color="#CBDD35", font=("Segoe UI", 20), command=self._toggle_scout,
+                self, text="", image=scout_avatar(49), width=61, height=61, corner_radius=15,
+                fg_color="#171A3B", border_width=2, border_color=self.ACCENT,
+                hover_color="#344359", command=self._toggle_scout,
             )
             self.scout_button.place(relx=1, rely=1, x=-16, y=-16, anchor="se")
         self._raise_scout()
@@ -328,7 +329,7 @@ class App(ctk.CTk):
         if self.scout.winfo_manager():
             self.scout.place_forget()
         else:
-            self.scout.place(relx=1, rely=1, x=-16, y=-78, anchor="se", relheight=.73)
+            self.scout.place(relx=1, rely=1, x=-16, y=-86, anchor="se", relheight=.73)
             self.scout.lift()
             self.scout_button.lift()
 

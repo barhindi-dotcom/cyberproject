@@ -1,6 +1,7 @@
 """Hebrew player-profile dialog in the Fantasy XI desktop interface."""
 
 from datetime import datetime
+from math import sqrt
 import tkinter as tk
 
 import customtkinter as ctk
@@ -19,6 +20,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
     ACID = "#DFEF45"
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
+    HEADER = "#101F2F"
+    METER_COLORS = ((232, 51, 38), (255, 111, 24), (238, 185, 14), (172, 196, 16), (12, 93, 67))
     POSITIONS = {"GK": "שוער", "DEF": "מגן", "MID": "קשר", "FWD": "חלוץ"}
 
     def __init__(self, parent, player, close, refresh, actions=()):
@@ -34,10 +37,10 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(2, weight=1)
 
-        header = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
+        header = ctk.CTkFrame(self, fg_color=self.HEADER, corner_radius=14, border_width=1, border_color=self.LINE)
         header.grid(row=0, column=0, sticky="ew", padx=16, pady=(16, 10))
         header.grid_columnconfigure(1, weight=1)
-        price = ctk.CTkFrame(header, fg_color=self.INK, corner_radius=0)
+        price = ctk.CTkFrame(header, fg_color="#0B1420", corner_radius=12, border_width=1, border_color=self.LINE)
         price.grid(row=0, column=0, rowspan=2, padx=16, pady=14, sticky="ns")
         self.label(price, "מחיר פנטזי", 12, self.MUTED).pack(padx=18, pady=(9, 0))
         self.price_label = self.label(price, f"{player['price_millions']:g}M", 30, self.ACID, True)
@@ -45,9 +48,17 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.label(header, player_name(player), 31, bold=True, anchor="e").grid(row=0, column=1, sticky="ew", padx=18, pady=(15, 0))
         detail = f"{player_club(player)}  ·  {self.POSITIONS.get(player['position'], player['position'])}"
         self.label(header, detail, 15, self.MUTED, anchor="e").grid(row=1, column=1, sticky="ew", padx=18, pady=(0, 15))
-        self.recommendation = self.label(header, recommendation_text(None), 14, self.ACID, anchor="e",
-                                         wraplength=450, justify="right")
-        self.recommendation.grid(row=2, column=1, sticky="ew", padx=18, pady=(0, 12))
+        self.label(header, "מדד המלצה", 17, bold=True, anchor="e").grid(
+            row=2, column=0, columnspan=2, sticky="ew", padx=18)
+        self.recommendation_meter = tk.Canvas(header, height=92, bg=self.HEADER, highlightthickness=0)
+        self.recommendation_score = None
+        self.recommendation_meter.grid(row=3, column=0, columnspan=2, sticky="ew", padx=18)
+        self.recommendation_meter.bind("<Configure>", self.draw_recommendation_meter)
+        self.recommendation = self.label(header, recommendation_text(None), 15, self.ACID, anchor="e",
+                                         wraplength=560, justify="right")
+        self.recommendation.grid(row=4, column=0, columnspan=2, sticky="ew", padx=18, pady=(4, 13))
+        header.bind("<Configure>", lambda event: self.recommendation.configure(
+            wraplength=max(120, event.width / header._get_widget_scaling() - 42)), add="+")
         self.status = self.label(self, "טוען נתוני שחקן…", 14, self.MUTED, anchor="e", wraplength=780, justify="right")
         self.status.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 5))
         self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0, scrollbar_button_color=self.LINE)
@@ -70,6 +81,39 @@ class PlayerProfileDialog(ctk.CTkToplevel):
     def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
         return Label(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
+
+    def draw_recommendation_meter(self, _event=None):
+        canvas = self.recommendation_meter
+        canvas.delete("all")
+        left, right = 6, canvas.winfo_width() - 6
+        width = right - left
+        if width < 24:
+            return
+        score = self.recommendation_score
+        radius, center = 9, 61
+        colors = self.METER_COLORS if score is not None else ((52, 67, 89),) * 5
+        for offset in range(width):
+            distance = max(0, radius - offset, offset - (width - 1 - radius))
+            half_height = sqrt(radius ** 2 - distance ** 2)
+            blend = offset / width * (len(colors) - 1)
+            index = int(blend)
+            fraction = blend - index
+            rgb = tuple(round(a + (b - a) * fraction) for a, b in zip(colors[index], colors[index + 1]))
+            color = "#{:02x}{:02x}{:02x}".format(*rgb)
+            canvas.create_line(left + offset, center - half_height, left + offset, center + half_height, fill=color)
+        for value in range(1, 11):
+            x = left + width * (value - .5) / 10
+            if value < 10:
+                tick = left + width * value / 10
+                canvas.create_line(tick, 55, tick, 67, fill=self.HEADER)
+            canvas.create_text(x, 82, text=str(value), fill=self.WHITE if value == score else self.MUTED,
+                               font=("Segoe UI", 10, "bold"))
+        if score is not None:
+            x = left + width * (score - .5) / 10
+            canvas.create_line(x, 39, x, 72, fill=self.WHITE, width=2)
+            canvas.create_polygon(x - 7, 37, x + 7, 37, x, 47, fill=self.WHITE)
+            canvas.create_oval(x - 16, 1, x + 16, 33, fill=self.WHITE, outline=self.ACID, width=2)
+            canvas.create_text(x, 17, text=str(score), fill=self.INK, font=("Segoe UI", 14, "bold"))
 
     def button(self, parent, text, command, accent=False):
         return Button(parent, text=text, command=command, width=95, height=36, corner_radius=3,
@@ -99,7 +143,10 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         profile = response["profile"]
         if profile["player_id"] != self.player_id:
             return
-        self.recommendation.configure(text=recommendation_text(profile.get("recommendation")))
+        record = profile.get("recommendation")
+        self.recommendation_score = record["score"] if record else None
+        self.recommendation.configure(text=recommendation_text(record, include_score=False))
+        self.draw_recommendation_meter()
         if "price_millions" in profile:
             self.price_label.configure(text=f"{profile['price_millions']:g}M")
         status = profile["status"]

@@ -1,12 +1,19 @@
 """Floating in-game Scout conversation."""
 
 import re
+from pathlib import Path
 
 import customtkinter as ctk
+from PIL import Image
 
 from hebrew_ui import Button, Entry, Label
 
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, QUICK_QUESTIONS, SHARED_DAILY_LIMIT_MESSAGE, WELCOME
+
+
+def scout_avatar(size):
+    with Image.open(Path(__file__).with_name("assets") / "scout-avatar.png") as image:
+        return ctk.CTkImage(image.copy(), size=(size, size))
 
 
 class ScoutPanel(ctk.CTkFrame):
@@ -18,7 +25,8 @@ class ScoutPanel(ctk.CTkFrame):
         self.pending = None
         header = ctk.CTkFrame(self, fg_color="#0D1927", corner_radius=12)
         header.pack(fill="x", padx=4, pady=(4, 0))
-        Label(header, text="הסקאוטר", font=("Segoe UI", 23, "bold")).pack(side="right", padx=14, pady=6)
+        Label(header, text="", image=scout_avatar(46)).pack(side="right", padx=(4, 10), pady=6)
+        Label(header, text="הסקאוטר", font=("Segoe UI", 23, "bold")).pack(side="right", padx=6, pady=6)
         Button(header, text="×", width=34, command=self.place_forget, fg_color="transparent").pack(side="left", padx=8)
         self.messages = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.messages.pack(fill="both", expand=True, padx=5, pady=4)
