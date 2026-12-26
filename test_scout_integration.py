@@ -8,10 +8,17 @@ from unittest.mock import Mock, patch
 from client import Client
 from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit
 from server import Server
-from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, mentioned_players, scout_prompt
 
 
 class ScoutIntegrationTests(unittest.TestCase):
+    def test_player_links_use_unique_catalog_names_in_order_of_mention(self):
+        players = [{"player_id": key, "name": name, "position": "MID", "price_millions": 10, "club": "Club"}
+                   for key, name in (("dor", "דור פרץ"), ("james", "ג׳יימס טברנייר"),
+                                     ("a", "רועי כהן"), ("b", "רועי כהן"))]
+        links = mentioned_players("ל**ג'יימס טברנייר** ולדור פרץ. דור פרץ ורועי כהן.", players)
+        self.assertEqual(links, [players[1], players[0]])
+
     def test_gemini_replaces_truncated_chat_and_only_reserves_one_message(self):
         def candidate(reason, answer):
             return BytesIO(json.dumps({"candidates": [

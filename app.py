@@ -325,7 +325,7 @@ class App(ctk.CTk):
 
     def _toggle_scout(self):
         if self.scout is None:
-            self.scout = ScoutPanel(self, self._send_scout)
+            self.scout = ScoutPanel(self, self._send_scout, self._open_player_profile)
         if self.scout.winfo_manager():
             self.scout.place_forget()
         else:

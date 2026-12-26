@@ -17,10 +17,11 @@ def scout_avatar(size):
 
 
 class ScoutPanel(ctk.CTkFrame):
-    def __init__(self, parent, send):
+    def __init__(self, parent, send, open_player):
         super().__init__(parent, width=440, fg_color="#132538", border_color=parent.ACCENT, border_width=2, corner_radius=18)
         self.pack_propagate(False)
         self.send = send
+        self.open_player = open_player
         self.history = []
         self.pending = None
         header = ctk.CTkFrame(self, fg_color="#0D1927", corner_radius=12)
@@ -89,4 +90,14 @@ class ScoutPanel(ctk.CTkFrame):
                       if "quota" in error or "budget" in error or "rate limit" in error
                       else "לא הצלחתי לקבל תשובה כרגע. אפשר לנסות שוב.")
         self.pending = None
-        self.bubble(answer, False)
+        players = response.get("players", []) if response["ok"] else []
+        self.bubble(answer, False, scroll=not players)
+        if players:
+            links = ctk.CTkFrame(self.messages, fg_color="transparent")
+            links.pack(fill="x", padx=8, pady=(0, 5))
+            for player in players:
+                Button(links, text=player["name"], anchor="e", height=28,
+                       fg_color="#223E55", text_color="#DFEF45",
+                       command=lambda selected=player: self.open_player(selected)).pack(fill="x", pady=2)
+            self.messages.update_idletasks()
+            self.messages._parent_canvas.yview_moveto(1)

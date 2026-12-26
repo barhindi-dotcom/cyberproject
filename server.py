@@ -29,7 +29,7 @@ from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
 from catalog_sync import CatalogSync, STARTING_PRICES
 from season_scoring import SeasonScoring
-from scout_chat import scout_prompt
+from scout_chat import mentioned_players, scout_prompt
 
 
 class Server:
@@ -137,12 +137,13 @@ class Server:
         squad = {"player_ids": market["team"]["player_ids"], "captain_id": market["team"]["captain_id"],
                  "cash_millions": market["cash_units"] / 10} if market["team"] else None
         try:
-            return self.generate_ai_text(
+            answer = self.generate_ai_text(
                 scout_prompt(question, history, self.ai_game_rules(), squad, players, stored), user_id)
         except GeminiOutputLimit:
-            return "התשובה ארוכה מדי להצגה. נסה לשאול על חלק אחד בכל פעם."
+            answer = "התשובה ארוכה מדי להצגה. נסה לשאול על חלק אחד בכל פעם."
         except GeminiError as error:
             raise ValueError(str(error)) from None
+        return {"answer": answer, "players": mentioned_players(answer, players)}
 
     def ai_player_recommendations(self, player_ids, now=None):
         if not 1 <= len(player_ids) <= 8 or len(set(player_ids)) != len(player_ids):
@@ -445,7 +446,7 @@ class Server:
         if action == "team_statistics":
             return {"ok": True, **self.database.team_statistics(user_id, self.season)}
         if action == "scout_chat":
-            return {"ok": True, "answer": self.ask_scout(user_id, message["question"], message.get("history", []))}
+            return {"ok": True, **self.ask_scout(user_id, message["question"], message.get("history", []))}
         if action == "team_statistics_round":
             return {"ok": True, **self.database.team_statistics_round(user_id, self.season, message["round"])}
         if action == "catalog_updates":
