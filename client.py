@@ -45,7 +45,7 @@ class Client:
         elif action == "market_statistics":
             response = self._exchange(payload, timeout=15)
         elif action == "scout_chat":
-            response = self._exchange(payload, timeout=22)
+            response = self._exchange(payload, timeout=38)
         else:
             response = self._exchange(payload)
         return json.loads(response.decode("utf-8"))

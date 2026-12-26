@@ -14,7 +14,7 @@ from ai_context import game_rules, player_context
 from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt, recommendation_version
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
-from gemini_api import GeminiAPI, GeminiError, GeminiRateLimit
+from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit, GeminiRateLimit
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
@@ -139,6 +139,8 @@ class Server:
         try:
             return self.generate_ai_text(
                 scout_prompt(question, history, self.ai_game_rules(), squad, players, stored), user_id)
+        except GeminiOutputLimit:
+            return "התשובה ארוכה מדי להצגה. נסה לשאול על חלק אחד בכל פעם."
         except GeminiError as error:
             raise ValueError(str(error)) from None
 

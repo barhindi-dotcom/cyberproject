@@ -1,16 +1,45 @@
 import json
 import unittest
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from client import Client
-from gemini_api import GeminiError
+from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit
 from server import Server
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
 
 
 class ScoutIntegrationTests(unittest.TestCase):
+    def test_gemini_replaces_truncated_chat_and_only_reserves_one_message(self):
+        def candidate(reason, answer):
+            return BytesIO(json.dumps({"candidates": [
+                {"finishReason": reason, "content": {"parts": [{"text": answer}]}}
+            ]}).encode())
+
+        api = GeminiAPI()
+        reserve = Mock(return_value=True)
+        with patch.object(api, "api_key", return_value="test-key"), patch(
+            "gemini_api.urlopen", side_effect=[candidate("MAX_TOKENS", "Partial"),
+                                                candidate("STOP", "Complete answer.")]
+        ) as send:
+            self.assertEqual(api.generate("Original question", reserve), "Complete answer.")
+            self.assertEqual(send.call_count, 2)
+            retry_prompt = json.loads(send.call_args.args[0].data)["contents"][0]["parts"][0]["text"]
+            self.assertIn("Original question", retry_prompt)
+            self.assertIn("60", retry_prompt)
+            self.assertNotIn("Partial", retry_prompt)
+        reserve.assert_called_once_with()
+
+        with patch.object(api, "api_key", return_value="test-key"), patch(
+            "gemini_api.urlopen", side_effect=[candidate("MAX_TOKENS", "Partial"),
+                                                candidate("MAX_TOKENS", "Still partial")]
+        ) as send:
+            with self.assertRaises(GeminiOutputLimit):
+                api.generate("Original question", reserve)
+            self.assertEqual(send.call_count, 2)
+
     def test_named_player_question_excludes_unrelated_market_candidates(self):
         players = [{"player_id": key, "name": name, "position": "MID", "price_millions": 10}
                    for key, name in (("dor", "דור פרץ"), ("james", "ג׳יימס טברנייר"), ("roy", "רועי משפתי"))]
@@ -52,6 +81,10 @@ class ScoutIntegrationTests(unittest.TestCase):
             self.assertFalse(response["ok"])
             self.assertEqual(response["error"], message)
 
+        server.gemini.generate.side_effect = GeminiOutputLimit("Incomplete")
+        response = client.scout_chat("מה התקציב?", [])
+        self.assertTrue(response["ok"])
+        self.assertIn("נסה לשאול", response["answer"])
         server.gemini.generate.side_effect = GeminiError("Gemini quota or rate limit reached.")
         self.assertFalse(client.scout_chat("מה תקנון המשחק?", [])["ok"])
         token = client._token
