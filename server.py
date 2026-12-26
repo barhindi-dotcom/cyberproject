@@ -10,6 +10,7 @@ from time import monotonic, sleep, time
 
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
+from gemini_api import GeminiAPI
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
@@ -37,6 +38,7 @@ class Server:
         self.tls.load_cert_chain(cert_directory / "server-cert.pem", cert_directory / "server-key.pem")
         self.database = Database(database_path)
         self.google_oauth = google_oauth or GoogleOAuth()
+        self.gemini = GeminiAPI()
         self.sports_api = sports_api if sports_api is not None else SportsAPIPro()
         log_path = security_log_path or Path(self.database.path).with_name("security.log")
         self.security_log = SecurityLog(log_path)
@@ -88,6 +90,9 @@ class Server:
             if player["goal_player_id"] == goal_player_id and player["status"] == "verified":
                 return player["sports_player_id"]
         return None
+
+    def generate_ai_text(self, prompt):
+        return self.gemini.generate(prompt, self.database.reserve_gemini_request)
 
     def player_profile(self, player_id):
         catalog = self.fantasy_team.catalog

@@ -1234,6 +1234,20 @@ class Database:
                 market["team"] = {"player_ids": json.loads(row[0]), "captain_id": row[1]} if row else None
             return market
 
+    def reserve_gemini_request(self, now=None):
+        """Limit this server to ten attempts in any 24 hours, across restarts."""
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("CREATE TABLE IF NOT EXISTS gemini_requests (attempted_at REAL NOT NULL)")
+            connection.execute("DELETE FROM gemini_requests WHERE attempted_at <= ?", (now - 86400,))
+            if connection.execute("SELECT COUNT(*) FROM gemini_requests").fetchone()[0] >= 10:
+                return False
+            if connection.execute("SELECT 1 FROM gemini_requests WHERE attempted_at > ?", (now - 15,)).fetchone():
+                return False
+            connection.execute("INSERT INTO gemini_requests VALUES (?)", (now,))
+            return True
+
     def market_statistics(self, season, season_id, player_ids, official_scores):
         """Aggregate season points and ownership across currently saved lineups."""
         totals = dict.fromkeys(player_ids, 0)

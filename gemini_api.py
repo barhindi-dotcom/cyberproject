@@ -1,0 +1,58 @@
+"""Server-side Gemini text generation for Fantasy XI."""
+
+import json
+import os
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+
+class GeminiError(RuntimeError):
+    pass
+
+
+class GeminiAPI:
+    MODEL = "gemini-3.1-flash-lite"
+    CREDENTIAL_SERVICE = "Fantasy XI Gemini"
+
+    @classmethod
+    def api_key(cls):
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not key:
+            try:
+                import keyring
+
+                key = (keyring.get_password(cls.CREDENTIAL_SERVICE, "api_key") or "").strip()
+            except Exception:
+                raise GeminiError("Could not read the Gemini credential.") from None
+        if not key or not key.isascii() or not key.isprintable():
+            raise GeminiError("Gemini API key is missing or invalid.")
+        return key
+
+    def generate(self, prompt, reserve_request):
+        key = self.api_key()
+        request = Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            data=json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"maxOutputTokens": 256},
+            }).encode("utf-8"),
+        )
+        if not reserve_request():
+            raise GeminiError("The local Gemini request budget has been reached.")
+        try:
+            with urlopen(request, timeout=15) as response:
+                payload = json.load(response)
+            parts = payload["candidates"][0]["content"]["parts"]
+            answer = "".join(part.get("text", "") for part in parts if not part.get("thought")).strip()
+        except HTTPError as error:
+            code = error.code
+            error.close()
+            if code == 429:
+                raise GeminiError("Gemini quota or rate limit reached.") from None
+            raise GeminiError(f"Gemini returned HTTP {code}.") from None
+        except (URLError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+            raise GeminiError("Gemini did not return a readable response.") from None
+        if not answer:
+            raise GeminiError("Gemini returned no text.")
+        return answer
