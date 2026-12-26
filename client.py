@@ -39,11 +39,13 @@ class Client:
 
     def _team_request(self, action, **fields):
         request = {"action": action, **fields}
-        payload = (json.dumps(request) + "\n").encode("utf-8")
+        payload = (json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8")
         if action == "google_finish":
             response = self._exchange(payload, timeout=20)
         elif action == "market_statistics":
             response = self._exchange(payload, timeout=15)
+        elif action == "scout_chat":
+            response = self._exchange(payload, timeout=22)
         else:
             response = self._exchange(payload)
         return json.loads(response.decode("utf-8"))
@@ -107,6 +109,9 @@ class Client:
 
     def team_statistics(self):
         return self._team_request("team_statistics", token=self._token)
+
+    def scout_chat(self, question, history):
+        return self._team_request("scout_chat", token=self._token, question=question, history=history)
 
     def team_statistics_round(self, number):
         return self._team_request("team_statistics_round", token=self._token, round=number)

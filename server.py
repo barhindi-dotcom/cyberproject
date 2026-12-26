@@ -29,6 +29,7 @@ from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
 from catalog_sync import CatalogSync, STARTING_PRICES
 from season_scoring import SeasonScoring
+from scout_chat import scout_prompt
 
 
 class Server:
@@ -109,6 +110,36 @@ class Server:
 
     def ai_game_rules(self):
         return game_rules()
+
+    def ask_scout(self, user_id, question, history):
+        catalog = self.fantasy_team.catalog
+        market = self.database.market_state(user_id, catalog, include_team=True)
+        metadata = {row["player_id"]: row for row in
+                    (*self.database.catalog_players(self.season), *self._catalog_data["players"])}
+        totals = {player: points for player, points, _ in self.database.market_statistics(
+            self.season, self.sports_api.SEASON_ID, catalog, self.chart_evidence.get("official_scores", {}))}
+        stored = self.database.ai_recommendations(self.season)
+        players = []
+        for player, (base, _, position) in catalog.items():
+            data = metadata[player]
+            row = {"player_id": player, "name": data.get("name_he") or data["name"], "position": position,
+                   "club": data.get("club_he") or data["club"], "season_points": totals.get(player),
+                   "price_millions": market["price_units"].get(player, round(base * 10)) / 10}
+            if player in stored:
+                row["last_saved_recommendation"] = {key: stored[player][key]
+                                                      for key in ("score", "reason", "generated_at", "low_confidence")}
+            players.append(row)
+        mentioned = [row for row in players if row["name"].casefold() in question.casefold()]
+        for row in mentioned[:8]:
+            data = self.ai_player_context(row["player_id"])
+            row["season_minutes"] = data["season_minutes"]
+            row["upcoming_fixtures"] = data["upcoming_fixtures"]
+        squad = {"player_ids": market["team"]["player_ids"], "captain_id": market["team"]["captain_id"],
+                 "cash_millions": market["cash_units"] / 10} if market["team"] else None
+        try:
+            return self.generate_ai_text(scout_prompt(question, history, self.ai_game_rules(), squad, players, stored))
+        except GeminiError as error:
+            raise ValueError(str(error)) from None
 
     def ai_player_recommendations(self, player_ids, now=None):
         if not 1 <= len(player_ids) <= 8 or len(set(player_ids)) != len(player_ids):
@@ -345,7 +376,7 @@ class Server:
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile", "market_statistics", "team_statistics",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
-                      "team_statistics_round"):
+                      "team_statistics_round", "scout_chat"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -407,6 +438,8 @@ class Server:
                     "recommendations": self.saved_ai_recommendations(catalog[offset:end])}
         if action == "team_statistics":
             return {"ok": True, **self.database.team_statistics(user_id, self.season)}
+        if action == "scout_chat":
+            return {"ok": True, "answer": self.ask_scout(user_id, message["question"], message.get("history", []))}
         if action == "team_statistics_round":
             return {"ok": True, **self.database.team_statistics_round(user_id, self.season, message["round"])}
         if action == "catalog_updates":

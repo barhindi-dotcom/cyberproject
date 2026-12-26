@@ -22,6 +22,7 @@ REQUEST_FIELDS = {
     "market_prices": ({}, {}),
     "market_statistics": ({"token": str}, {"offset": int}),
     "team_statistics": ({"token": str}, {}),
+    "scout_chat": ({"token": str, "question": str}, {"history": list}),
     "team_statistics_round": ({"token": str, "round": int}, {}),
     "catalog_updates": ({}, {"offset": int}),
     "load_team": ({"token": str}, {}),
@@ -90,6 +91,19 @@ def validate_request(message):
         raise ValueError("Invalid session token.")
     if "player_id" in message and not 1 <= len(message["player_id"]) <= 128:
         raise ValueError("Invalid player ID.")
+    if action == "scout_chat":
+        history = message.get("history", [])
+        if not 1 <= len(message["question"].strip()) <= 400 or len(history) > 4 or any(
+            type(entry) is not dict or set(entry) != {"role", "text"} or entry["role"] not in ("user", "assistant")
+            or type(entry["text"]) is not str or not 1 <= len(entry["text"]) <= 280
+            for entry in history
+        ):
+            raise ValueError("Invalid Scout chat message.")
+        try:
+            for entry in history:
+                entry["text"].encode("utf-8")
+        except UnicodeError:
+            raise ValueError("Invalid Unicode text in chat history.") from None
     if "player_ids" in message:
         if len(message["player_ids"]) != 11:
             raise ValueError("Choose exactly 11 players.")

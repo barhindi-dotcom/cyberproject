@@ -1,0 +1,65 @@
+"""Floating in-game Scout conversation."""
+
+import customtkinter as ctk
+
+from scout_chat import QUICK_QUESTIONS, WELCOME
+
+
+class ScoutPanel(ctk.CTkFrame):
+    def __init__(self, parent, send):
+        super().__init__(parent, width=390, fg_color="#132538", border_color=parent.ACCENT, border_width=2, corner_radius=18)
+        self.send = send
+        self.history = []
+        self.pending = None
+        header = ctk.CTkFrame(self, fg_color="#0D1927", corner_radius=12)
+        header.pack(fill="x", padx=4, pady=(4, 0))
+        ctk.CTkLabel(header, text="הסקאוטר", font=("Segoe UI", 23, "bold")).pack(side="right", padx=14, pady=6)
+        ctk.CTkButton(header, text="×", width=34, command=self.place_forget, fg_color="transparent").pack(side="left", padx=8)
+        self.messages = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        self.messages.pack(fill="both", expand=True, padx=5, pady=4)
+        self.bubble(WELCOME, False)
+        for label, question in QUICK_QUESTIONS:
+            ctk.CTkButton(self.messages, text=label, anchor="e", fg_color="#223E55",
+                          command=lambda q=question: self.submit(q)).pack(fill="x", padx=8, pady=3)
+        footer = ctk.CTkFrame(self, fg_color="transparent")
+        footer.pack(fill="x", padx=12, pady=(2, 10))
+        self.entry = ctk.CTkEntry(footer, placeholder_text="כתוב הודעה", justify="right", height=36)
+        self.entry.pack(side="right", fill="x", expand=True, padx=(6, 0))
+        self.entry.bind("<Return>", lambda _: self.submit(self.entry.get()))
+        ctk.CTkButton(footer, text="שלח", width=58, height=36, fg_color=parent.ACCENT, text_color="#0D1927",
+                      command=lambda: self.submit(self.entry.get())).pack(side="left")
+
+    def bubble(self, text, user):
+        label = ctk.CTkLabel(self.messages, text=text, wraplength=315, corner_radius=12, justify="right",
+                             padx=11, pady=7, fg_color="#DFEF45" if user else "#203A51",
+                             text_color="#101626" if user else "#F7F2E4", font=("Segoe UI", 14))
+        label.pack(anchor="e" if user else "w", padx=8, pady=4)
+        self.messages.update_idletasks()
+        self.messages._parent_canvas.yview_moveto(1)
+        return label
+
+    def submit(self, question):
+        question = question.strip()
+        if not question or len(question) > 400 or self.pending is not None:
+            return
+        history = [{"role": entry["role"], "text": entry["text"][:120]} for entry in self.history[-4:]]
+        if not self.send(question, history):
+            return
+        self.pending = question
+        self.bubble(question, True)
+        self.entry.delete(0, "end")
+        self.waiting = self.bubble("הסקאוטר כותב…", False)
+
+    def receive(self, response):
+        self.waiting.destroy()
+        if response["ok"]:
+            answer = response["answer"]
+            self.history.extend(({"role": "user", "text": self.pending}, {"role": "assistant", "text": answer}))
+            self.history = self.history[-4:]
+        else:
+            error = response.get("error", "").lower()
+            answer = ("מכסת הצ׳אט או קצב הבקשות הגיעו למגבלה. אפשר לנסות שוב מאוחר יותר."
+                      if "quota" in error or "budget" in error or "rate limit" in error
+                      else "לא הצלחתי לקבל תשובה כרגע. אפשר לנסות שוב.")
+        self.pending = None
+        self.bubble(answer, False)

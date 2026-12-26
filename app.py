@@ -11,6 +11,7 @@ from squad_screen import SquadScreen
 from league_screen import LeagueScreen
 from results_screen import ResultsScreen
 from player_profile_screen import PlayerProfileDialog
+from scout_screen import ScoutPanel
 
 
 class App(ctk.CTk):
@@ -29,6 +30,8 @@ class App(ctk.CTk):
         self.minsize(820, 580)
         self.configure(fg_color=self.BACKGROUND)
         self.client = client
+        self.scout = None
+        self.scout_button = None
         self.home = None
         self.squad = None
         self.leagues = None
@@ -301,6 +304,35 @@ class App(ctk.CTk):
         self.home = HomeScreen(self, self._login_name, self._refresh_home, self._logout, self._show_squad, self._show_leagues, self._show_results)
         self.home.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._page = "home"
+        if self.scout_button is None:
+            self.scout_button = ctk.CTkButton(
+                self, text="💬", width=54, height=54, corner_radius=27, fg_color=self.ACCENT,
+                text_color=self.BACKGROUND, hover_color="#CBDD35", font=("Segoe UI", 20), command=self._toggle_scout,
+            )
+            self.scout_button.place(relx=1, rely=1, x=-16, y=-16, anchor="se")
+        self._raise_scout()
+
+    def _raise_scout(self):
+        if self.scout is not None and self.scout.winfo_manager():
+            self.scout.lift()
+        if self.scout_button is not None:
+            self.scout_button.lift()
+
+    def _toggle_scout(self):
+        if self.scout is None:
+            self.scout = ScoutPanel(self, self._send_scout)
+        if self.scout.winfo_manager():
+            self.scout.place_forget()
+        else:
+            self.scout.place(relx=1, rely=1, x=-16, y=-78, anchor="se", relheight=.73)
+            self.scout.lift()
+            self.scout_button.lift()
+
+    def _send_scout(self, question, history):
+        if not self._logged_in or self._busy:
+            return False
+        self._start_request("scout_chat", question, history)
+        return True
 
     def _show_squad(self):
         if self._busy or not self._logged_in:
@@ -321,6 +353,7 @@ class App(ctk.CTk):
         else:
             self.squad.grid()
             self._start_request("refresh_market")
+        self._raise_scout()
 
     def _show_leagues(self):
         if self._busy or not self._logged_in:
@@ -334,6 +367,7 @@ class App(ctk.CTk):
         if self.leagues is None:
             self.leagues = LeagueScreen(self, self._login_name, self._return_home, self._show_squad, self._logout, self._start_request, self._show_results)
         self.leagues.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self._raise_scout()
         self.leagues.select(None)
 
     def _show_results(self):
@@ -347,6 +381,7 @@ class App(ctk.CTk):
             self.results = ResultsScreen(self, self._login_name, self._return_home, self._show_squad,
                                          self._show_leagues, self._logout, self._start_request, self._open_player_profile)
         self.results.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self._raise_scout()
         self.results.refresh()
 
     def _return_home(self):
@@ -438,6 +473,10 @@ class App(ctk.CTk):
                 self._refresh_player_profile()
 
     def _show_login(self):
+        for widget in (self.scout, self.scout_button):
+            if widget is not None:
+                widget.destroy()
+        self.scout = self.scout_button = None
         self._close_player_profile()
         self._close_team_name()
         if self.results is not None:
@@ -491,6 +530,8 @@ class App(ctk.CTk):
                 response = self.client.round_results(*args)
             elif kind == "player_profile":
                 response = self.client.player_profile(*args)
+            elif kind == "scout_chat":
+                response = self.client.scout_chat(*args)
             elif kind == "overview":
                 response = self.client.home_overview()
             elif kind == "team_statistics":
@@ -568,6 +609,8 @@ class App(ctk.CTk):
         elif response["ok"] and kind == "overview":
             self.home._player_names.update({row["player_id"]: row.get("name_he") or row["name"] for row in response.get("catalog_updates", [])})
             self.home.render(response["overview"])
+        elif kind == "scout_chat" and self.scout is not None:
+            self.scout.receive(response)
         elif response["ok"] and kind == "load_squad":
             self.squad.render_team(response["team"], response)
         elif response["ok"] and kind == "refresh_market":
