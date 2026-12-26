@@ -24,7 +24,7 @@ from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statist
 from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
 from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
-from catalog_sync import CatalogSync
+from catalog_sync import CatalogSync, STARTING_PRICES
 
 
 class Server:
@@ -52,6 +52,8 @@ class Server:
         self.chart_evidence = evidence if evidence["season"] == self.season else {}
         self.database.clear_official_score_verifications(self.chart_evidence.get("official_scores", {}))
         self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
+        if catalog.get("initial_price_model"):
+            self.database.rebase_opening_prices(self.fantasy_team.catalog, STARTING_PRICES, catalog["initial_price_model"])
         self._catalog_data = catalog
         self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
         self.catalog_appearances = {row["player_id"]: (row.get("season_appearances", 0), row.get("season_starts", 0)) for row in catalog["players"]}

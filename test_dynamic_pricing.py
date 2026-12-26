@@ -1,11 +1,38 @@
+import sqlite3
 import unittest
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from database import Database
+from initial_pricing import calculate_initial_prices
 from squad_screen import SquadDraft
 
 
 class DynamicPricingTests(unittest.TestCase):
+    def test_initial_ppg_prices_have_position_floors_and_half_million_steps(self):
+        prices = calculate_initial_prices([
+            ("leader", "MID", 30, 6), ("limited", "FWD", 5, 1),
+            ("negative", "DEF", -3, 2), ("unplayed", "GK", 0, 0),
+        ])
+        self.assertEqual(prices, {"leader": 20.0, "limited": 9.5, "negative": 4.5, "unplayed": 4.0})
+        self.assertEqual(calculate_initial_prices([("zero", "FWD", 0, 0)]), {"zero": 5.5})
+        with self.assertRaises(ValueError):
+            calculate_initial_prices([("unknown", None, 0, 0)])
+
+    def test_opening_price_rebase_preserves_cash_and_does_not_repeat(self):
+        with TemporaryDirectory() as folder:
+            db = Database(Path(folder) / "prices.sqlite3")
+            old, new = {"p": (9, "club", "MID")}, {"p": (11.5, "club", "MID")}
+            db.create_user("owner", b"s", b"h")
+            uid = db.find_user("owner")[0]
+            db.save_team(uid, ["p"], "p", catalog=old)
+            with closing(sqlite3.connect(db.path)) as connection, connection:
+                connection.execute("INSERT INTO player_prices VALUES ('p', 92, 1)")
+            for _ in range(2):
+                db.rebase_opening_prices(new, {"MID": 9}, "season-ppg-v1")
+                market = db.market_state(uid, new)
+                self.assertEqual((market["cash_units"], market["price_units"]["p"]), (910, 117))
+
     def test_nonoverlapping_pairs_and_full_market_value(self):
         with TemporaryDirectory() as folder:
             db = Database(Path(folder) / "prices.sqlite3")

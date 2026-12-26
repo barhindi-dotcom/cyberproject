@@ -6,6 +6,7 @@ from copy import deepcopy
 from time import time
 
 from football_api import FootballAPIError
+from initial_pricing import BASE_PRICE
 from player_identity import match_repeated_lineup_identities, name_variants, normalize_name, verified_lineup_pairs
 from sports_fixture_fallback import POSITIONS as SPORTS_POSITIONS, TEAM_IDS, TEAM_NAMES
 
@@ -33,6 +34,7 @@ class CatalogSync:
         self.database = database
         self.api = api
         self.catalog = catalog
+        self.base_prices = BASE_PRICE if catalog.get("initial_price_model") else STARTING_PRICES
         self.season = catalog["season"]
         self.season_id = season_id
         self.known = {row["player_id"]: row for row in catalog["players"]}
@@ -164,7 +166,7 @@ class CatalogSync:
                     continue
                 metadata = {"player_id": player_id, "name": name.strip()[:100], "club_id": club_id,
                             "club": club["club"], "club_he": club.get("club_he", club["club"]),
-                            "position": position, "price_millions": STARTING_PRICES[position],
+                            "position": position, "price_millions": self.base_prices[position],
                             "name_he": hebrew_name(name, player.get("name_he"), player.get("nameHe"), row.get("name_he"),
                                                    self.archived_players.get(player_id, {}).get("name_he"))}
                 if key and key != "0" and not lineup.get("sports_source"):

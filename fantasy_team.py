@@ -30,7 +30,7 @@ class FantasyTeam:
             position = player.get("position")
             if player_id in self._players_by_id:
                 raise ValueError(f"Duplicate player ID in the catalog: {player_id}")
-            if type(price) is not int or price < 0:
+            if type(price) not in (int, float) or not price >= 0 or price * 2 % 1:
                 raise ValueError(f"Invalid price in the catalog for player: {player_id}")
             if price > self.MAX_PLAYER_PRICE_MILLIONS:
                 raise ValueError(

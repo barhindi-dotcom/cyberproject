@@ -1228,7 +1228,7 @@ class Database:
 
     @staticmethod
     def _market(connection, user_id, catalog):
-        base = {key: row[0] * 10 for key, row in catalog.items()}
+        base = {key: round(row[0] * 10) for key, row in catalog.items()}
         overrides = dict(connection.execute("SELECT player_id, price_units FROM player_prices"))
         prices = {key: overrides.get(key, value) for key, value in base.items()}
         row = connection.execute("SELECT player_ids FROM user_teams WHERE user_id = ?", (user_id,)).fetchone()
@@ -1236,6 +1236,25 @@ class Database:
         wallet = connection.execute("SELECT cash_units FROM team_wallets WHERE user_id = ?", (user_id,)).fetchone()
         cash = wallet[0] if wallet else 1000 - sum(base.get(key, 0) for key in owned)
         return prices, owned, cash
+
+    def rebase_opening_prices(self, catalog, legacy_prices, model):
+        """Apply new catalog bases once while retaining earned price changes and cash."""
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("CREATE TABLE IF NOT EXISTS opening_price_models (model TEXT PRIMARY KEY)")
+            if not connection.execute("INSERT OR IGNORE INTO opening_price_models VALUES (?)", (model,)).rowcount:
+                return
+            for player, (price, _, position) in catalog.items():
+                delta = round(price * 10) - legacy_prices[position] * 10
+                connection.execute("UPDATE player_prices SET price_units=MAX(1, MIN(200, price_units+?)) WHERE player_id=?",
+                                   (delta, player))
+            missing_wallets = connection.execute("""
+                SELECT t.user_id, t.player_ids FROM user_teams t LEFT JOIN team_wallets w ON w.user_id=t.user_id
+                WHERE w.user_id IS NULL
+            """).fetchall()
+            for user, players in missing_wallets:
+                cash = 1000 - sum(legacy_prices[catalog[player][2]] * 10 for player in set(json.loads(players)) if player in catalog)
+                connection.execute("INSERT INTO team_wallets VALUES (?, ?)", (user, cash))
 
     def market_state(self, user_id, catalog, *, include_team=False):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -1328,7 +1347,7 @@ class Database:
                 previous = {row[0]: (row[1], row[2]) for row in connection.execute(
                     "SELECT player_id, price_units, streak FROM player_prices")}
                 for player, (base, _, position) in catalog.items():
-                    price, streak = previous.get(player, (base * 10, 0))
+                    price, streak = previous.get(player, (round(base * 10), 0))
                     points = totals.get(player, 0)
                     direction = 1 if points > (7 if position in ("MID", "FWD") else 6) else -1 if points <= -5 else 0
                     streak = streak + direction if direction and streak == direction else direction
