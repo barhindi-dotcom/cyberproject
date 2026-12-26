@@ -7,9 +7,19 @@ from unittest.mock import Mock
 from client import Client
 from gemini_api import GeminiError
 from server import Server
+from scout_chat import scout_prompt
 
 
 class ScoutIntegrationTests(unittest.TestCase):
+    def test_named_player_question_excludes_unrelated_market_candidates(self):
+        players = [{"player_id": key, "name": name, "position": "MID", "price_millions": 10}
+                   for key, name in (("dor", "דור פרץ"), ("james", "ג׳יימס טברנייר"), ("roy", "רועי משפתי"))]
+        recommendations = {row["player_id"]: {"score": 8} for row in players}
+        prompt = scout_prompt("האם כדאי לי לשים את דור פרץ?", [], {}, None, players, recommendations)
+        context = json.loads(prompt.split("\n", 1)[1])
+        self.assertIsNone(context["saved_squad"])
+        self.assertEqual([(row["player_id"], row["in_saved_squad"]) for row in context["players"]], [("dor", False)])
+
     def test_scout_uses_project_data_and_rejects_logged_out_requests(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
