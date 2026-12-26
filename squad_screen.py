@@ -133,6 +133,10 @@ class TransferMarket(ctk.CTkToplevel):
     SORT_POINTS = "נקודות מהגבוה לנמוך"
     SORT_OWNERSHIP_HIGH = "אחוז בחירה מהגבוה לנמוך"
     SORT_OWNERSHIP_LOW = "אחוז בחירה מהנמוך לגבוה"
+    SORT_AI_HIGH = "דירוג AI מהגבוה לנמוך"
+    SORT_AI_LOW = "דירוג AI מהנמוך לגבוה"
+    ALL_AI_SCORES = "כל דירוגי ה־AI"
+    AI_MINIMUMS = {f"דירוג AI לפחות {score}/10": score for score in range(1, 11)}
 
     def __init__(self, screen, position, outgoing=None):
         super().__init__(screen)
@@ -187,7 +191,8 @@ class TransferMarket(ctk.CTkToplevel):
         self.search.bind("<KeyRelease>", lambda _: self._reset())
         self.sort_order = ctk.CTkOptionMenu(
             filters, values=[self.SORT_BY_NAME, self.SORT_LOW_TO_HIGH, self.SORT_HIGH_TO_LOW,
-                             self.SORT_POINTS, self.SORT_OWNERSHIP_HIGH, self.SORT_OWNERSHIP_LOW],
+                             self.SORT_POINTS, self.SORT_OWNERSHIP_HIGH, self.SORT_OWNERSHIP_LOW,
+                             self.SORT_AI_HIGH, self.SORT_AI_LOW],
             width=205, height=34, fg_color=screen.PANEL, button_color=screen.LINE,
             command=lambda _: self._reset(),
         )
@@ -197,6 +202,12 @@ class TransferMarket(ctk.CTkToplevel):
             filters, text="רק שחקנים בתקציב הזמין", command=self._reset,
         )
         self.affordable_only.grid(row=1, column=1, sticky="e", pady=(8, 0))
+        self.ai_filter = ctk.CTkOptionMenu(
+            filters, values=[self.ALL_AI_SCORES, *self.AI_MINIMUMS], width=205, height=34,
+            fg_color=screen.PANEL, button_color=screen.LINE, command=lambda _: self._reset(),
+        )
+        self.ai_filter.set(self.ALL_AI_SCORES)
+        self.ai_filter.grid(row=2, column=0, padx=(0, 8), pady=(8, 0))
         self.rows = ctk.CTkScrollableFrame(self, fg_color=screen.PANEL, corner_radius=3)
         self.rows.grid(row=3, column=0, sticky="nsew", padx=16)
         footer = ctk.CTkFrame(self, fg_color="transparent")
@@ -219,8 +230,16 @@ class TransferMarket(ctk.CTkToplevel):
         draft = self.screen.draft
         budget = draft.available_budget(self.outgoing) if self.affordable_only.get() else None
         order = self.sort_order.get()
+        minimum_score = TransferMarket.AI_MINIMUMS.get(self.ai_filter.get())
 
         def sort_key(player):
+            name = player_name(player).casefold()
+            if order in (TransferMarket.SORT_AI_HIGH, TransferMarket.SORT_AI_LOW):
+                recommendation = draft.recommendations.get(player["player_id"])
+                if recommendation is None:
+                    return float("inf"), name
+                score = recommendation["score"]
+                return (-score if order == TransferMarket.SORT_AI_HIGH else score), name
             points, ownership = draft.market_statistics.get(player["player_id"], (0, 0))
             metric = {
                 TransferMarket.SORT_LOW_TO_HIGH: player["price_millions"],
@@ -229,13 +248,14 @@ class TransferMarket(ctk.CTkToplevel):
                 TransferMarket.SORT_OWNERSHIP_HIGH: -ownership,
                 TransferMarket.SORT_OWNERSHIP_LOW: ownership,
             }.get(order, 0)
-            return metric, player_name(player).casefold()
+            return metric, name
 
         return sorted(
             (player for player in draft.players.values()
              if player["position"] == self.position and player["player_id"] != self.outgoing
              and (club_id is None or player["club_id"] == club_id)
              and (budget is None or player["price_millions"] <= budget)
+             and (minimum_score is None or draft.recommendations.get(player["player_id"], {}).get("score", 0) >= minimum_score)
              and any(query in search_text(value) for value in
                      (player_name(player), player_club(player), player["name"], player["club"]))),
             key=sort_key,
