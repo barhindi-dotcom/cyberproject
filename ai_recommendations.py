@@ -24,12 +24,17 @@ class RecommendationSync:
     def step(self, player_ids, now):
         saved = self.database.ai_recommendations(self.season)
         pending = []
+        freshness = []
         for data in self.collect(player_ids, now):
             player = data["player_id"]
             previous = saved.get(player)
             version = recommendation_version(data)
-            if previous is None or previous["input_version"] != version:
+            stale = previous is None or previous["input_version"] != version
+            if previous is not None and bool(previous.get("stale")) != stale:
+                freshness.append((player, previous["input_version"], stale))
+            if stale:
                 pending.append((previous["generated_at"] if previous else -1, player, data, version))
+        self.database.update_ai_recommendation_freshness(self.season, freshness)
         batch = sorted(pending, key=lambda row: row[:2])[:self.BATCH_SIZE]
         if not batch:
             return 0

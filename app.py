@@ -46,6 +46,8 @@ class App(ctk.CTk):
         self._google_cancel = Event()
         self._page = "login"
         self._busy = False
+        self._market_refresh = None
+        self._market_revision = 0
         self._closing = False
         self._logged_in = False
         self._login_name = ""
@@ -352,7 +354,7 @@ class App(ctk.CTk):
             self._load_squad()
         else:
             self.squad.grid()
-            self._start_request("refresh_market")
+            self._refresh_market()
         self._raise_scout()
 
     def _show_leagues(self):
@@ -401,8 +403,36 @@ class App(ctk.CTk):
             self._start_request("load_squad")
 
     def _refresh_market(self):
-        if not self._busy and self._logged_in:
-            self._start_request("refresh_market")
+        if self._busy or not self._logged_in or self._market_refresh is not None or self.client is None:
+            return
+        client, squad, revision = self.client, self.squad, self._market_revision
+        token = client._token
+        result = Queue()
+        self._market_refresh = result
+
+        def fetch():
+            try:
+                response = client.load_team()
+                if response["ok"]:
+                    response["market_statistics"], response["recommendations"] = client.market_statistics(
+                        include_recommendations=True)
+            except (OSError, ValueError, KeyError, TypeError):
+                response = {"ok": False}
+            result.put(response)
+
+        def receive():
+            try:
+                response = result.get_nowait()
+            except Empty:
+                self.after(50, receive)
+                return
+            self._market_refresh = None
+            if (response["ok"] and self._logged_in and client._token == token
+                    and self.squad is squad and self._market_revision == revision):
+                squad.apply_market(response)
+
+        Thread(target=fetch, daemon=True).start()
+        self.after(50, receive)
 
     def _load_team_statistics(self):
         self._start_request("team_statistics")
@@ -498,6 +528,8 @@ class App(ctk.CTk):
         self._page = "login"
 
     def _start_request(self, kind, *args):
+        if kind in ("load_squad", "save_squad", "logout"):
+            self._market_revision += 1
         self._busy = True
         for widget in (self.mode, self.username, self.password, self.show_password,
                        self.submit_button, self.google_button):
@@ -538,11 +570,8 @@ class App(ctk.CTk):
                 response = self.client.team_statistics()
             elif kind == "team_statistics_round":
                 response = self.client.team_statistics_round(*args)
-            elif kind in ("load_squad", "refresh_market"):
+            elif kind == "load_squad":
                 response = self.client.load_team()
-                if response["ok"] and kind == "refresh_market":
-                    response["market_statistics"], response["recommendations"] = self.client.market_statistics(
-                        include_recommendations=True)
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league"):
@@ -613,8 +642,6 @@ class App(ctk.CTk):
             self.scout.receive(response)
         elif response["ok"] and kind == "load_squad":
             self.squad.render_team(response["team"], response)
-        elif response["ok"] and kind == "refresh_market":
-            self.squad.apply_market(response)
         elif kind == "team_statistics":
             self.squad.statistics.receive(response)
         elif kind == "team_statistics_round":

@@ -434,8 +434,11 @@ class Server:
             end = offset + 100
             rows = self.database.market_statistics(self.season, self.sports_api.SEASON_ID, catalog[offset:end],
                                                    self.chart_evidence.get("official_scores", {}))
+            saved = self.database.ai_recommendations(self.season)
+            recommendations = {player: {key: value for key, value in saved[player].items() if key != "input_version"}
+                               for player in catalog[offset:end] if player in saved}
             return {"ok": True, "players": rows, "next_offset": end if end < len(catalog) else None,
-                    "recommendations": self.saved_ai_recommendations(catalog[offset:end])}
+                    "recommendations": recommendations}
         if action == "team_statistics":
             return {"ok": True, **self.database.team_statistics(user_id, self.season)}
         if action == "scout_chat":

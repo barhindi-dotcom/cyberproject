@@ -1306,6 +1306,15 @@ class Database:
                 WHERE excluded.generated_at >= ai_recommendations.generated_at
             """, [(season, player, version, now, json.dumps(result, ensure_ascii=False)) for player, version, result in rows])
 
+    def update_ai_recommendation_freshness(self, season, rows):
+        if not rows:
+            return
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                UPDATE ai_recommendations SET result=json_set(result, '$.stale', json(?))
+                WHERE season=? AND player_id=? AND input_version=?
+            """, [(json.dumps(stale), season, player, version) for player, version, stale in rows])
+
     def reserve_gemini_request(self, now=None):
         """Limit chat to ten attempts in any 24 hours, across restarts."""
         now = time() if now is None else now

@@ -43,6 +43,7 @@ class AIRecommendationTests(unittest.TestCase):
                 sync.step(["p"], 105)
             saved = Database(path).ai_recommendations("season")["p"]
             self.assertEqual((saved["score"], saved["generated_at"]), (8, 104))
+            self.assertTrue(saved["stale"])
             generate.side_effect = None
             self.assertEqual(sync.step(["p"], 106), 1)
 
