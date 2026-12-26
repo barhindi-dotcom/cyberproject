@@ -4,6 +4,8 @@ from datetime import datetime
 
 import customtkinter as ctk
 
+from hebrew_ui import Button, Label, OptionMenu
+
 from client import player_club, player_name, read_players
 
 
@@ -44,7 +46,7 @@ class ResultsScreen(ctk.CTkFrame):
         title = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
         title.grid(row=1, column=0, sticky="ew", padx=16, pady=(14, 10))
         self.label(title, "תוצאות המחזור", 29, bold=True).pack(side="right", padx=18, pady=12)
-        self.round_menu = ctk.CTkOptionMenu(title, values=["מחזור —"], command=self.choose_round,
+        self.round_menu = OptionMenu(title, values=["מחזור —"], command=self.choose_round,
                                             fg_color=self.ACID, button_color="#BFCF36",
                                             button_hover_color="#A6B52D", text_color=self.INK,
                                             font=("Segoe UI", 15, "bold"), width=135, height=36, corner_radius=2)
@@ -76,11 +78,11 @@ class ResultsScreen(ctk.CTkFrame):
         self.status.grid(row=3, column=0, sticky="e", padx=20, pady=(0, 8))
 
     def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
-        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+        return Label(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
 
     def button(self, parent, text, command):
-        return ctk.CTkButton(parent, text=text, command=command, width=80, height=34,
+        return Button(parent, text=text, command=command, width=80, height=34,
                              corner_radius=2, font=("Segoe UI", 14, "bold"),
                              fg_color=self.PANEL, text_color=self.WHITE, hover_color=self.LINE)
 
@@ -177,7 +179,7 @@ class ResultsScreen(ctk.CTkFrame):
         club = player_club(player) if player else "מועדון לא זמין"
         captain = row["id"] == captain_id
         text = name + ("  (C)" if captain else "")
-        name_widget = (ctk.CTkButton(card, text=text, command=lambda: self.open_profile(player), anchor="e",
+        name_widget = (Button(card, text=text, command=lambda: self.open_profile(player), anchor="e",
                                      fg_color="transparent", hover_color=self.LINE, text_color=self.WHITE,
                                      font=("Segoe UI", 16, "bold"), height=28) if player else
                        self.label(card, text, 16, self.WHITE, True, anchor="e", wraplength=145))

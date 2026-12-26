@@ -4,6 +4,8 @@ import tkinter as tk
 from math import ceil
 
 import customtkinter as ctk
+
+from hebrew_ui import Button
 from client import player_name
 
 
@@ -21,7 +23,7 @@ class TeamStatisticsPanel(ctk.CTkFrame):
         header = ctk.CTkFrame(self, fg_color=parent.PANEL)
         header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         parent._label(header, "סטטיסטיקות קבוצתיות", 23, bold=True).pack(side="right", padx=14, pady=10)
-        ctk.CTkButton(header, text="חזרה להרכב", command=back, fg_color=parent.LINE).pack(side="left", padx=14)
+        Button(header, text="חזרה להרכב", command=back, fg_color=parent.LINE).pack(side="left", padx=14)
         self.content = ctk.CTkFrame(self, fg_color=parent.INK)
         self.content.grid(row=1, column=0, sticky="nsew")
 
@@ -88,7 +90,7 @@ class TeamStatisticsPanel(ctk.CTkFrame):
         header = ctk.CTkFrame(panel, fg_color="transparent")
         header.pack(fill="x", padx=12, pady=8)
         screen._label(header, f"מחזור {row['round']} · {self.TITLES[field]}", 20, screen.ACID, True).pack(side="right")
-        ctk.CTkButton(header, text="סגור", command=self.close_round, width=72, fg_color=screen.LINE).pack(side="left")
+        Button(header, text="סגור", command=self.close_round, width=72, fg_color=screen.LINE).pack(side="left")
         self.round_body = ctk.CTkScrollableFrame(panel, fg_color=screen.INK)
         self.round_body.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         if field == "points":

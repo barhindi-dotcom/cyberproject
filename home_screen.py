@@ -5,6 +5,8 @@ from pathlib import Path
 import tkinter as tk
 
 import customtkinter as ctk
+
+from hebrew_ui import Button, Label
 from PIL import Image, ImageOps, ImageTk
 
 from client import player_name, read_players
@@ -31,16 +33,16 @@ class HomeScreen(ctk.CTkFrame):
         )
         for title in ("בית", "הרכב", "ליגות", "תוצאות"):
             if title == "תוצאות" and open_results is not None:
-                ctk.CTkButton(header, text=title, command=open_results, width=76, height=36,
+                Button(header, text=title, command=open_results, width=76, height=36,
                               fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE,
                               font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=10)
                 continue
             if title == "ליגות" and open_leagues is not None:
-                self.league_button = ctk.CTkButton(header, text=title, command=open_leagues, width=76, height=36, fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE, font=("Segoe UI", 17, "bold"), corner_radius=2)
+                self.league_button = Button(header, text=title, command=open_leagues, width=76, height=36, fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE, font=("Segoe UI", 17, "bold"), corner_radius=2)
                 self.league_button.pack(side="right", padx=10)
                 continue
             if title == "הרכב" and open_squad is not None:
-                self.squad_button = ctk.CTkButton(
+                self.squad_button = Button(
                     header, text=title, command=open_squad, width=76, height=36,
                     fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE,
                     font=("Segoe UI", 17, "bold"), corner_radius=2,
@@ -51,14 +53,14 @@ class HomeScreen(ctk.CTkFrame):
             if title == "בית":
                 tab.configure(fg_color=self.ACID, corner_radius=2, width=76, anchor="center", height=36)
             tab.pack(side="right", padx=10)
-        self.logout_button = ctk.CTkButton(
+        self.logout_button = Button(
             header, text="התנתקות", command=logout, width=90, height=33, corner_radius=3,
             fg_color="transparent", border_width=1, border_color=self.LINE,
             text_color=self.WHITE, hover_color=self.PANEL, font=("Segoe UI", 13),
         )
         self.logout_button.pack(side="left", padx=(24, 8))
         self._label(header, username, 15, self.WHITE, bold=True).pack(side="left", padx=12)
-        self.refresh_button = ctk.CTkButton(
+        self.refresh_button = Button(
             header, text="רענון", command=refresh, width=70, height=33,
             fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK,
             corner_radius=3, font=("Segoe UI", 13, "bold"),
@@ -115,7 +117,7 @@ class HomeScreen(ctk.CTkFrame):
     def _label(self, parent, text, size, color, bold=False, italic=False):
         font = ctk.CTkFont(family="Segoe UI", size=size, weight="bold" if bold else "normal",
                            slant="italic" if italic else "roman")
-        return ctk.CTkLabel(parent, text=text, text_color=color, font=font,
+        return Label(parent, text=text, text_color=color, font=font,
                             anchor="e", justify="right")
 
     def _resize_photo(self, event):

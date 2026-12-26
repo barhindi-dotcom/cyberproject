@@ -2,6 +2,8 @@
 
 import customtkinter as ctk
 
+from hebrew_ui import Button, Entry, Label
+
 from protocol import LEAGUE_PAGE_SIZE
 
 
@@ -61,11 +63,11 @@ class LeagueScreen(ctk.CTkFrame):
         self.expanded = None
 
     def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
-        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+        return Label(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
 
     def button(self, parent, text, command, accent=False):
-        return ctk.CTkButton(parent, text=text, command=command, width=86, height=34,
+        return Button(parent, text=text, command=command, width=86, height=34,
                              corner_radius=2, font=("Segoe UI", 14, "bold"),
                              fg_color=self.ACID if accent else self.PANEL,
                              text_color=self.INK if accent else self.WHITE,
@@ -141,7 +143,7 @@ class LeagueScreen(ctk.CTkFrame):
         self.dialog.transient(self.winfo_toplevel())
         self.dialog.grab_set()
         self.label(self.dialog, "שם הליגה" if create else "קוד הזמנה", 20, bold=True).pack(pady=(20, 8))
-        entry = ctk.CTkEntry(self.dialog, width=300, height=38, justify="right")
+        entry = Entry(self.dialog, width=300, height=38, justify="right")
         entry.pack(pady=5)
         self.form_status = self.label(self.dialog, "", 13, "#FFB0A8")
         self.form_status.pack()

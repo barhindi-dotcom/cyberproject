@@ -4,6 +4,8 @@ import re
 
 import customtkinter as ctk
 
+from hebrew_ui import Button, Entry, Label
+
 from scout_chat import QUICK_QUESTIONS, WELCOME
 
 
@@ -16,21 +18,21 @@ class ScoutPanel(ctk.CTkFrame):
         self.pending = None
         header = ctk.CTkFrame(self, fg_color="#0D1927", corner_radius=12)
         header.pack(fill="x", padx=4, pady=(4, 0))
-        ctk.CTkLabel(header, text="הסקאוטר", font=("Segoe UI", 23, "bold")).pack(side="right", padx=14, pady=6)
-        ctk.CTkButton(header, text="×", width=34, command=self.place_forget, fg_color="transparent").pack(side="left", padx=8)
+        Label(header, text="הסקאוטר", font=("Segoe UI", 23, "bold")).pack(side="right", padx=14, pady=6)
+        Button(header, text="×", width=34, command=self.place_forget, fg_color="transparent").pack(side="left", padx=8)
         self.messages = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.messages.pack(fill="both", expand=True, padx=5, pady=4)
         self.messages.bind("<Configure>", self._resize_bubbles, add="+")
         self.bubble(WELCOME, False, scroll=False)
         for label, question in QUICK_QUESTIONS:
-            ctk.CTkButton(self.messages, text=label, anchor="e", fg_color="#223E55",
+            Button(self.messages, text=label, anchor="e", fg_color="#223E55",
                           command=lambda q=question: self.submit(q)).pack(fill="x", padx=8, pady=3)
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.pack(fill="x", padx=12, pady=(2, 10))
-        self.entry = ctk.CTkEntry(footer, placeholder_text="כתוב הודעה", justify="right", height=36)
+        self.entry = Entry(footer, placeholder_text="כתוב הודעה", justify="right", height=36)
         self.entry.pack(side="right", fill="x", expand=True, padx=(6, 0))
         self.entry.bind("<Return>", lambda _: self.submit(self.entry.get()))
-        ctk.CTkButton(footer, text="שלח", width=58, height=36, fg_color=parent.ACCENT, text_color="#0D1927",
+        Button(footer, text="שלח", width=58, height=36, fg_color=parent.ACCENT, text_color="#0D1927",
                       command=lambda: self.submit(self.entry.get())).pack(side="left")
 
     def _bubble_width(self):
@@ -45,8 +47,7 @@ class ScoutPanel(ctk.CTkFrame):
     def bubble(self, text, user, *, scroll=True):
         if not user:
             text = re.sub(r"(?m)^\s*#{1,6} +", "", text).replace("**", "").replace("__", "")
-        text = "\n".join("\u200f" + line if line else "" for line in text.split("\n"))
-        label = ctk.CTkLabel(self.messages, text=text, wraplength=self._bubble_width(), corner_radius=12, justify="right",
+        label = Label(self.messages, text=text, wraplength=self._bubble_width(), corner_radius=12, justify="right",
                              padx=11, pady=7, fg_color="#DFEF45" if user else "#203A51",
                              text_color="#101626" if user else "#F7F2E4", font=("Segoe UI", 14))
         label.pack(anchor="e" if user else "w", padx=8, pady=4)

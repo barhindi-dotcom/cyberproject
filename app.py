@@ -5,6 +5,8 @@ from threading import Event, Thread
 
 import customtkinter as ctk
 
+from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton
+
 from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
@@ -66,22 +68,22 @@ class App(ctk.CTk):
         brand.grid(row=0, column=0, sticky="nsew", padx=(24, 12), pady=24)
         brand.grid_columnconfigure(0, weight=1)
         brand.grid_rowconfigure(1, weight=1)
-        ctk.CTkLabel(
+        Label(
             brand, text="FANTASY XI", font=("Segoe UI", 19, "bold"),
             text_color=self.ACCENT, anchor="w",
         ).grid(row=0, column=0, sticky="ew", padx=35, pady=(34, 0))
         brand_center = ctk.CTkFrame(brand, fg_color="transparent")
         brand_center.grid(row=1, column=0, sticky="ew", padx=35)
-        ctk.CTkLabel(
+        Label(
             brand_center, text="Build your\nstarting XI.", justify="left",
             font=("Segoe UI", 48, "bold"), text_color=self.TEXT, anchor="w",
         ).pack(fill="x")
-        ctk.CTkLabel(
+        Label(
             brand_center, text="Pick your squad, earn points and compete with friends.",
             font=("Segoe UI", 16), text_color=self.MUTED, justify="left",
             wraplength=290, anchor="w",
         ).pack(fill="x", pady=(20, 0))
-        ctk.CTkLabel(
+        Label(
             brand, text="ISRAELI PREMIER LEAGUE", font=("Segoe UI", 13, "bold"),
             text_color=self.MUTED, anchor="w",
         ).grid(row=2, column=0, sticky="ew", padx=35, pady=(0, 34))
@@ -97,7 +99,7 @@ class App(ctk.CTk):
         self.form = ctk.CTkFrame(content, fg_color="transparent")
         self.form.pack(fill="x")
 
-        self.mode = ctk.CTkSegmentedButton(
+        self.mode = SegmentedButton(
             self.form, values=["Sign in", "Create account"], command=self._change_mode,
             height=40, corner_radius=10, font=("Segoe UI", 13, "bold"),
             fg_color=self.FIELD, selected_color="#40536A",
@@ -106,12 +108,12 @@ class App(ctk.CTk):
         )
         self.mode.pack(fill="x", pady=(0, 23))
         self.mode.set("Sign in")
-        self.heading = ctk.CTkLabel(
+        self.heading = Label(
             self.form, text="", font=("Segoe UI", 28, "bold"),
             text_color=self.TEXT, anchor="w",
         )
         self.heading.pack(fill="x")
-        self.subtitle = ctk.CTkLabel(
+        self.subtitle = Label(
             self.form, text="", font=("Segoe UI", 14), text_color=self.MUTED,
             anchor="w", justify="left", wraplength=310,
         )
@@ -119,31 +121,31 @@ class App(ctk.CTk):
 
         self.username_caption, self.username = self._entry(self.form, "Username", "Enter username")
         _, self.password = self._entry(self.form, "Password", "Enter password", show="•")
-        self.show_password = ctk.CTkCheckBox(
+        self.show_password = CheckBox(
             self.form, text="Show password", command=self._toggle_password,
             font=("Segoe UI", 12), text_color=self.MUTED, fg_color=self.ACCENT,
             checkmark_color=self.BACKGROUND, hover_color="#C9DA30", checkbox_width=19,
             checkbox_height=19,
         )
         self.show_password.pack(anchor="w", pady=(0, 16))
-        self.submit_button = ctk.CTkButton(
+        self.submit_button = Button(
             self.form, text="", command=self._submit, height=46, corner_radius=11,
             font=("Segoe UI", 15, "bold"), fg_color=self.ACCENT,
             hover_color="#C9DA30", text_color=self.BACKGROUND,
         )
         self.submit_button.pack(fill="x")
-        self.google_button = ctk.CTkButton(
+        self.google_button = Button(
             self.form, text="Continue with Google", command=self._google_sign_in, height=44,
             corner_radius=8, fg_color="#F5F7FA", hover_color="#DCE3ED", text_color="#202124",
             font=("Segoe UI", 15, "bold"),
         )
         self.google_button.pack(fill="x", pady=(12, 0))
-        self.cancel_google_button = ctk.CTkButton(
+        self.cancel_google_button = Button(
             self.form, text="Cancel Google sign-in", command=self._google_cancel.set,
             fg_color="transparent", hover_color=self.FIELD, text_color=self.MUTED,
         )
 
-        self.status = ctk.CTkLabel(
+        self.status = Label(
             content, text="", font=("Segoe UI", 13), text_color=self.MUTED,
             anchor="w", justify="left", wraplength=310, height=44,
         )
@@ -151,12 +153,12 @@ class App(ctk.CTk):
         self._change_mode("Sign in")
 
     def _entry(self, parent, label, placeholder, show=None):
-        caption = ctk.CTkLabel(
+        caption = Label(
             parent, text=label, font=("Segoe UI", 13, "bold"),
             text_color=self.TEXT, anchor="w",
         )
         caption.pack(fill="x", pady=(0, 5))
-        entry = ctk.CTkEntry(
+        entry = Entry(
             parent, placeholder_text=placeholder, show=show or "", height=44,
             font=("Segoe UI", 15), corner_radius=10, fg_color=self.FIELD,
             border_color="#3C485A", text_color=self.TEXT,
@@ -208,22 +210,22 @@ class App(ctk.CTk):
         dialog.configure(fg_color=self.PANEL)
         dialog.transient(self)
         dialog.grab_set()
-        ctk.CTkLabel(dialog, text="Your Fantasy XI account", font=("Segoe UI", 22, "bold"),
+        Label(dialog, text="Your Fantasy XI account", font=("Segoe UI", 22, "bold"),
                      text_color=self.ACCENT).pack(pady=(20, 6))
         if link_required:
-            ctk.CTkLabel(dialog, text="This email is already associated with a fantasy account. Link it using its password.",
+            Label(dialog, text="This email is already associated with a fantasy account. Link it using its password.",
                          wraplength=345, text_color=self.MUTED).pack(pady=5)
         else:
-            ctk.CTkLabel(dialog, text="Choose a username for your new team or link your existing account.",
+            Label(dialog, text="Choose a username for your new team or link your existing account.",
                          wraplength=345, text_color=self.MUTED).pack(pady=5)
-        mode = ctk.CTkSegmentedButton(dialog, values=["New account", "Link existing"])
+        mode = SegmentedButton(dialog, values=["New account", "Link existing"])
         mode.pack(pady=8)
         mode.set("Link existing" if link_required else "New account")
         if link_required:
             mode.configure(state="disabled")
-        username = ctk.CTkEntry(dialog, width=305, height=40, placeholder_text="Username")
+        username = Entry(dialog, width=305, height=40, placeholder_text="Username")
         username.pack(pady=6)
-        password = ctk.CTkEntry(dialog, width=305, height=40, placeholder_text="Existing password", show="•")
+        password = Entry(dialog, width=305, height=40, placeholder_text="Existing password", show="•")
         if link_required:
             password.pack(pady=6)
         def change_mode(value):
@@ -233,7 +235,7 @@ class App(ctk.CTk):
                 password.delete(0, "end")
                 password.pack_forget()
         mode.configure(command=change_mode)
-        self.google_setup_status = ctk.CTkLabel(dialog, text="", wraplength=350, text_color=self.ERROR)
+        self.google_setup_status = Label(dialog, text="", wraplength=350, text_color=self.ERROR)
         self.google_setup_status.pack(pady=5)
         def submit():
             if self._busy:
@@ -242,7 +244,7 @@ class App(ctk.CTk):
                 self._start_request("google_link", ticket, username.get().strip(), password.get())
             else:
                 self._start_request("google_create", ticket, username.get().strip())
-        ctk.CTkButton(dialog, text="Continue", command=submit, fg_color=self.ACCENT,
+        Button(dialog, text="Continue", command=submit, fg_color=self.ACCENT,
                       text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=8)
         dialog.protocol("WM_DELETE_WINDOW", lambda: self._close_google_setup() if not self._busy else None)
         username.focus_set()
@@ -270,13 +272,13 @@ class App(ctk.CTk):
         dialog.transient(self)
         dialog.grab_set()
         dialog.protocol("WM_DELETE_WINDOW", self._logout)
-        ctk.CTkLabel(dialog, text="איך נקרא לקבוצה שלך?", font=("Segoe UI", 24, "bold"),
+        Label(dialog, text="איך נקרא לקבוצה שלך?", font=("Segoe UI", 24, "bold"),
                      text_color=self.ACCENT).pack(pady=(24, 8))
-        ctk.CTkLabel(dialog, text="השם יופיע בטבלאות הדירוג (עד 30 תווים)", text_color=self.MUTED).pack()
-        entry = ctk.CTkEntry(dialog, width=330, height=42, justify="right",
+        Label(dialog, text="השם יופיע בטבלאות הדירוג (עד 30 תווים)", text_color=self.MUTED).pack()
+        entry = Entry(dialog, width=330, height=42, justify="right",
                              placeholder_text="שם הקבוצה", font=("Segoe UI", 16))
         entry.pack(pady=15)
-        self.team_name_status = ctk.CTkLabel(dialog, text="", text_color=self.ERROR)
+        self.team_name_status = Label(dialog, text="", text_color=self.ERROR)
         self.team_name_status.pack()
         def submit():
             if not self._busy:
@@ -285,7 +287,7 @@ class App(ctk.CTk):
                     self.team_name_status.configure(text="יש להזין שם בין 1 ל־30 תווים")
                     return
                 self._start_request("set_team_name", name)
-        ctk.CTkButton(dialog, text="המשך למשחק", command=submit, fg_color=self.ACCENT,
+        Button(dialog, text="המשך למשחק", command=submit, fg_color=self.ACCENT,
                       text_color=self.BACKGROUND, hover_color="#C9DA30", height=38).pack(pady=8)
         entry.bind("<Return>", lambda event: submit())
         entry.focus_set()
@@ -307,7 +309,7 @@ class App(ctk.CTk):
         self.home.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._page = "home"
         if self.scout_button is None:
-            self.scout_button = ctk.CTkButton(
+            self.scout_button = Button(
                 self, text="💬", width=54, height=54, corner_radius=27, fg_color=self.ACCENT,
                 text_color=self.BACKGROUND, hover_color="#CBDD35", font=("Segoe UI", 20), command=self._toggle_scout,
             )

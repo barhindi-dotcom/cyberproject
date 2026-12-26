@@ -6,6 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 import customtkinter as ctk
+
+from hebrew_ui import Button, CheckBox, Entry, Label, OptionMenu
 from PIL import Image, ImageTk
 
 from client import player_club, player_name, read_players
@@ -176,20 +178,20 @@ class TransferMarket(ctk.CTkToplevel):
         filters.grid(row=2, column=0, sticky="ew", padx=16, pady=10)
         filters.grid_columnconfigure(1, weight=1)
         self.club_ids = {player_club(player): player["club_id"] for player in screen.draft.players.values()}
-        self.club_filter = ctk.CTkOptionMenu(
+        self.club_filter = OptionMenu(
             filters, values=[self.ALL_CLUBS, *sorted(self.club_ids, key=str.casefold)],
             width=180, height=40, fg_color=screen.PANEL, button_color=screen.LINE,
             command=lambda _: self._reset(),
         )
         self.club_filter.set(self.ALL_CLUBS)
         self.club_filter.grid(row=0, column=0, padx=(0, 8))
-        self.search = ctk.CTkEntry(
+        self.search = Entry(
             filters, placeholder_text="חיפוש לפי שם שחקן או קבוצה", height=40,
             fg_color=screen.PANEL, border_color=screen.LINE, justify="right",
         )
         self.search.grid(row=0, column=1, sticky="ew")
         self.search.bind("<KeyRelease>", lambda _: self._reset())
-        self.sort_order = ctk.CTkOptionMenu(
+        self.sort_order = OptionMenu(
             filters, values=[self.SORT_BY_NAME, self.SORT_LOW_TO_HIGH, self.SORT_HIGH_TO_LOW,
                              self.SORT_POINTS, self.SORT_OWNERSHIP_HIGH, self.SORT_OWNERSHIP_LOW,
                              self.SORT_AI_HIGH, self.SORT_AI_LOW],
@@ -198,11 +200,11 @@ class TransferMarket(ctk.CTkToplevel):
         )
         self.sort_order.set(self.SORT_BY_NAME)
         self.sort_order.grid(row=1, column=0, padx=(0, 8), pady=(8, 0))
-        self.affordable_only = ctk.CTkCheckBox(
+        self.affordable_only = CheckBox(
             filters, text="רק שחקנים בתקציב הזמין", command=self._reset,
         )
         self.affordable_only.grid(row=1, column=1, sticky="e", pady=(8, 0))
-        self.ai_filter = ctk.CTkOptionMenu(
+        self.ai_filter = OptionMenu(
             filters, values=[self.ALL_AI_SCORES, *self.AI_MINIMUMS], width=205, height=34,
             fg_color=screen.PANEL, button_color=screen.LINE, command=lambda _: self._reset(),
         )
@@ -212,15 +214,15 @@ class TransferMarket(ctk.CTkToplevel):
         self.rows.grid(row=3, column=0, sticky="nsew", padx=16)
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.grid(row=4, column=0, sticky="ew", padx=16, pady=10)
-        self.previous = ctk.CTkButton(footer, text="‹", width=38, fg_color=screen.LINE,
+        self.previous = Button(footer, text="‹", width=38, fg_color=screen.LINE,
                                       command=lambda: self._change_page(-1))
         self.previous.pack(side="left", padx=4)
-        self.next = ctk.CTkButton(footer, text="›", width=38, fg_color=screen.LINE,
+        self.next = Button(footer, text="›", width=38, fg_color=screen.LINE,
                                   command=lambda: self._change_page(1))
         self.next.pack(side="left", padx=4)
         self.page_label = screen._label(footer, "", 13, screen.MUTED)
         self.page_label.pack(side="left", padx=10)
-        ctk.CTkButton(footer, text="ביטול", command=screen._close_dialog,
+        Button(footer, text="ביטול", command=screen._close_dialog,
                       fg_color=screen.LINE, width=90).pack(side="right")
         self._render()
 
@@ -292,7 +294,7 @@ class TransferMarket(ctk.CTkToplevel):
                 screen.draft.validate_selection(key, self.outgoing)
             except ValueError as error:
                 reason = str(error)
-            button = ctk.CTkButton(
+            button = Button(
                 row, text="בחר" if reason is None else "לא זמין", width=80, height=34,
                 fg_color=screen.LINE if reason else screen.ACID, hover_color="#C9DA30",
                 text_color=screen.MUTED if reason else screen.INK,
@@ -311,7 +313,7 @@ class TransferMarket(ctk.CTkToplevel):
             screen._label(metrics, f"נבחר ב־{ownership}", 12, screen.MUTED).pack(anchor="e")
             details = ctk.CTkFrame(row, fg_color="transparent")
             details.pack(side="right", fill="x", expand=True, padx=10, pady=3)
-            ctk.CTkButton(details, text=player_name(player), command=lambda row=player: screen.open_profile(row, (), self),
+            Button(details, text=player_name(player), command=lambda row=player: screen.open_profile(row, (), self),
                           height=25, anchor="e", fg_color="transparent", hover_color=screen.LINE,
                           text_color=screen.WHITE, font=("Segoe UI", 16, "bold")).pack(anchor="e")
             screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
@@ -365,13 +367,13 @@ class SquadScreen(ctk.CTkFrame):
         footer = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
         self._pitch_footer = footer
         footer.grid(row=2, column=0, sticky="ew", padx=14, pady=(9, 12))
-        self.save_button = ctk.CTkButton(
+        self.save_button = Button(
             footer, text="שמירת הרכב", width=165, height=40, command=self._submit,
             fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK,
             font=("Segoe UI", 16, "bold"), corner_radius=3,
         )
         self.save_button.pack(side="left", padx=(8, 5), pady=7)
-        self.load_button = ctk.CTkButton(
+        self.load_button = Button(
             footer, text="ביטול שינויים", command=self._confirm_discard, width=125, height=40,
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
@@ -397,14 +399,14 @@ class SquadScreen(ctk.CTkFrame):
         self._pitch_footer.grid()
 
     def _label(self, parent, text, size=14, color=None, bold=False):
-        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+        return Label(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"))
 
     def _build_header(self, username, go_home, logout, open_leagues, open_results):
         header = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
         header.grid(row=0, column=0, sticky="ew")
         self._label(header, "FANTASY XI", 29, self.ACID, True).pack(side="right", padx=24, pady=14)
-        self.home_button = ctk.CTkButton(
+        self.home_button = Button(
             header, text="בית", command=go_home, width=70, height=36, corner_radius=2,
             fg_color="transparent", hover_color=self.PANEL, font=("Segoe UI", 17, "bold"),
         )
@@ -414,14 +416,14 @@ class SquadScreen(ctk.CTkFrame):
         active.pack(side="right", padx=8)
         for title in ("ליגות", "תוצאות"):
             if title == "תוצאות" and open_results is not None:
-                ctk.CTkButton(header, text=title, command=open_results, width=76, height=36,
+                Button(header, text=title, command=open_results, width=76, height=36,
                               fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE,
                               font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=8)
             elif title == "ליגות" and open_leagues is not None:
-                ctk.CTkButton(header, text=title, command=open_leagues, width=76, height=36, fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE, font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=8)
+                Button(header, text=title, command=open_leagues, width=76, height=36, fg_color="transparent", hover_color=self.PANEL, text_color=self.WHITE, font=("Segoe UI", 17, "bold"), corner_radius=2).pack(side="right", padx=8)
             else:
                 self._label(header, title, 17, self.MUTED, True).pack(side="right", padx=10)
-        self.logout_button = ctk.CTkButton(
+        self.logout_button = Button(
             header, text="התנתקות", command=logout, width=90, height=33,
             fg_color="transparent", border_width=1, border_color=self.LINE, corner_radius=3,
         )
@@ -442,12 +444,12 @@ class SquadScreen(ctk.CTkFrame):
         lineup_controls.grid(row=0, column=2, sticky="e")
         self._label(lineup_controls, "ניהול הרכב", 23, self.WHITE, True).pack(side="right", padx=(8, 12))
         if self._load_statistics is not None:
-            self.statistics_button = ctk.CTkButton(
+            self.statistics_button = Button(
                 stats, text="סטטיסטיקות קבוצתיות", command=self._show_statistics,
                 width=165, height=36, fg_color=self.LINE, hover_color=self.INK,
             )
             self.statistics_button.grid(row=0, column=1, padx=8)
-        self.formation = ctk.CTkOptionMenu(
+        self.formation = OptionMenu(
             lineup_controls, values=list(FORMATIONS), command=self._formation_changed, width=93,
             fg_color=self.INK, button_color=self.LINE, button_hover_color=self.LINE,
         )
@@ -550,12 +552,12 @@ class SquadScreen(ctk.CTkFrame):
             self._close_dialog()
             self._load()
 
-        dialog.confirm_button = ctk.CTkButton(
+        dialog.confirm_button = Button(
             buttons, text="כן, בטל שינויים", command=discard,
             fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK, height=39,
         )
         dialog.confirm_button.pack(side="left", expand=True, fill="x", padx=(0, 5))
-        dialog.cancel_button = ctk.CTkButton(
+        dialog.cancel_button = Button(
             buttons, text="המשך עריכה", command=self._close_dialog,
             fg_color=self.PANEL, hover_color=self.LINE, height=39,
         )

@@ -5,6 +5,8 @@ import tkinter as tk
 
 import customtkinter as ctk
 
+from hebrew_ui import Button, Label, SegmentedButton
+
 from client import player_club, player_name
 from recommendation_display import recommendation_text
 from player_profile import STAT_GROUPS
@@ -66,11 +68,11 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.render_statistics({}, [])
 
     def label(self, parent, text, size=15, color=None, bold=False, **kwargs):
-        return ctk.CTkLabel(parent, text=text, text_color=color or self.WHITE,
+        return Label(parent, text=text, text_color=color or self.WHITE,
                             font=("Segoe UI", size, "bold" if bold else "normal"), **kwargs)
 
     def button(self, parent, text, command, accent=False):
-        return ctk.CTkButton(parent, text=text, command=command, width=95, height=36, corner_radius=3,
+        return Button(parent, text=text, command=command, width=95, height=36, corner_radius=3,
                              fg_color=self.ACID if accent else self.LINE, hover_color="#BCCB38" if accent else "#495A70",
                              text_color=self.INK if accent else self.WHITE, font=("Segoe UI", 13, "bold"))
 
@@ -259,7 +261,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                 canvas.create_text(x, 160, text=str(row['round']), fill=self.MUTED, tags=tag)
                 canvas.tag_bind(tag, '<Button-1>', lambda _, selected=row: select(selected))
 
-        toggle = ctk.CTkSegmentedButton(panel, values=list(titles), command=draw)
+        toggle = SegmentedButton(panel, values=list(titles), command=draw)
         toggle.set("נקודות פנטזי")
         toggle.pack(anchor="e", padx=12)
         canvas.pack(fill="x", padx=10, pady=(5, 0))
