@@ -6,6 +6,7 @@ import tkinter as tk
 import customtkinter as ctk
 
 from client import player_club, player_name
+from recommendation_display import recommendation_text
 from player_profile import STAT_GROUPS
 
 
@@ -42,6 +43,9 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.label(header, player_name(player), 31, bold=True, anchor="e").grid(row=0, column=1, sticky="ew", padx=18, pady=(15, 0))
         detail = f"{player_club(player)}  ·  {self.POSITIONS.get(player['position'], player['position'])}"
         self.label(header, detail, 15, self.MUTED, anchor="e").grid(row=1, column=1, sticky="ew", padx=18, pady=(0, 15))
+        self.recommendation = self.label(header, recommendation_text(None), 14, self.ACID, anchor="e",
+                                         wraplength=450, justify="right")
+        self.recommendation.grid(row=2, column=1, sticky="ew", padx=18, pady=(0, 12))
         self.status = self.label(self, "טוען נתוני שחקן…", 14, self.MUTED, anchor="e", wraplength=780, justify="right")
         self.status.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 5))
         self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0, scrollbar_button_color=self.LINE)
@@ -93,6 +97,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         profile = response["profile"]
         if profile["player_id"] != self.player_id:
             return
+        self.recommendation.configure(text=recommendation_text(profile.get("recommendation")))
         if "price_millions" in profile:
             self.price_label.configure(text=f"{profile['price_millions']:g}M")
         status = profile["status"]

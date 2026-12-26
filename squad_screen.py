@@ -10,6 +10,7 @@ from PIL import Image, ImageTk
 
 from client import player_club, player_name, read_players
 from fantasy_team import FantasyTeam
+from recommendation_display import recommendation_text
 from team_statistics_screen import TeamStatisticsPanel
 
 
@@ -29,6 +30,7 @@ class SquadDraft:
     def __init__(self, players):
         self.players = {player["player_id"]: dict(player) for player in players}
         self.market_statistics = {}
+        self.recommendations = {}
         self.base_prices = {key: round(row["price_millions"] * 10) for key, row in self.players.items()}
         self.budget_units = FantasyTeam.BUDGET_MILLIONS * 10
         self.formation = "4-4-2"
@@ -44,6 +46,8 @@ class SquadDraft:
         self.budget_units = market["team_value_units"]
         if "market_statistics" in market:
             self.market_statistics = market["market_statistics"]
+        if "recommendations" in market:
+            self.recommendations = market["recommendations"]
         for row in market.get("catalog_updates", []):
             key = row["player_id"]
             self.players[key] = dict(row)
@@ -291,6 +295,10 @@ class TransferMarket(ctk.CTkToplevel):
                           height=25, anchor="e", fg_color="transparent", hover_color=screen.LINE,
                           text_color=screen.WHITE, font=("Segoe UI", 16, "bold")).pack(anchor="e")
             screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
+            recommendation = screen._label(details, recommendation_text(screen.draft.recommendations.get(key)),
+                                           12, screen.ACID)
+            recommendation.configure(wraplength=220, justify="right")
+            recommendation.pack(anchor="e")
         if not players:
             screen._label(self.rows, "לא נמצא שחקן מתאים", 15, screen.MUTED).pack(pady=20)
 

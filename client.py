@@ -42,6 +42,8 @@ class Client:
         payload = (json.dumps(request) + "\n").encode("utf-8")
         if action == "google_finish":
             response = self._exchange(payload, timeout=20)
+        elif action == "market_statistics":
+            response = self._exchange(payload, timeout=15)
         else:
             response = self._exchange(payload)
         return json.loads(response.decode("utf-8"))
@@ -120,16 +122,18 @@ class Client:
             offset = response["next_offset"]
         return players
 
-    def market_statistics(self):
+    def market_statistics(self, *, include_recommendations=False):
         players = {}
+        recommendations = {}
         offset = 0
         while offset is not None:
             response = self._team_request("market_statistics", token=self._token, offset=offset)
             if not response["ok"]:
                 raise ValueError(response["error"])
             players.update({player: (points, ownership) for player, points, ownership in response["players"]})
+            recommendations.update(response.get("recommendations", {}))
             offset = response["next_offset"]
-        return players
+        return (players, recommendations) if include_recommendations else players
 
     def _with_catalog(self, response):
         if response["ok"]:

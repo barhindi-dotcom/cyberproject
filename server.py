@@ -149,13 +149,19 @@ class Server:
         return results
 
     def saved_ai_recommendation(self, player_id, now=None):
-        record = self.database.ai_recommendations(self.season).get(player_id)
-        if record is None:
-            return None
-        current = self._recommendation_inputs([player_id], now)[0]
+        return self.saved_ai_recommendations([player_id], now).get(player_id)
+
+    def saved_ai_recommendations(self, player_ids, now=None):
+        stored = self.database.ai_recommendations(self.season)
+        available = [player for player in player_ids if player in stored]
+        if not available:
+            return {}
         return {
-            **{key: value for key, value in record.items() if key != "input_version"},
-            "stale": record["input_version"] != recommendation_version(current),
+            data["player_id"]: {
+                **{key: value for key, value in stored[data["player_id"]].items() if key != "input_version"},
+                "stale": stored[data["player_id"]]["input_version"] != recommendation_version(data),
+            }
+            for data in self._recommendation_inputs(available, now)
         }
 
     def _recommendation_loop(self):
@@ -388,10 +394,11 @@ class Server:
             if not 0 <= offset <= 1_000_000:
                 raise ValueError("Invalid page offset.")
             catalog = sorted(self.fantasy_team.catalog)
-            end = offset + 150
+            end = offset + 100
             rows = self.database.market_statistics(self.season, self.sports_api.SEASON_ID, catalog[offset:end],
                                                    self.chart_evidence.get("official_scores", {}))
-            return {"ok": True, "players": rows, "next_offset": end if end < len(catalog) else None}
+            return {"ok": True, "players": rows, "next_offset": end if end < len(catalog) else None,
+                    "recommendations": self.saved_ai_recommendations(catalog[offset:end])}
         if action == "team_statistics":
             return {"ok": True, **self.database.team_statistics(user_id, self.season)}
         if action == "team_statistics_round":
@@ -425,7 +432,10 @@ class Server:
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}
         if action == "player_profile":
-            return {"ok": True, "profile": self.player_profile(message["player_id"])}
+            player = message["player_id"]
+            profile = self.player_profile(player)
+            profile["recommendation"] = self.saved_ai_recommendation(player)
+            return {"ok": True, "profile": profile}
         if action not in ("validate_team", "save_team"):
             raise ValueError("Unknown request.")
 

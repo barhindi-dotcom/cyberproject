@@ -4,7 +4,7 @@ import json
 
 
 MAX_MESSAGE_BYTES = 4096
-MAX_RESPONSE_BYTES = 16384
+MAX_RESPONSE_BYTES = 98304
 LEAGUE_PAGE_SIZE = 10
 
 # Each operation defines the required and optional JSON fields.
