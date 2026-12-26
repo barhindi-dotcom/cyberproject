@@ -39,6 +39,10 @@ def player_context(player_id, name, club, position, profile, schedule):
         "participation": [{"fixture_id": game["fixture_id"], "role": game["role"]} for game in row["games"]],
     } for row in profile["round_chart"]]
     known_points = [row["points"] for row in rounds if row["points"] is not None]
+    appearances = [{"fixture_id": game["fixture_id"], "round": row["round"], "opponent": game["opponent"],
+                    "points": game["points"], "minutes": game["minutes"]}
+                   for row in profile["round_chart"] for game in row["games"]
+                   if game["role"] in ("starter", "substitute", "played")]
     return {
         "player_id": player_id, "name": name, "club": club, "position": position, "season": profile["season"],
         "price_millions": profile["price_millions"], "profile_status": profile["status"],
@@ -48,5 +52,6 @@ def player_context(player_id, name, club, position, profile, schedule):
         "season_minutes": profile["statistics"].get("minutesPlayed"),
         "season_minutes_matches_measured": profile.get("field_coverage", {}).get("minutesPlayed"),
         "rounds": rounds,
+        "appearances": appearances,
         **schedule,
     }

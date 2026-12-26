@@ -6,10 +6,12 @@ import sqlite3
 import ssl
 from contextlib import closing
 from pathlib import Path
+from statistics import median
 from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from ai_context import game_rules, player_context
+from ai_recommendations import parse_recommendations, recommendation_prompt
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI
@@ -107,6 +109,33 @@ class Server:
 
     def ai_game_rules(self):
         return game_rules()
+
+    def ai_player_recommendations(self, player_ids, now=None):
+        if not 1 <= len(player_ids) <= 8 or len(set(player_ids)) != len(player_ids):
+            raise ValueError("Choose between one and eight distinct players.")
+        catalog = self.fantasy_team.catalog
+        market = self.database.market_state(None, catalog)["price_units"]
+        with closing(sqlite3.connect(self.database.path)) as connection:
+            kickoffs = dict(connection.execute("SELECT fixture_id, kickoff FROM scheduled_fixtures WHERE season=?", (self.season,)))
+        inputs = []
+        for player_id in player_ids:
+            data = self.ai_player_context(player_id, now)
+            appearances = sorted(data["appearances"], key=lambda row: (kickoffs.get(row["fixture_id"]) or 0, row["round"]))
+            inputs.append({key: data[key] for key in ("player_id", "name", "club", "position", "price_millions",
+                                                         "upcoming_fixtures", "schedule_updated_at")})
+            inputs[-1]["recent_matches"] = appearances[-3:]
+            inputs[-1]["position_median_price_millions"] = median(
+                market.get(key, round(base * 10)) / 10 for key, (base, _, position) in catalog.items()
+                if position == data["position"]
+            )
+        answer = self.gemini.generate(recommendation_prompt(inputs), self.database.reserve_gemini_request, structured=True)
+        results = parse_recommendations(answer, player_ids)
+        for data in inputs:
+            result = results[data["player_id"]]
+            result["low_confidence"] = (len(data["recent_matches"]) < 3 or len(data["upcoming_fixtures"] or ()) < 3
+                                        or any(row["points"] is None or row["minutes"] is None
+                                               for row in data["recent_matches"]))
+        return results
 
     def ai_player_context(self, player_id, now=None):
         profile = self.player_profile(player_id, queue_refresh=False)

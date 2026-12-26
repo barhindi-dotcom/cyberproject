@@ -28,14 +28,15 @@ class GeminiAPI:
             raise GeminiError("Gemini API key is missing or invalid.")
         return key
 
-    def generate(self, prompt, reserve_request):
+    def generate(self, prompt, reserve_request, *, structured=False):
         key = self.api_key()
         request = Request(
             f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             data=json.dumps({
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 256},
+                "generationConfig": ({"maxOutputTokens": 2048, "responseMimeType": "application/json"}
+                                     if structured else {"maxOutputTokens": 256}),
             }).encode("utf-8"),
         )
         if not reserve_request():
