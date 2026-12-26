@@ -17,7 +17,8 @@ class SquadDraftTests(unittest.TestCase):
                 remaining[position] -= 1
                 clubs[club] += 1
         self.assertEqual(len(draft.player_ids), 11)
-        self.assertEqual(draft.remaining, 6)
+        expected_remaining = 100 - sum(draft.players[player]["price_millions"] for player in draft.player_ids)
+        self.assertEqual(draft.remaining, expected_remaining)
         captain = draft.player_ids[0]
         draft.set_captain(captain)
         with self.assertRaises(ValueError):
@@ -27,7 +28,7 @@ class SquadDraftTests(unittest.TestCase):
         saved = {"player_ids": list(draft.player_ids), "captain_id": captain}
         draft.remove(captain)
         self.assertIsNone(draft.captain_id)
-        self.assertGreater(draft.remaining, 6)
+        self.assertEqual(draft.remaining, expected_remaining + draft.players[captain]["price_millions"])
         draft.load(saved)
         self.assertEqual(draft.player_ids, saved["player_ids"])
         self.assertEqual(draft.captain_id, captain)
