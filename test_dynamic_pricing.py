@@ -60,7 +60,7 @@ class DynamicPricingTests(unittest.TestCase):
                 db.update_player_prices(season, catalog)
                 self.assertEqual(db.market_state(owner, catalog)["price_units"].get("mid", 40), 40 + number // 2)
             market = db.market_state(owner, catalog)
-            self.assertEqual(market["price_units"], {"mid": 42, "forward": 42, "def": 42, "gk": 42, "bad": 38})
+            self.assertEqual(market["price_units"], {"mid": 42, "forward": 42, "bad": 38})
             self.assertEqual(market["team_value_units"], 1202)
             self.assertEqual(market["cash_units"], 1160)
             self.assertIsNone(db.save_team(owner, ["exact"], "exact", catalog=catalog))
@@ -74,7 +74,7 @@ class DynamicPricingTests(unittest.TestCase):
             draft.add("mid")
             self.assertEqual(draft.available_budget("mid"), 120.2)
 
-    def test_incomplete_round_and_interrupted_streak(self):
+    def test_incomplete_round_and_nonconsecutive_qualifying_rounds(self):
         with TemporaryDirectory() as folder:
             db = Database(Path(folder) / "prices.sqlite3")
             season = "2026/2027"
@@ -94,13 +94,39 @@ class DynamicPricingTests(unittest.TestCase):
                 for i in range(6):
                     db.record_fixture(f"{number}-{i}", season, number, {"mid": points} if i == 0 else {})
                 db.update_player_prices(season, catalog)
-                self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1200)
+                self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1200 if number <= 4 else 1201)
                 db.record_fixture(f"{number}-6", season, number, {})
                 db.update_player_prices(season, catalog)
             self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1201)
             db.record_fixture("5-0", season, 5, {"mid": -5})
             db.update_player_prices(season, catalog)
             self.assertEqual(db.market_state(uid, catalog)["team_value_units"], 1201)
+
+    def test_price_window_boundary_and_used_rounds_in_each_direction(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "prices.sqlite3"
+            db = Database(path)
+            season = "2026/2027"
+            catalog = {"keeper": (8, "a", "GK"), "expired": (8, "b", "DEF")}
+            fixtures = [(f"{number}-{i}", season, number, 100, "Home", "Away", "SCHEDULED", None, None)
+                        for number in range(1, 12) for i in range(7)]
+            db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+            db.update_player_prices(season, catalog)
+            # Rounds 1 and 5 qualify together. Round 5 then cannot be reused.
+            # The negative pair (4, 8) is independent from the positive pair.
+            keeper_scores = {1: 8, 4: -5, 5: 8, 6: 8, 8: -5, 9: -6, 10: 8}
+            for number in range(1, 12):
+                db.lock_round(season, number)
+                fixtures = [(*row[:6], "FINISHED", 0, 0) if row[2] == number else row for row in fixtures]
+                db.update_transfer_windows(season, [], 10, fixtures=fixtures)
+                for i in range(7):
+                    points = {"keeper": keeper_scores.get(number, 0), "expired": 8 if number in (1, 6) else 7}
+                    db.record_fixture(f"{number}-{i}", season, number, points if i == 0 else {})
+                db = Database(path)
+                db.update_player_prices(season, catalog)
+                prices = db.market_state(None, catalog)["price_units"]
+                self.assertNotIn("expired", prices)
+                self.assertEqual(prices.get("keeper", 80), 81 if 5 <= number < 8 or number >= 10 else 80)
 
     def test_insufficient_cash_is_atomic(self):
         with TemporaryDirectory() as folder:

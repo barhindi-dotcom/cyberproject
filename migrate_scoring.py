@@ -48,6 +48,9 @@ def migrate(path, *, reset_teams=False):
             connection.execute("DELETE FROM player_prices")
             connection.execute("DELETE FROM priced_rounds WHERE season=?", (scoring.season,))
             connection.execute("DELETE FROM pricing_start WHERE season=?", (scoring.season,))
+            for table in ("pricing_window_start", "price_adjustments"):
+                if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                    connection.execute(f"DELETE FROM {table} WHERE season=?", (scoring.season,))
     return counts
 
 

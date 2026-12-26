@@ -1341,34 +1341,59 @@ class Database:
             else:
                 first = start[0]
             last = connection.execute("SELECT MAX(round_number) FROM priced_rounds WHERE season = ?", (season,)).fetchone()[0]
+            connection.execute("""CREATE TABLE IF NOT EXISTS pricing_window_start (
+                season TEXT PRIMARY KEY, first_round INTEGER NOT NULL)""")
+            connection.execute("""CREATE TABLE IF NOT EXISTS price_adjustments (
+                season TEXT NOT NULL, player_id TEXT NOT NULL, direction INTEGER NOT NULL, last_round INTEGER NOT NULL,
+                PRIMARY KEY (season, player_id, direction))""")
+            connection.execute("INSERT OR IGNORE INTO pricing_window_start VALUES (?, ?)",
+                               (season, first if last is None else last + 1))
+            window_start = connection.execute("SELECT first_round FROM pricing_window_start WHERE season=?", (season,)).fetchone()[0]
             number = first if last is None else last + 1
             while True:
                 rows = connection.execute("""
-                    SELECT f.status, s.player_points FROM scheduled_fixtures f
+                    SELECT f.round_number, f.status, s.player_points FROM scheduled_fixtures f
                     LEFT JOIN scored_fixtures s ON s.fixture_id=f.fixture_id AND s.season=f.season
                       AND s.round_number=f.round_number
-                    WHERE f.season=? AND f.round_number=?
-                """, (season, number)).fetchall()
-                if len(rows) != 7 or any(status != "FINISHED" or points is None for status, points in rows):
+                    WHERE f.season=? AND f.round_number BETWEEN ? AND ?
+                """, (season, max(window_start, number - 4), number)).fetchall()
+                by_round = defaultdict(list)
+                for round_number, status, points in rows:
+                    by_round[round_number].append((status, points))
+                totals = {}
+                for round_number, fixtures in by_round.items():
+                    if len(fixtures) != 7 or any(status != "FINISHED" or points is None for status, points in fixtures):
+                        continue
+                    total = defaultdict(int)
+                    for _, points in fixtures:
+                        for player, score in json.loads(points).items():
+                            total[player] += score
+                    totals[round_number] = total
+                if number not in totals:
                     break
-                totals = defaultdict(int)
-                for _, points in rows:
-                    for player, score in json.loads(points).items():
-                        totals[player] += score
-                previous = {row[0]: (row[1], row[2]) for row in connection.execute(
-                    "SELECT player_id, price_units, streak FROM player_prices")}
-                for player, (base, _, position) in catalog.items():
-                    price, streak = previous.get(player, (round(base * 10), 0))
-                    points = totals.get(player, 0)
-                    direction = 1 if points > (7 if position in ("MID", "FWD") else 6) else -1 if points <= -5 else 0
-                    streak = streak + direction if direction and streak == direction else direction
-                    if abs(streak) == 2:
+                previous = dict(connection.execute("SELECT player_id, price_units FROM player_prices"))
+                last_adjustments = {(player, direction): last_round for player, direction, last_round in connection.execute(
+                    "SELECT player_id, direction, last_round FROM price_adjustments WHERE season=?", (season,)
+                )}
+                for player, (base, _, _) in catalog.items():
+                    price = previous.get(player, round(base * 10))
+                    points = totals[number].get(player, 0)
+                    direction = 1 if points > 7 else -1 if points <= -5 else 0
+                    cutoff = last_adjustments.get((player, direction), 0)
+                    if direction and any(
+                        cutoff < round_number < number
+                        and (scores.get(player, 0) > 7 if direction == 1 else scores.get(player, 0) <= -5)
+                        for round_number, scores in totals.items()
+                    ):
                         price = min(200, max(1, price + direction))
-                        streak = 0
+                        connection.execute("""
+                            INSERT INTO price_adjustments VALUES (?, ?, ?, ?)
+                            ON CONFLICT(season, player_id, direction) DO UPDATE SET last_round=excluded.last_round
+                        """, (season, player, direction, number))
                     connection.execute("""
                         INSERT INTO player_prices VALUES (?, ?, ?)
                         ON CONFLICT(player_id) DO UPDATE SET price_units=excluded.price_units, streak=excluded.streak
-                    """, (player, price, streak))
+                    """, (player, price, 0))
                 connection.execute("INSERT INTO priced_rounds VALUES (?, ?)", (season, number))
                 number += 1
 
