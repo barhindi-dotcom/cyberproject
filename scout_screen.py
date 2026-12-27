@@ -1,12 +1,13 @@
 """Floating in-game Scout conversation."""
 
 import re
+import tkinter as tk
 from pathlib import Path
 
 import customtkinter as ctk
 from PIL import Image
 
-from hebrew_ui import Button, Entry, Label
+from hebrew_ui import Button, Entry, Label, rtl_text
 
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, QUICK_QUESTIONS, SHARED_DAILY_LIMIT_MESSAGE, WELCOME
 
@@ -53,13 +54,53 @@ class ScoutPanel(ctk.CTkFrame):
             if isinstance(child, ctk.CTkLabel):
                 child.configure(wraplength=width)
 
-    def bubble(self, text, user, *, scroll=True):
+    def _linked_answer(self, text, players):
+        widget = tk.Text(self.messages, wrap="word", height=1, width=1, borderwidth=0,
+                         highlightthickness=0, padx=11, pady=7, background="#203A51",
+                         foreground="#F7F2E4", font=("Segoe UI", 12), cursor="arrow")
+        widget.tag_configure("paragraph", justify="right")
+        widget.insert("1.0", rtl_text(text), "paragraph")
+        names = sorted(players, key=lambda player: len(player["name"]), reverse=True)
+        patterns = []
+        for index, player in enumerate(names):
+            name = re.escape(player["name"]).replace(r"\ ", r"\s+")
+            name = re.sub("[׳'’]", "['׳’]", name)
+            patterns.append(f"(?P<player{index}>{name})")
+            tag = f"player{index}"
+            widget.tag_configure(tag, foreground="#DFEF45", underline=True)
+            widget.tag_bind(tag, "<Button-1>", lambda _event, selected=player: self.open_player(selected))
+            widget.tag_bind(tag, "<Enter>", lambda _event: widget.configure(cursor="hand2"))
+            widget.tag_bind(tag, "<Leave>", lambda _event: widget.configure(cursor="arrow"))
+        pattern = r"(?<!\w)[ובלמהכש]??(?:" + "|".join(patterns) + r")(?!\w)"
+        displayed = widget.get("1.0", "end-1c")
+        for match in re.finditer(pattern, displayed, re.IGNORECASE):
+            start, end = match.span(match.lastgroup)
+            start = widget.tk.call("string", "length", displayed[:start])
+            end = widget.tk.call("string", "length", displayed[:end])
+            widget.tag_add(match.lastgroup, f"1.0+{start}c", f"1.0+{end}c")
+        widget.configure(state="disabled")
+
+        def fit(_event):
+            lines = widget.count("1.0", "end-1c", "displaylines")
+            height = (lines[0] if lines else 0) + 1
+            if int(widget.cget("height")) != height:
+                widget.configure(height=height)
+                widget.yview_moveto(0)
+
+        widget.bind("<Configure>", fit)
+        widget.pack(fill="x", padx=8, pady=4)
+        return widget
+
+    def bubble(self, text, user, *, scroll=True, players=()):
         if not user:
             text = re.sub(r"(?m)^\s*#{1,6} +", "", text).replace("**", "").replace("__", "")
-        label = Label(self.messages, text=text, wraplength=self._bubble_width(), corner_radius=12, justify="right",
-                             padx=11, pady=7, fg_color="#DFEF45" if user else "#203A51",
-                             text_color="#101626" if user else "#F7F2E4", font=("Segoe UI", 14))
-        label.pack(anchor="e" if user else "w", padx=8, pady=4)
+        if players:
+            label = self._linked_answer(text, players)
+        else:
+            label = Label(self.messages, text=text, wraplength=self._bubble_width(), corner_radius=12, justify="right",
+                          padx=11, pady=7, fg_color="#DFEF45" if user else "#203A51",
+                          text_color="#101626" if user else "#F7F2E4", font=("Segoe UI", 14))
+            label.pack(anchor="e" if user else "w", padx=8, pady=4)
         if scroll:
             self.messages.update_idletasks()
             self.messages._parent_canvas.yview_moveto(1)
@@ -91,13 +132,4 @@ class ScoutPanel(ctk.CTkFrame):
                       else "לא הצלחתי לקבל תשובה כרגע. אפשר לנסות שוב.")
         self.pending = None
         players = response.get("players", []) if response["ok"] else []
-        self.bubble(answer, False, scroll=not players)
-        if players:
-            links = ctk.CTkFrame(self.messages, fg_color="transparent")
-            links.pack(fill="x", padx=8, pady=(0, 5))
-            for player in players:
-                Button(links, text=player["name"], anchor="e", height=28,
-                       fg_color="#223E55", text_color="#DFEF45",
-                       command=lambda selected=player: self.open_player(selected)).pack(fill="x", pady=2)
-            self.messages.update_idletasks()
-            self.messages._parent_canvas.yview_moveto(1)
+        self.bubble(answer, False, players=players)
