@@ -159,10 +159,6 @@ class Server:
                 SELECT fixture_id, round_number, home, away FROM scheduled_fixtures
                 WHERE season=? AND status='FINISHED' ORDER BY kickoff, round_number, fixture_id
             """, (self.season,)).fetchall()
-            latest_round = connection.execute("""
-                SELECT MAX(round_number) FROM scheduled_fixtures
-                WHERE season=? AND status='FINISHED'
-            """, (self.season,)).fetchone()[0]
         inputs = []
         for player_id in player_ids:
             data = self.ai_player_context(player_id, now)
@@ -182,7 +178,6 @@ class Server:
             inputs.append({key: data[key] for key in ("player_id", "name", "club", "position", "price_millions",
                                                          "upcoming_fixtures", "schedule_updated_at")})
             inputs[-1].update(recent_match_form(matches))
-            inputs[-1]["latest_finished_fixture_round"] = latest_round
             inputs[-1]["position_median_price_millions"] = median(
                 market.get(key, round(base * 10)) / 10 for key, (base, _, position) in catalog.items()
                 if position == data["position"]
@@ -224,8 +219,7 @@ class Server:
         sync = RecommendationSync(self.database, self.season, self._recommendation_inputs, self._generate_recommendations)
         while True:
             try:
-                count = sync.step(self.fantasy_team.catalog, time())
-                delay = 15 if count else 120
+                delay = self._refresh_recommendation_batch(sync)
             except GeminiRateLimit as error:
                 delay = max(60, error.retry_after if error.retry_after is not None else 3600)
                 print("Gemini paused recommendation refresh due to the provider quota.", flush=True)
@@ -233,6 +227,27 @@ class Server:
                 delay = 120
                 print(f"Gemini recommendation refresh deferred ({type(error).__name__}).", flush=True)
             sleep(delay)
+
+    def _refresh_recommendation_batch(self, sync):
+        catalog = self.fantasy_team.catalog
+
+        def fixture_players(home, away):
+            clubs = {TEAM_NAMES.get(normalize_name(name)) for name in (home, away)}
+            if None in clubs or len(clubs) != 2:
+                return None
+            return [player for player, (_, club, _) in catalog.items() if TEAM_IDS.get(club) in clubs]
+
+        queued = self.database.queue_fixture_recommendations(self.season, fixture_players)
+        if queued:
+            removed = [player for player in queued if player not in catalog]
+            self.database.finish_queued_recommendations(self.season, removed)
+            batch = [player for player in queued if player in catalog][:sync.BATCH_SIZE]
+            sync.step(batch, time(), queued=True)
+            return 15
+        saved = self.database.ai_recommendations(self.season)
+        missing = [player for player in catalog if player not in saved][:sync.BATCH_SIZE]
+        count = sync.step(missing, time()) if missing else 0
+        return 15 if count else 120
 
     def ai_player_context(self, player_id, now=None):
         profile = self.player_profile(player_id, queue_refresh=False)

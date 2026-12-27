@@ -1,4 +1,5 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,9 +10,49 @@ from database import Database
 from gemini_api import GeminiError
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 from server import Server
+from sports_fixture_fallback import TEAM_IDS
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_simultaneous_finished_fixtures_queue_only_the_four_clubs(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "matches.sqlite3"
+            season = "2026/2027"
+            db = Database(path)
+            db.lock_round(season, 1)
+            fixtures = [
+                ("game1", season, 1, 100, "Beitar Jerusalem", "Hapoel Tel Aviv", "FINISHED"),
+                ("game2", season, 1, 100, "Maccabi Tel Aviv", "Hapoel Be'er Sheva", "FINISHED"),
+            ]
+            db.update_transfer_windows(season, [], 100, fixtures)
+            club_ids = {number: key for key, number in TEAM_IDS.items()}
+            catalog = {str(i): (5, club_ids[club], "MID")
+                       for i, club in enumerate((5204, 5396, 5198, 5202, 5197, 5204))}
+            db.save_ai_recommendations(season, [(player, "old", {"score": 5}) for player in catalog], 1)
+
+            def import_score(fixture):
+                Database(path).record_fixture(fixture, season, 1, {"scorer": 5}, {"scorer": {"total_points": 5}})
+
+            with ThreadPoolExecutor(2) as executor:
+                list(executor.map(import_score, ("game1", "game2")))
+            import_score("game1")
+            server = Mock(database=Database(path), season=season)
+            server.fantasy_team.catalog = catalog
+            collect = Mock(side_effect=lambda ids, now: [{"player_id": player} for player in ids])
+            generate = Mock(side_effect=GeminiError("Temporary error"))
+            sync = RecommendationSync(server.database, season, collect, generate)
+            with self.assertRaises(GeminiError):
+                Server._refresh_recommendation_batch(server, sync)
+            generate.reset_mock(side_effect=True)
+            generate.side_effect = lambda rows: {row["player_id"]: {"score": 7} for row in rows}
+            server.database = sync.database = Database(path)
+            Server._refresh_recommendation_batch(server, sync)
+            sent = [row["player_id"] for row in generate.call_args.args[0]]
+            self.assertCountEqual(sent, ["0", "1", "2", "3", "5"])
+            self.assertEqual(server.database.ai_recommendations(season)["4"]["score"], 5)
+            Server._refresh_recommendation_batch(server, sync)
+            generate.assert_called_once()
+
     def test_gemini_scores_respect_confirmed_squad_caps_and_use_last_three_games(self):
         def form(roles, scores):
             return recent_match_form([{"role": role, "points": points, "minutes": 0 if points == 0 else None}

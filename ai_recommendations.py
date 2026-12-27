@@ -7,8 +7,9 @@ from gemini_api import GeminiError
 
 
 def recommendation_version(data):
-    # Repeated schedule polls with unchanged fixtures do not invalidate results.
-    return json.dumps({key: value for key, value in data.items() if key != "schedule_updated_at"},
+    # A new league-wide price median alone does not invalidate unrelated players.
+    return json.dumps({key: value for key, value in data.items()
+                       if key not in ("schedule_updated_at", "position_median_price_millions")},
                       sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -38,10 +39,11 @@ class RecommendationSync:
         self.collect = collect
         self.generate = generate
 
-    def step(self, player_ids, now):
+    def step(self, player_ids, now, *, queued=False):
         saved = self.database.ai_recommendations(self.season)
         pending = []
         freshness = []
+        unchanged = []
         for data in self.collect(player_ids, now):
             player = data["player_id"]
             previous = saved.get(player)
@@ -51,7 +53,11 @@ class RecommendationSync:
                 freshness.append((player, previous["input_version"], stale))
             if stale:
                 pending.append((previous["generated_at"] if previous else -1, player, data, version))
+            else:
+                unchanged.append(player)
         self.database.update_ai_recommendation_freshness(self.season, freshness)
+        if queued:
+            self.database.finish_queued_recommendations(self.season, unchanged)
         batch = sorted(pending, key=lambda row: row[:2])[:self.BATCH_SIZE]
         if not batch:
             return 0
@@ -59,6 +65,8 @@ class RecommendationSync:
         self.database.save_ai_recommendations(
             self.season, [(player, version, results[player]) for _, player, _, version in batch], now
         )
+        if queued:
+            self.database.finish_queued_recommendations(self.season, results)
         return len(batch)
 
 

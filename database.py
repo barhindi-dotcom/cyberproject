@@ -129,6 +129,13 @@ class Database:
                     home_score INTEGER,
                     away_score INTEGER
                 );
+                CREATE TABLE IF NOT EXISTS recommendation_fixture_updates (
+                    fixture_id TEXT PRIMARY KEY
+                );
+                CREATE TABLE IF NOT EXISTS recommendation_player_queue (
+                    season TEXT NOT NULL, player_id TEXT NOT NULL,
+                    PRIMARY KEY (season, player_id)
+                );
                 CREATE TABLE IF NOT EXISTS private_leagues (
                     id INTEGER PRIMARY KEY,
                     name TEXT NOT NULL,
@@ -647,6 +654,8 @@ class Database:
             self._record_score_review(connection, fixture_id, 'profile', old, details)
             connection.execute("INSERT OR REPLACE INTO profile_fixture_scores VALUES (?, ?)", (fixture_id, json.dumps(details)))
             self._finish_score_verification(connection, fixture_id, verification)
+            if details and details != old:
+                connection.execute("INSERT OR IGNORE INTO recommendation_fixture_updates VALUES (?)", (fixture_id,))
 
     def queue_score_verification(self, player_id, fixtures, now):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -1288,6 +1297,30 @@ class Database:
         return {player: {**json.loads(result), "generated_at": timestamp, "input_version": version}
                 for player, version, timestamp, result in rows}
 
+    def queue_fixture_recommendations(self, season, players_for_fixture):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            fixtures = connection.execute("""
+                SELECT f.fixture_id, f.home, f.away
+                FROM recommendation_fixture_updates AS pending
+                JOIN scheduled_fixtures AS f ON f.fixture_id = pending.fixture_id
+                WHERE f.season = ?
+            """, (season,)).fetchall()
+            for fixture, home, away in fixtures:
+                players = players_for_fixture(home, away)
+                if players is None:
+                    continue
+                connection.executemany("INSERT OR IGNORE INTO recommendation_player_queue VALUES (?, ?)",
+                                       [(season, player) for player in players])
+                connection.execute("DELETE FROM recommendation_fixture_updates WHERE fixture_id = ?", (fixture,))
+            return [row[0] for row in connection.execute(
+                "SELECT player_id FROM recommendation_player_queue WHERE season = ? ORDER BY rowid", (season,))]
+
+    def finish_queued_recommendations(self, season, player_ids):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("DELETE FROM recommendation_player_queue WHERE season = ? AND player_id = ?",
+                                   [(season, player) for player in player_ids])
+
     @staticmethod
     def _ensure_ai_recommendations(connection):
         connection.execute("""
@@ -1572,6 +1605,13 @@ class Database:
                 """, (season, number, deadline, reopen_at))
             self._lock_due_rounds(connection, now)
             if fixtures is not None:
+                old_schedule = {fixture: (kickoff, status) for fixture, kickoff, status in connection.execute(
+                    "SELECT fixture_id, kickoff, status FROM scheduled_fixtures WHERE season = ?", (season,))}
+                connection.executemany("INSERT OR IGNORE INTO recommendation_fixture_updates VALUES (?)", [
+                    (row[0],) for row in fixtures
+                    if row[0] in old_schedule and row[6] in ("POSTPONED", "SCHEDULED")
+                    and (row[3], row[6]) != old_schedule[row[0]]
+                ])
                 connection.execute("DELETE FROM scheduled_fixtures WHERE season = ?", (season,))
                 connection.executemany("""
                     INSERT INTO scheduled_fixtures (fixture_id, season, round_number, kickoff, home, away, status,
@@ -1624,6 +1664,9 @@ class Database:
             """, (fixture_id, season, round_number, json.dumps(player_points),
                   json.dumps(player_details) if player_details is not None else None))
             self._finish_score_verification(connection, fixture_id, verification)
+
+            if player_details and (player_details != old_details or player_points != old_points):
+                connection.execute("INSERT OR IGNORE INTO recommendation_fixture_updates VALUES (?)", (fixture_id,))
 
     def pending_score_fixtures(self, season):
         """List finished games requiring a scoring import for an existing frozen lineup."""
