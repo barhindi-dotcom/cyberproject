@@ -36,7 +36,8 @@ def game_rules():
 def player_context(player_id, name, club, position, profile, schedule):
     rounds = [{
         "round": row["round"], "points": row["points"], "minutes": row["minutes"],
-        "participation": [{"fixture_id": game["fixture_id"], "role": game["role"]} for game in row["games"]],
+        "participation": [{key: game[key] for key in ("fixture_id", "role", "points", "minutes")}
+                          for game in row["games"]],
     } for row in profile["round_chart"]]
     known_points = [row["points"] for row in rounds if row["points"] is not None]
     appearances = [{"fixture_id": game["fixture_id"], "round": row["round"], "opponent": game["opponent"],

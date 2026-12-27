@@ -11,7 +11,7 @@ from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from ai_context import game_rules, player_context
-from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt, recommendation_version
+from ai_recommendations import RecommendationSync, parse_recommendations, recent_match_form, recommendation_prompt, recommendation_version
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit, GeminiRateLimit
@@ -20,6 +20,7 @@ from football_api import FootballAPI, FootballAPIError
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
+from player_identity import normalize_name
 from round_schedule import RoundSchedule
 from round_admin import import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
@@ -154,7 +155,10 @@ class Server:
         catalog = self.fantasy_team.catalog
         market = self.database.market_state(None, catalog)["price_units"]
         with closing(sqlite3.connect(self.database.path)) as connection:
-            kickoffs = dict(connection.execute("SELECT fixture_id, kickoff FROM scheduled_fixtures WHERE season=?", (self.season,)))
+            finished = connection.execute("""
+                SELECT fixture_id, round_number, home, away FROM scheduled_fixtures
+                WHERE season=? AND status='FINISHED' ORDER BY kickoff, round_number, fixture_id
+            """, (self.season,)).fetchall()
             latest_round = connection.execute("""
                 SELECT MAX(round_number) FROM scheduled_fixtures
                 WHERE season=? AND status='FINISHED'
@@ -162,10 +166,22 @@ class Server:
         inputs = []
         for player_id in player_ids:
             data = self.ai_player_context(player_id, now)
-            appearances = sorted(data["appearances"], key=lambda row: (kickoffs.get(row["fixture_id"]) or 0, row["round"]))
+            club = TEAM_IDS.get(catalog[player_id][1])
+            games = {game["fixture_id"]: game
+                     for round_data in data["rounds"] for game in round_data["participation"]}
+            matches = []
+            club_fixtures = [(fixture, number) for fixture, number, home, away in finished
+                             if club is not None and club in (TEAM_NAMES.get(normalize_name(home)),
+                                                              TEAM_NAMES.get(normalize_name(away)))]
+            for fixture, number in club_fixtures[-5:]:
+                game = games.get(fixture, {})
+                role = game.get("role") or "missing"
+                values = {"points": 0, "minutes": 0} if role in ("absent", "bench") else game
+                matches.append({"fixture_id": fixture, "round": number, "role": role, "points": values.get("points"),
+                                "minutes": values.get("minutes")})
             inputs.append({key: data[key] for key in ("player_id", "name", "club", "position", "price_millions",
                                                          "upcoming_fixtures", "schedule_updated_at")})
-            inputs[-1]["recent_matches"] = appearances[-3:]
+            inputs[-1].update(recent_match_form(matches))
             inputs[-1]["latest_finished_fixture_round"] = latest_round
             inputs[-1]["position_median_price_millions"] = median(
                 market.get(key, round(base * 10)) / 10 for key, (base, _, position) in catalog.items()
@@ -179,6 +195,10 @@ class Server:
         results = parse_recommendations(answer, [data["player_id"] for data in inputs])
         for data in inputs:
             result = results[data["player_id"]]
+            if result["score"] > data["maximum_score"]:
+                result["score"] = data["maximum_score"]
+                result["reason"] = ("לא נכלל בסגל בחמשת משחקי הקבוצה האחרונים." if data["maximum_score"] == 3
+                                    else "נשאר בספסל בחמשת משחקי הקבוצה האחרונים.")
             result["low_confidence"] = (len(data["recent_matches"]) < 3 or len(data["upcoming_fixtures"] or ()) < 3
                                         or any(row["points"] is None or row["minutes"] is None
                                                for row in data["recent_matches"]))

@@ -4,13 +4,34 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from ai_recommendations import RecommendationSync, parse_recommendations
+from ai_recommendations import RecommendationSync, parse_recommendations, recent_match_form
 from database import Database
 from gemini_api import GeminiError
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
+from server import Server
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_gemini_scores_respect_confirmed_squad_caps_and_use_last_three_games(self):
+        def form(roles, scores):
+            return recent_match_form([{"role": role, "points": points, "minutes": 0 if points == 0 else None}
+                                      for role, points in zip(roles, scores)])
+
+        cases = [
+            (form(["absent"] * 5, [0] * 5), 3, 0),
+            (form(["bench"] * 5, [0] * 5), 5, 0),
+            (form(["absent"] * 4 + ["conflict"], [0] * 4 + [None]), 9, None),
+            (form(["starter"] * 4 + ["absent"], [12, 4, 5, -1, 0]), 9, 4),
+        ]
+        server = Mock()
+        server.gemini.generate.return_value = '[{"player_id":"p","score":9,"reason":"צפי גבוה."}]'
+        for data, expected_score, expected_total in cases:
+            with self.subTest(roles=data["last_five_squad_roles"]):
+                self.assertEqual(data["last_three_fantasy_points"], expected_total)
+                inputs = [{"player_id": "p", "upcoming_fixtures": [], **data}]
+                result = Server._generate_recommendations(server, inputs)
+                self.assertEqual(result["p"]["score"], expected_score)
+
     def test_background_attempts_do_not_consume_chat_quota(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "quota.sqlite3"
