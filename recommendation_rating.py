@@ -6,6 +6,11 @@ from math import floor
 
 
 WEIGHTS = (("points", 35), ("minutes", 30), ("value", 15), ("opponents", 10), ("trend", 10))
+SCALE_START, SCALE_END = 10, 95
+
+
+def convert_rating(weighted):
+    return max(1, min(10, 1 + 9 * (weighted - SCALE_START) / (SCALE_END - SCALE_START)))
 
 
 def match_form(fixtures, games):
@@ -53,7 +58,7 @@ def calculate_ratings(players):
             components.append({"key": key, "weight": weight, "value": value,
                                "normalized": normalized, "contribution": normalized * weight / 100})
         weighted = sum(component["contribution"] for component in components)
-        stretched = max(1, min(10, 1 + 9 * (weighted - 10) / 85))
+        stretched = convert_rating(weighted)
         score = min(row["cap"], stretched)
         ratings[player] = {
             "score": floor(score + .5), "full_score": score, "weighted": weighted,

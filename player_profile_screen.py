@@ -6,10 +6,11 @@ import tkinter as tk
 
 import customtkinter as ctk
 
-from hebrew_ui import Button, Label, SegmentedButton
+from hebrew_ui import Button, Label, SegmentedButton, rtl_text
 
 from client import player_club, player_name
 from recommendation_display import recommendation_text
+from recommendation_rating import SCALE_END, SCALE_START, convert_rating
 from player_profile import STAT_GROUPS
 
 
@@ -133,12 +134,15 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         dialog = ctk.CTkToplevel(self, fg_color=self.INK)
         dialog.title("חישוב ציון ההמלצה")
         dialog.transient(self)
-        dialog.resizable(False, False)
-        self.label(dialog, f"{calculation['full_score']:.1f}/10", 32, self.ACID, True).pack(pady=(12, 0))
-        self.label(dialog, f"ציון משוקלל לפני המרה: {calculation['weighted']:.2f} מתוך 100",
+        dialog.geometry("590x475")
+        dialog.minsize(540, 360)
+        content = ctk.CTkScrollableFrame(dialog, fg_color=self.INK)
+        content.pack(fill="both", expand=True, padx=8)
+        self.label(content, f"{calculation['full_score']:.1f}/10", 32, self.ACID, True).pack(pady=(12, 0))
+        self.label(content, f"ציון משוקלל לפני המרה: {calculation['weighted']:.2f} מתוך 100",
                    14, self.MUTED).pack(pady=(0, 12))
-        table = ctk.CTkFrame(dialog, fg_color=self.PANEL)
-        table.pack(fill="x", padx=16)
+        table = ctk.CTkFrame(content, fg_color=self.PANEL)
+        table.pack(fill="x", padx=4)
         labels = {"points": "נקודות ב־3 משחקים", "minutes": "דקות מתוך 270", "value": "תמורה למחיר",
                   "opponents": "יריבות קרובות", "trend": "מגמת ניקוד"}
         for column, title in enumerate(("תרומה לציון", "מדד מתוך 100", "נתון", "משקל", "מדד")):
@@ -153,9 +157,19 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         if calculation["cap"] < 10:
             reason = ("מחוץ לסגל בחמשת המשחקים האחרונים" if calculation["cap"] == 3
                       else "בספסל ללא דקות בחמשת המשחקים האחרונים")
-            self.label(dialog, f"תקרת ציון {calculation['cap']} · {reason}", 14, self.ACID).pack(pady=(8, 0))
+            self.label(content, f"תקרת ציון {calculation['cap']} · {reason}", 14, self.ACID).pack(pady=(8, 0))
         if calculation["low_confidence"]:
-            self.label(dialog, "ציון זמני · חסרים חלק מהנתונים", 14, self.MUTED).pack(pady=(8, 0))
+            self.label(content, "ציון זמני · חסרים חלק מהנתונים", 14, self.MUTED).pack(pady=(8, 0))
+        self.label(content, "גרף המרת הציון", 19, bold=True).pack(anchor="e", padx=8, pady=(16, 4))
+        weighted = calculation["weighted"]
+        converted = convert_rating(weighted)
+        self.label(content, f"{weighted:.2f}/100  →  {converted:.1f}/10", 21, self.ACID, True).pack(pady=(0, 4))
+        if calculation["full_score"] < converted:
+            self.label(content, f"אחרי החלת התקרה: {calculation['full_score']:.1f}/10",
+                       14, self.MUTED).pack(pady=(0, 4))
+        graph = tk.Canvas(content, background="#0C1927", height=280, highlightthickness=0)
+        graph.pack(fill="x", padx=4, pady=(0, 10))
+        graph.bind("<Configure>", lambda _event: self.draw_conversion_graph(graph, weighted))
 
         def close():
             dialog.destroy()
@@ -167,6 +181,39 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         dialog.wait_visibility()
         dialog.grab_set()
         dialog.focus_set()
+
+    def draw_conversion_graph(self, canvas, weighted):
+        canvas.delete("all")
+        left, right = 49, canvas.winfo_width() - 24
+        top, bottom = 20, canvas.winfo_height() - 48
+        if right <= left or bottom <= top:
+            return
+
+        def x(value):
+            return left + value / 100 * (right - left)
+
+        def y(score):
+            return bottom - (score - 1) / 9 * (bottom - top)
+
+        bands = ("#2A1B29", "#31252B", "#343031", "#343833", "#303C3D",
+                 "#293B39", "#223833", "#173532", "#102F30")
+        for score, color in enumerate(bands, 1):
+            canvas.create_rectangle(left, y(score + 1), right, y(score), fill=color, outline="")
+        for score in range(1, 11):
+            canvas.create_line(left, y(score), right, y(score), fill=self.LINE)
+            canvas.create_text(left - 9, y(score), text=str(score), fill=self.MUTED, anchor="e")
+        for value in range(0, 101, 10):
+            canvas.create_line(x(value), top, x(value), bottom, fill=self.LINE)
+            canvas.create_text(x(value), bottom + 13, text=str(value), fill=self.MUTED)
+        canvas.create_text(left, 9, text=rtl_text("ציון מתוך 10"), fill=self.MUTED, anchor="w")
+        canvas.create_text((left + right) / 2, bottom + 33,
+                           text=rtl_text("ציון משוקלל מתוך 100"), fill=self.MUTED)
+        canvas.create_line(left, bottom, x(SCALE_START), bottom, x(SCALE_END), top, right, top,
+                           fill="#FFD440", width=3)
+        point_x, point_y = x(weighted), y(convert_rating(weighted))
+        canvas.create_line(left, point_y, point_x, point_y, point_x, bottom, fill=self.MUTED, dash=(4, 4))
+        canvas.create_oval(point_x - 6, point_y - 6, point_x + 6, point_y + 6,
+                           fill="#35CF85", outline=self.WHITE, width=2)
 
     @staticmethod
     def display_value(key, value):
