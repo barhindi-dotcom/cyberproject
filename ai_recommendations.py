@@ -62,6 +62,7 @@ def recommendation_prompt(players):
         "או על תקרה שהגבילה אותו. אין לשנות את הציון או לתת ציון חלופי. "
         "אם weakest_low_component אינו null, ציין את שם המדד בעברית לפי name_he ואת הערך המנורמל שלו מתוך 100 "
         "גם אם הציון הכולל גבוה. "
+        "מדד נמוך מוריד את הציון המשוקלל. תקרת סגל חלה רק אם cap קטן מ־10; אחרת אין לומר שהציון הוגבל. "
         "מידע חסר הוא null. הסתמך רק על הנתונים בקלט. "
         "החזר מערך JSON בלבד עם player_id ו־reason כמשפט אחד בעברית, עד 160 תווים.\n"
         + json.dumps({"rating_rules": rating_rules(), "players": players}, ensure_ascii=False, allow_nan=False)
