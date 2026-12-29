@@ -1,5 +1,7 @@
 """Desktop sign-in and registration screen for Fantasy XI."""
 
+import argparse
+from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
 
@@ -702,5 +704,14 @@ class App(ctk.CTk):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Fantasy XI desktop client")
+    parser.add_argument("--host", default="127.0.0.1", help="Fantasy XI server address")
+    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--cert", type=Path, help="Trusted server certificate (public PEM file)")
+    args = parser.parse_args()
     ctk.set_appearance_mode("dark")
-    App().mainloop()
+    try:
+        client = Client(args.host, args.port, trusted_certificate=args.cert)
+    except OSError as error:
+        parser.exit(1, f"Could not load the trusted server certificate: {error}\n")
+    App(client).mainloop()

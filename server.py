@@ -1,3 +1,4 @@
+import argparse
 import json
 import re
 import secrets
@@ -861,8 +862,13 @@ class Server:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Fantasy XI server")
+    parser.add_argument("--host", default="127.0.0.1", help="Address to listen on")
+    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--cert-dir", type=Path)
+    args = parser.parse_args()
     try:
-        Server().serve_forever()
+        Server(host=args.host, port=args.port, cert_directory=args.cert_dir).serve_forever()
     except KeyboardInterrupt:
         print("\nServer stopped.")
     except FileNotFoundError as error:
