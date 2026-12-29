@@ -22,7 +22,7 @@ from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
 from player_identity import normalize_name
-from recommendation_rating import calculate_ratings, match_form
+from recommendation_rating import calculate_ratings, match_form, opponent_ease
 from round_schedule import RoundSchedule
 from round_admin import import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
@@ -82,6 +82,8 @@ class Server:
         self._standings_stale = False
         self._standings_verification = "pending"
         self._standings_source = "GOAL API"
+        self._rating_standings_dirty = False
+        self._rating_standings_retry_at = 0
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
@@ -161,34 +163,21 @@ class Server:
 
     def _update_ratings(self, catalog, changed, now):
         past, upcoming = defaultdict(list), defaultdict(list)
-        table = defaultdict(lambda: [0, 0, 0])
         with closing(sqlite3.connect(self.database.path)) as connection:
             fixtures = connection.execute("""
-                SELECT fixture_id, kickoff, home, away, status, home_score, away_score
+                SELECT fixture_id, kickoff, home, away, status
                 FROM scheduled_fixtures WHERE season=? ORDER BY kickoff, round_number, fixture_id
             """, (self.season,)).fetchall()
-        for fixture, kickoff, home, away, status, home_score, away_score in fixtures:
+        for fixture, kickoff, home, away, status in fixtures:
             home, away = (TEAM_NAMES.get(normalize_name(name)) for name in (home, away))
             if None in (home, away):
                 continue
-            for team, rival, goals, conceded in ((home, away, home_score, away_score),
-                                                 (away, home, away_score, home_score)):
-                standing = table[team]
+            for team, rival in ((home, away), (away, home)):
                 if status == "FINISHED":
                     past[team].append(fixture)
-                    if goals is not None and conceded is not None:
-                        standing[0] += 3 if goals > conceded else 1 if goals == conceded else 0
-                        standing[1] += goals - conceded
-                        standing[2] += goals
                 elif status == "SCHEDULED" and kickoff is not None and kickoff > now:
                     upcoming[team].append(rival)
-        ordered = sorted(table, key=table.get, reverse=True)
-        ease = {}
-        if len(ordered) > 1:
-            for team in ordered:
-                above = sum(table[other] > table[team] for other in ordered)
-                tied = sum(table[other] == table[team] for other in ordered)
-                ease[team] = 100 * (above + (tied - 1) / 2) / (len(ordered) - 1)
+        ease = opponent_ease(self._standings_for_ratings(changed))
 
         prices = self.database.market_state(None, catalog)["price_units"]
         forms, rows = {}, {}
@@ -215,6 +204,27 @@ class Server:
             }
         self._ratings = calculate_ratings(rows)
         self._rating_forms = forms
+
+    def _standings_for_ratings(self, changed):
+        saved = self.database.last_verified_standings(self.season)
+        with self._standings_lock:
+            self._rating_standings_dirty |= bool(changed)
+            if self._standings and self._standings_verification in ("matched", "verified_advance"):
+                current = self._standings
+            else:
+                current = saved
+            now = monotonic()
+            if ((self._rating_standings_dirty or not current)
+                    and now >= max(self._standings_retry_at, self._rating_standings_retry_at)):
+                self._refresh_league_standings()
+                # In the background, limit retries when the providers disagree or are unavailable.
+                self._rating_standings_retry_at = now + 1800
+                if self._standings_verification in ("matched", "verified_advance") and not self._standings_stale:
+                    self._rating_standings_dirty = False
+                    self._rating_standings_retry_at = 0
+                    return self._standings
+                return saved
+            return current
 
     def _recommendation_inputs(self, player_ids, now):
         for player_id in player_ids:

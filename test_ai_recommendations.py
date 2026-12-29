@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 from ai_context import game_rules
 from ai_recommendations import RecommendationSync, display_opinion, parse_recommendations, recommendation_prompt
-from recommendation_rating import calculate_ratings, match_form
+from recommendation_rating import calculate_ratings, match_form, opponent_ease
 from database import Database
 from gemini_api import GeminiError
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
@@ -17,6 +17,15 @@ from sports_fixture_fallback import TEAM_IDS
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_opponent_rating_uses_published_places_without_reading_points(self):
+        standings = [{"team_id": rank, "rank": rank} for rank in range(1, 15)]
+        standings[-1]["team_id"] = 61702
+        ease = opponent_ease(standings)
+        self.assertEqual(ease[1], 0)
+        self.assertAlmostEqual(ease[5], 100 * 4 / 13)
+        self.assertEqual(ease[61702], 100)
+        self.assertEqual(opponent_ease([]), {})
+
     def test_profile_opinion_distinguishes_weak_component_from_cap(self):
         rating = {"cap": 10, "score": 9, "full_score": 9.4,
                   "weakest_low_component": {"key": "opponents", "normalized": 16.6667}}
