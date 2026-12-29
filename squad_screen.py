@@ -4,6 +4,7 @@ import re
 import tkinter as tk
 from collections import Counter
 from pathlib import Path
+from random import choice, sample
 
 import customtkinter as ctk
 
@@ -28,6 +29,8 @@ def search_text(value):
 
 class SquadDraft:
     """Keep the unsaved selection and its formation in the client."""
+
+    RANDOM_MINIMUM_UNITS = 1050
 
     def __init__(self, players):
         self.players = {player["player_id"]: dict(player) for player in players}
@@ -107,6 +110,30 @@ class SquadDraft:
         if player_id not in self.player_ids:
             raise ValueError("יש לבחור קפטן מההרכב")
         self.captain_id = player_id
+
+    def generate_random(self):
+        limits = self.limits()
+        pools = {position: [] for position in limits}
+        for key, player in self.players.items():
+            units = round(player["price_millions"] * 10)
+            if units <= self.budget_units:
+                pools[player["position"]].append((key, player["club_id"], units))
+        if self.budget_units < self.RANDOM_MINIMUM_UNITS:
+            raise ValueError("נדרש תקציב של לפחות 105 מיליון ליצירת הרכב אקראי")
+        if any(len(pools[position]) < count for position, count in limits.items()):
+            raise ValueError("אין מספיק שחקנים זמינים למערך שנבחר")
+        for _ in range(5000):
+            squad = [row for position, count in limits.items() for row in sample(pools[position], count)]
+            cost = sum(units for _, _, units in squad)
+            if not self.RANDOM_MINIMUM_UNITS <= cost <= self.budget_units:
+                continue
+            if max(Counter(club for _, club, _ in squad).values()) > FantasyTeam.MAX_PLAYERS_PER_CLUB:
+                continue
+            players = [key for key, _, _ in squad]
+            self.player_ids = players
+            self.captain_id = choice(players)
+            return
+        raise ValueError("לא נמצא הרכב אקראי מתאים למערך ולתקציב")
 
     def load(self, team):
         if team is None:
@@ -384,6 +411,11 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.PANEL, hover_color=self.LINE, corner_radius=3,
         )
         self.load_button.pack(side="left", padx=5)
+        self.random_button = Button(
+            footer, text="יצירת הרכב אקראי", command=self._confirm_random, width=148, height=40,
+            fg_color=self.PANEL, hover_color=self.LINE, text_color=self.ACID, corner_radius=3,
+        )
+        self.random_button.place(relx=.5, rely=.5, anchor="center")
         self.statistics = TeamStatisticsPanel(self, self._show_pitch, load_statistics_round)
         self.status = self._label(footer, "לחץ על עמדה במגרש לבחירת שחקן", 13, self.MUTED)
         self.status.pack(side="right", padx=12)
@@ -536,30 +568,57 @@ class SquadScreen(ctk.CTkFrame):
             self._dialog = None
 
     def _confirm_discard(self):
+        self._confirm_draft_change(
+            "ביטול שינויים בהרכב", "לבטל את השינויים?",
+            "השינויים שלא נשמרו יימחקו, וההרכב האחרון ששמרת ייטען מחדש.",
+            "כן, בטל שינויים", self._load,
+        )
+
+    def _confirm_random(self):
+        if self._busy:
+            return
+        if not self.draft.player_ids:
+            self._generate_random()
+            return
+        self._confirm_draft_change(
+            "יצירת הרכב אקראי", "להחליף את הטיוטה?",
+            "הרכב אקראי יחליף את הבחירה הנוכחית בטיוטה. כדי לאשר אותו, לחץ על שמירת הרכב.",
+            "צור הרכב", self._generate_random,
+        )
+
+    def _generate_random(self):
+        try:
+            self.draft.generate_random()
+        except ValueError as error:
+            self.show_error(str(error))
+            return
+        self._refresh()
+        self.status.configure(text="נוצר הרכב אקראי · הטיוטה מוכנה לשמירה", text_color=self.ACID)
+
+    def _confirm_draft_change(self, title, question, description, action, command):
         if self._busy:
             return
         self._close_dialog()
         dialog = ctk.CTkToplevel(self)
-        dialog.title("ביטול שינויים בהרכב")
+        dialog.title(title)
         dialog.geometry("430x235")
         dialog.resizable(False, False)
         dialog.configure(fg_color=self.INK)
         dialog.transient(self.winfo_toplevel())
         dialog.protocol("WM_DELETE_WINDOW", self._close_dialog)
-        self._label(dialog, "לבטל את השינויים?", 24, self.WHITE, True).pack(pady=(24, 6))
-        message = self._label(dialog, "השינויים שלא נשמרו יימחקו, וההרכב האחרון ששמרת ייטען מחדש.",
-                              14, self.MUTED)
+        self._label(dialog, question, 24, self.WHITE, True).pack(pady=(24, 6))
+        message = self._label(dialog, description, 14, self.MUTED)
         message.configure(wraplength=345, justify="center")
         message.pack(padx=20, pady=(0, 18))
         buttons = ctk.CTkFrame(dialog, fg_color="transparent")
         buttons.pack(fill="x", padx=24)
 
-        def discard():
+        def confirm():
             self._close_dialog()
-            self._load()
+            command()
 
         dialog.confirm_button = Button(
-            buttons, text="כן, בטל שינויים", command=discard,
+            buttons, text=action, command=confirm,
             fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK, height=39,
         )
         dialog.confirm_button.pack(side="left", expand=True, fill="x", padx=(0, 5))
@@ -685,7 +744,7 @@ class SquadScreen(ctk.CTkFrame):
         if self._load_statistics is not None:
             self.statistics_button.configure(state="disabled" if busy else "normal")
         for widget in (self.formation, self.home_button, self.logout_button,
-                       self.load_button, self.save_button):
+                       self.load_button, self.save_button, self.random_button):
             widget.configure(state="disabled" if busy else "normal")
         if busy:
             self.status.configure(text="מתחבר לשרת…", text_color=self.MUTED)

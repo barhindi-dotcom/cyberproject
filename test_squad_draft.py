@@ -2,10 +2,33 @@ import unittest
 from collections import Counter
 
 from client import read_players
-from squad_screen import SquadDraft
+from fantasy_team import FantasyTeam
+from squad_screen import FORMATIONS, SquadDraft
 
 
 class SquadDraftTests(unittest.TestCase):
+    def test_random_lineups_match_formation_budget_and_club_limits(self):
+        draft = SquadDraft(read_players())
+        validator = FantasyTeam()
+        for formation in FORMATIONS:
+            with self.subTest(formation=formation):
+                draft.load(None)
+                draft.change_formation(formation)
+                draft.generate_random()
+                cost = validator.validate(draft.player_ids, draft.captain_id)
+                self.assertGreaterEqual(cost, 105)
+                self.assertEqual(Counter(draft.players[key]["position"] for key in draft.player_ids),
+                                 draft.limits())
+
+    def test_random_lineup_failure_preserves_current_draft(self):
+        draft = SquadDraft(read_players())
+        draft.generate_random()
+        before = (list(draft.player_ids), draft.captain_id)
+        draft.budget_units = 1049
+        with self.assertRaises(ValueError):
+            draft.generate_random()
+        self.assertEqual((draft.player_ids, draft.captain_id), before)
+
     def test_selection_formation_captain_and_loading(self):
         draft = SquadDraft(read_players())
         clubs = Counter()
