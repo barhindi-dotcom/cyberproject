@@ -17,6 +17,7 @@ from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit, GeminiRateLimit
 from fantasy_team import FantasyTeam
 from football_api import FootballAPI, FootballAPIError
+from league_standings import confirmed_advance, goal_rows, sports_rows, standings_differences, validate_standings
 from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
@@ -32,12 +33,6 @@ from discipline_sync import DisciplineSync
 from catalog_sync import CatalogSync, STARTING_PRICES
 from season_scoring import SeasonScoring
 from scout_chat import mentioned_players, scout_prompt
-
-
-def standings_agree(goal, sports):
-    goal_rows = {TEAM_IDS.get(row["team_id"]): (row["rank"], row["played"], row["points"]) for row in goal}
-    sports_rows = {row["teamId"]: (row["position"], row["played"], row["points"]) for row in sports}
-    return len(goal_rows) == len(goal) and goal_rows == sports_rows
 
 
 class Server:
@@ -86,6 +81,7 @@ class Server:
         self._standings_retry_at = 0
         self._standings_stale = False
         self._standings_verification = "pending"
+        self._standings_source = "GOAL API"
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
@@ -643,24 +639,56 @@ class Server:
     def real_league_table(self):
         with self._standings_lock:
             if monotonic() >= self._standings_retry_at:
-                try:
-                    goal = FootballAPI().league_standings(self.round_schedule.league_id, self.season)
-                except FootballAPIError:
-                    self._standings_retry_at = monotonic() + 60
-                    self._standings_stale = True
-                else:
-                    try:
-                        sports = self.sports_api.league_standings()
-                        self._standings_verification = "matched" if standings_agree(goal, sports) else "mismatch"
-                    except SportsAPIProError:
-                        self._standings_verification = "pending"
-                    verified = self._standings_verification == "matched"
-                    self._standings_stale = bool(self._standings) and not verified
-                    if verified or not self._standings:
-                        self._standings = goal
-                    self._standings_retry_at = monotonic() + 600
+                self._refresh_league_standings()
             return {"ok": bool(self._standings), "standings": self._standings, "stale": self._standings_stale,
-                    "verification": self._standings_verification}
+                    "verification": self._standings_verification, "source": self._standings_source}
+
+    def _refresh_league_standings(self):
+        sources = (
+            ("GOAL API", lambda: goal_rows(FootballAPI().league_standings(self.round_schedule.league_id, self.season))),
+            ("SportsAPIPro", lambda: sports_rows(self.sports_api.league_standings())),
+        )
+        valid, read_at = {}, {}
+        for name, fetch in sources:
+            try:
+                rows = fetch()
+                valid[name] = validate_standings(rows, self.season)
+            except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError) as error:
+                self.security_log.record("standings_source_unusable", details={
+                    "season": self.season, "source": name, "fetched_at": time(), "error": str(error)})
+            else:
+                read_at[name] = {"fetched_at": time(), "provider_updated_at": max(
+                    (row["updated_at"] for row in rows if isinstance(row.get("updated_at"), str)), default=None)}
+
+        selected = next(iter(valid), None)
+        status = "single_source" if selected else "pending"
+        if len(valid) < 2:
+            self.security_log.record("standings_fallback", details={
+                "season": self.season, "sources": read_at, "decision": selected or "keep_last_verified"})
+        if len(valid) == 2:
+            goal, sports = valid["GOAL API"], valid["SportsAPIPro"]
+            differences = standings_differences(goal, sports)
+            if not differences:
+                status = "matched"
+            else:
+                fixtures = self.database.finished_standings_fixtures(self.season)
+                selected = ("GOAL API" if confirmed_advance(goal, sports, fixtures) else
+                            "SportsAPIPro" if confirmed_advance(sports, goal, fixtures) else None)
+                status = "verified_advance" if selected else "mismatch"
+                self.security_log.record("standings_provider_mismatch", details={
+                    "season": self.season, "sources": read_at, "differences": differences,
+                    "decision": selected or "keep_last_verified"})
+
+        self._standings_verification = status
+        self._standings_retry_at = monotonic() + (600 if status == "matched" else 120)
+        self._standings_stale = selected is None
+        self._standings_source = selected or "GOAL API"
+        if selected:
+            self._standings = sorted(valid[selected].values(), key=lambda row: row["rank"])
+            if status == "matched":
+                self.database.save_verified_standings(self.season, self._standings, time())
+        else:
+            self._standings = self.database.last_verified_standings(self.season)
 
     def _schedule_loop(self):
         next_refresh = 0

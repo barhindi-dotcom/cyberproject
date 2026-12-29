@@ -19,7 +19,7 @@ class SecurityLog:
         # A flood of rejected connections must not become a flood of disk writes.
         self._connection_events = RateLimiter(burst=10, per_second=2)
 
-    def record(self, event, *, source_ip=None, username=None, user_id=None):
+    def record(self, event, *, source_ip=None, username=None, user_id=None, details=None):
         if event in ("source_connection_limit", "server_connection_limit"):
             if not self._connection_events.allow(event):
                 return
@@ -33,6 +33,8 @@ class SecurityLog:
             entry["username"] = username
         if user_id is not None:
             entry["user_id"] = user_id
+        if details is not None:
+            entry["details"] = details
         self._logger.info(json.dumps(entry))
 
     def close(self):

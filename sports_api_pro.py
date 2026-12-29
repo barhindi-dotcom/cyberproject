@@ -48,10 +48,12 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def normalize_league_standings(rows, season_id):
-    fields = ("position", "teamId", "played", "won", "drawn", "goalsFor", "goalsAgainst", "points")
+    fields = ("position", "teamId", "played", "won", "drawn", "lost", "goalsFor", "goalsAgainst", "points")
     try:
-        table = [{field: row[field] for field in fields} for row in rows]
-        if any(type(value) is not int for row in table for value in row.values()):
+        table = [{**{field: row[field] for field in fields}, "teamName": row.get("teamName", str(row["teamId"])),
+                  "updatedAt": row.get("updatedAt"),
+                  **({"goalDifference": row["goalDifference"]} if "goalDifference" in row else {})} for row in rows]
+        if any(type(row[field]) is not int for row in table for field in fields):
             raise ValueError
         table.sort(key=lambda row: row["position"])
         if ([row["position"] for row in table] != list(range(1, 15))

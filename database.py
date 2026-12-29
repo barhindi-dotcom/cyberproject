@@ -132,6 +132,9 @@ class Database:
                 CREATE TABLE IF NOT EXISTS recommendation_fixture_updates (
                     fixture_id TEXT PRIMARY KEY
                 );
+                CREATE TABLE IF NOT EXISTS verified_league_standings (
+                    season TEXT PRIMARY KEY, standings TEXT NOT NULL, verified_at REAL NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS recommendation_player_queue (
                     season TEXT NOT NULL, player_id TEXT NOT NULL,
                     PRIMARY KEY (season, player_id)
@@ -1698,6 +1701,27 @@ class Database:
                               WHERE team.season = fixture.season AND team.round_number = fixture.round_number))
                 ORDER BY fixture.round_number DESC, fixture.kickoff
             """, (season,))]
+
+    def last_verified_standings(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("SELECT standings FROM verified_league_standings WHERE season = ?",
+                                     (season,)).fetchone()
+        return json.loads(row[0]) if row else []
+
+    def save_verified_standings(self, season, standings, verified_at):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO verified_league_standings VALUES (?, ?, ?)
+                ON CONFLICT(season) DO UPDATE SET standings=excluded.standings, verified_at=excluded.verified_at
+                WHERE excluded.verified_at >= verified_league_standings.verified_at
+            """, (season, json.dumps(standings, ensure_ascii=False), verified_at))
+
+    def finished_standings_fixtures(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return connection.execute("""
+                SELECT home, away, home_score, away_score FROM scheduled_fixtures
+                WHERE season = ? AND status = 'FINISHED' AND home_score IS NOT NULL AND away_score IS NOT NULL
+            """, (season,)).fetchall()
 
     def round_results(self, user_id, season, round_number=None, now=None):
         now = time() if now is None else now

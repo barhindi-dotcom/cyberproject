@@ -192,7 +192,7 @@ class ResultsScreen(ctk.CTkFrame):
                 self.label(row, str(value), 14, self.ACID if offset in (0, 9) else self.WHITE,
                            bold=index == 0 or offset in (1, 9), anchor="e" if offset == 1 else "center").grid(
                                row=0, column=column, sticky="ew", padx=3, pady=7)
-        note = "מקור הטבלה · GOAL API"
+        note = f"מקור הטבלה · {response.get('source', 'GOAL API')}"
         published = max((row["updated_at"] for row in response["standings"] if row.get("updated_at")), default=None)
         if published:
             try:
@@ -206,6 +206,10 @@ class ResultsScreen(ctk.CTkFrame):
             note += " · נמצאו פערים בין הספקים"
         elif verification == "pending":
             note += " · ממתין לאימות מול SportsAPIPro"
+        elif verification == "single_source":
+            note += " · אימות מול מקור אחד"
+        elif verification == "verified_advance":
+            note += " · העדכון תואם לתוצאות שכבר נקלטו"
         if response.get("stale"):
             note += " · מוצגת הטבלה האחרונה שנשמרה"
         self.status.configure(text=note, text_color=self.MUTED)

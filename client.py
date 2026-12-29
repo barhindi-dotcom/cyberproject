@@ -42,8 +42,10 @@ class Client:
         payload = (json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8")
         if action == "google_finish":
             response = self._exchange(payload, timeout=20)
-        elif action in ("market_statistics", "real_league_table"):
+        elif action == "market_statistics":
             response = self._exchange(payload, timeout=15)
+        elif action == "real_league_table":
+            response = self._exchange(payload, timeout=25)
         elif action == "scout_chat":
             response = self._exchange(payload, timeout=38)
         else:
