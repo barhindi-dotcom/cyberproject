@@ -47,6 +47,35 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def normalize_league_standings(rows, season_id):
+    fields = ("position", "teamId", "played", "won", "drawn", "goalsFor", "goalsAgainst", "points")
+    try:
+        table = [{field: row[field] for field in fields} for row in rows]
+        if any(type(value) is not int for row in table for value in row.values()):
+            raise ValueError
+        table.sort(key=lambda row: row["position"])
+        if ([row["position"] for row in table] != list(range(1, 15))
+                or len({row["teamId"] for row in table}) != 14):
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        raise SportsAPIProError("SportsAPIPro did not return a complete league table.") from None
+
+    # The 2026/27 disciplinary deduction is missing from some provider snapshots.
+    tiberias = next((row for row in table if row["teamId"] == 61702), None)
+    if season_id == 96740 and tiberias and tiberias["points"] == 3 * tiberias["won"] + tiberias["drawn"]:
+        tiberias["points"] -= 9
+        table.remove(tiberias)
+
+        def order(row):
+            return row["points"], row["goalsFor"] - row["goalsAgainst"], row["goalsFor"]
+
+        index = next((index for index, row in enumerate(table) if order(tiberias) > order(row)), len(table))
+        table.insert(index, tiberias)
+        for position, row in enumerate(table, 1):
+            row["position"] = position
+    return table
+
+
 class SportsAPIPro:
     BASE_URL = "https://api.sportsapipro.com/v2/football"
     LEAGUE_ID = 266
@@ -122,6 +151,12 @@ class SportsAPIPro:
     def seasons(self):
         payload = self._get(f"/tournaments/{self.LEAGUE_ID}/seasons")
         return self._field(payload, "seasons", list)
+
+    def league_standings(self):
+        payload = self._get(f"/tournament/{self.LEAGUE_ID}/season/{self.SEASON_ID}/standings")
+        if str(payload.get("seasonId")) != str(self.SEASON_ID):
+            raise SportsAPIProError("SportsAPIPro returned standings for a different season.")
+        return normalize_league_standings(self._field(payload, "standings", list), self.SEASON_ID)
 
     def finished_matches(self, page=0):
         if type(page) is not int or page < 0:

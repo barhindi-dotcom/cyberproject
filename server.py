@@ -34,6 +34,12 @@ from season_scoring import SeasonScoring
 from scout_chat import mentioned_players, scout_prompt
 
 
+def standings_agree(goal, sports):
+    goal_rows = {TEAM_IDS.get(row["team_id"]): (row["rank"], row["played"], row["points"]) for row in goal}
+    sports_rows = {row["teamId"]: (row["position"], row["played"], row["points"]) for row in sports}
+    return len(goal_rows) == len(goal) and goal_rows == sports_rows
+
+
 class Server:
     MAX_CONNECTIONS = 16
 
@@ -79,6 +85,7 @@ class Server:
         self._standings = []
         self._standings_retry_at = 0
         self._standings_stale = False
+        self._standings_verification = "pending"
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
@@ -637,13 +644,23 @@ class Server:
         with self._standings_lock:
             if monotonic() >= self._standings_retry_at:
                 try:
-                    self._standings = FootballAPI().league_standings(self.round_schedule.league_id, self.season)
-                    self._standings_retry_at = monotonic() + 600
-                    self._standings_stale = False
+                    goal = FootballAPI().league_standings(self.round_schedule.league_id, self.season)
                 except FootballAPIError:
                     self._standings_retry_at = monotonic() + 60
                     self._standings_stale = True
-            return {"ok": bool(self._standings), "standings": self._standings, "stale": self._standings_stale}
+                else:
+                    try:
+                        sports = self.sports_api.league_standings()
+                        self._standings_verification = "matched" if standings_agree(goal, sports) else "mismatch"
+                    except SportsAPIProError:
+                        self._standings_verification = "pending"
+                    verified = self._standings_verification == "matched"
+                    self._standings_stale = bool(self._standings) and not verified
+                    if verified or not self._standings:
+                        self._standings = goal
+                    self._standings_retry_at = monotonic() + 600
+            return {"ok": bool(self._standings), "standings": self._standings, "stale": self._standings_stale,
+                    "verification": self._standings_verification}
 
     def _schedule_loop(self):
         next_refresh = 0

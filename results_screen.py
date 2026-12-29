@@ -199,8 +199,15 @@ class ResultsScreen(ctk.CTkFrame):
                 note += " · עדכון הספק " + datetime.fromisoformat(published).astimezone().strftime("%d/%m %H:%M")
             except (TypeError, ValueError):
                 pass
+        verification = response.get("verification")
+        if verification == "matched":
+            note += " · אומתה מול SportsAPIPro"
+        elif verification == "mismatch":
+            note += " · נמצאו פערים בין הספקים"
+        elif verification == "pending":
+            note += " · ממתין לאימות מול SportsAPIPro"
         if response.get("stale"):
-            note += " · ניסיון הסנכרון האחרון נכשל"
+            note += " · מוצגת הטבלה האחרונה שנשמרה"
         self.status.configure(text=note, text_color=self.MUTED)
 
     def club(self, name):
