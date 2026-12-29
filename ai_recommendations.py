@@ -57,6 +57,8 @@ class RecommendationSync:
 def recommendation_prompt(players):
     return (
         "כתוב חוות דעת קצרה על בחירת כל שחקן לשלושת המחזורים הקרובים. "
+        "פתח כל משפט ב׳מומלץ׳ או ב׳לא מומלץ׳, לפי דעתך ובהתבסס על הציון שחושב בשרת. "
+        "תן נימוק להחלטה, ואז ציין גם את המדד החלש אם יש כזה. אל תסתפק בדיווח על מדד חלש. "
         "בסס את חוות הדעת בראש ובראשונה על הציון שחושב בשרת ועל פירוט המדדים. "
         "השתמש בערכי המדדים, במשקלם ובתרומתם כדי להצביע על הגורם המשמעותי ביותר לציון, "
         "או על תקרה שהגבילה אותו. אין לשנות את הציון או לתת ציון חלופי. "
@@ -70,15 +72,21 @@ def recommendation_prompt(players):
 
 
 def display_opinion(reason, rating):
+    has_verdict = reason.startswith(("מומלץ", "לא מומלץ"))
+    verdict = "מומלץ" if rating["score"] >= 7 else "לא מומלץ"
     weak = rating.get("weakest_low_component")
     if weak is None or rating["cap"] < 10:
-        return reason
-    metric = rating_rules()["components"][weak["key"]]["name_he"]
+        return reason if has_verdict else f"{verdict} לפי ציון ההמלצה. {reason}"
+    labels = rating_rules()["components"]
+    metric = labels[weak["key"]]["name_he"]
     value = f"{weak['normalized']:.1f}"
     if (metric in reason and value in reason and "הוריד את הציון" in reason
             and not re.search(r"תקר[הת]|הגבל|הוגבל|מגביל", reason)):
-        return reason
-    return f"מדד {metric} היה נמוך ({value} מתוך 100) והוריד את הציון."
+        return reason if has_verdict else f"{verdict} לפי ציון ההמלצה. {reason}"
+    if has_verdict:
+        verdict = "לא מומלץ" if reason.startswith("לא מומלץ") else "מומלץ"
+    return (f"{verdict} לפי ציון ההמלצה ({rating['full_score']:.1f}/10). "
+            f"מדד {metric} היה נמוך ({value} מתוך 100) והוריד את הציון.")
 
 
 def parse_recommendations(answer, player_ids):
