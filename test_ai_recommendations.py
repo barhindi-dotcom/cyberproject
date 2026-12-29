@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from ai_recommendations import RecommendationSync, parse_recommendations, recent_match_form
+from ai_recommendations import RecommendationSync, parse_recommendations
+from recommendation_rating import calculate_ratings, match_form
 from database import Database
 from gemini_api import GeminiError
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
@@ -28,7 +29,7 @@ class AIRecommendationTests(unittest.TestCase):
             club_ids = {number: key for key, number in TEAM_IDS.items()}
             catalog = {str(i): (5, club_ids[club], "MID")
                        for i, club in enumerate((5204, 5396, 5198, 5202, 5197, 5204))}
-            db.save_ai_recommendations(season, [(player, "old", {"score": 5}) for player in catalog], 1)
+            db.save_ai_recommendations(season, [(player, "old", {"score": 5, "opinion_version": 1}) for player in catalog], 1)
 
             def import_score(fixture):
                 Database(path).record_fixture(fixture, season, 1, {"scorer": 5}, {"scorer": {"total_points": 5}})
@@ -53,25 +54,25 @@ class AIRecommendationTests(unittest.TestCase):
             Server._refresh_recommendation_batch(server, sync)
             generate.assert_called_once()
 
-    def test_gemini_scores_respect_confirmed_squad_caps_and_use_last_three_games(self):
-        def form(roles, scores):
-            return recent_match_form([{"role": role, "points": points, "minutes": 0 if points == 0 else None}
-                                      for role, points in zip(roles, scores)])
+    def test_weighted_rating_uses_position_percentiles_and_applies_caps(self):
+        base = {"position": "MID", "points": 12, "minutes": 270, "value": .4,
+                "opponents": 60, "trend": 5, "cap": 10, "opponents_missing": False}
+        ratings = calculate_ratings({
+            "p": base, "b": {**base, "points": 0, "cap": 3},
+            "g": {**base, "position": "GK", "points": 100},
+        })
+        self.assertEqual(ratings["p"]["weighted"], 74.75)
+        self.assertAlmostEqual(ratings["p"]["full_score"], 1 + 9 * (74.75 - 10) / 85)
+        self.assertEqual(ratings["p"]["score"], 8)
+        self.assertEqual(ratings["b"]["full_score"], 3)
+        self.assertEqual(ratings["g"]["components"][0]["normalized"], 50)
 
-        cases = [
-            (form(["absent"] * 5, [0] * 5), 3, 0),
-            (form(["bench"] * 5, [0] * 5), 5, 0),
-            (form(["absent"] * 4 + ["conflict"], [0] * 4 + [None]), 9, None),
-            (form(["starter"] * 4 + ["absent"], [12, 4, 5, -1, 0]), 9, 4),
-        ]
-        server = Mock()
-        server.gemini.generate.return_value = '[{"player_id":"p","score":9,"reason":"צפי גבוה."}]'
-        for data, expected_score, expected_total in cases:
-            with self.subTest(roles=data["last_five_squad_roles"]):
-                self.assertEqual(data["last_three_fantasy_points"], expected_total)
-                inputs = [{"player_id": "p", "upcoming_fixtures": [], **data}]
-                result = Server._generate_recommendations(server, inputs)
-                self.assertEqual(result["p"]["score"], expected_score)
+    def test_match_form_uses_confirmed_non_appearances(self):
+        fixtures = list(range(5))
+        for role, cap in (("absent", 3), ("bench", 5), ("conflict", 10)):
+            form = match_form(fixtures, {key: {"role": role, "points": None, "minutes": None} for key in fixtures})
+            self.assertEqual(form["cap"], cap)
+            self.assertEqual(form["points"], None if role == "conflict" else 0)
 
     def test_background_attempts_do_not_consume_chat_quota(self):
         with TemporaryDirectory() as folder:
@@ -127,13 +128,12 @@ class AIRecommendationTests(unittest.TestCase):
 
     def test_valid_hebrew_recommendation(self):
         result = parse_recommendations('[{"player_id":"p","score":8,"reason":"מחיר נמוך ביחס לעמדה."}]', ["p"])
-        self.assertEqual(result["p"]["score"], 8)
+        self.assertEqual(result["p"]["opinion_version"], 1)
+        self.assertNotIn("score", result["p"])
 
-    def test_rejects_wrong_player_and_invalid_scores(self):
+    def test_rejects_wrong_player_and_invalid_opinions(self):
         for payload in (
             '[{"player_id":"other","score":8,"reason":"משפט קצר."}]',
-            '[{"player_id":"p","score":11,"reason":"משפט קצר."}]',
-            '[{"player_id":"p","score":true,"reason":"משפט קצר."}]',
             '[{"player_id":"p","score":6,"reason":"English only."}]',
         ):
             with self.subTest(payload=payload), self.assertRaises(GeminiError):

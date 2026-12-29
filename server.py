@@ -4,14 +4,14 @@ import secrets
 import socket
 import sqlite3
 import ssl
+from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
-from statistics import median
 from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from ai_context import game_rules, player_context
-from ai_recommendations import RecommendationSync, parse_recommendations, recent_match_form, recommendation_prompt, recommendation_version
+from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit, GeminiRateLimit
@@ -21,6 +21,7 @@ from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
 from player_identity import normalize_name
+from recommendation_rating import calculate_ratings, match_form
 from round_schedule import RoundSchedule
 from round_admin import import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
@@ -70,6 +71,8 @@ class Server:
         self.bench_only_players = {row["player_id"] for row in catalog["players"] if row.get("season_activity") == "bench_only"}
         self.catalog_appearances = {row["player_id"]: (row.get("season_appearances", 0), row.get("season_starts", 0)) for row in catalog["players"]}
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
+        self._rating_forms = {}
+        self._ratings = {}
         self.sessions = {}
         self._sessions_lock = Lock()
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
@@ -119,7 +122,9 @@ class Server:
                     (*self.database.catalog_players(self.season), *self._catalog_data["players"])}
         totals = {player: points for player, points, _ in self.database.market_statistics(
             self.season, self.sports_api.SEASON_ID, catalog, self.chart_evidence.get("official_scores", {}))}
-        stored = self.database.ai_recommendations(self.season)
+        saved = self.database.ai_recommendations(self.season)
+        stored = {player: record for player in catalog
+                  if (record := self._public_recommendation(player, saved)) is not None}
         players = []
         for player, (base, _, position) in catalog.items():
             data = metadata[player]
@@ -146,98 +151,127 @@ class Server:
             raise ValueError(str(error)) from None
         return {"answer": answer, "players": mentioned_players(answer, players)}
 
-    def ai_player_recommendations(self, player_ids, now=None):
-        if not 1 <= len(player_ids) <= 8 or len(set(player_ids)) != len(player_ids):
-            raise ValueError("Choose between one and eight distinct players.")
-        return self._generate_recommendations(self._recommendation_inputs(player_ids, now))
+    def _update_ratings(self, catalog, changed, now):
+        past, upcoming = defaultdict(list), defaultdict(list)
+        table = defaultdict(lambda: [0, 0, 0])
+        with closing(sqlite3.connect(self.database.path)) as connection:
+            fixtures = connection.execute("""
+                SELECT fixture_id, kickoff, home, away, status, home_score, away_score
+                FROM scheduled_fixtures WHERE season=? ORDER BY kickoff, round_number, fixture_id
+            """, (self.season,)).fetchall()
+        for fixture, kickoff, home, away, status, home_score, away_score in fixtures:
+            home, away = (TEAM_NAMES.get(normalize_name(name)) for name in (home, away))
+            if None in (home, away):
+                continue
+            for team, rival, goals, conceded in ((home, away, home_score, away_score),
+                                                 (away, home, away_score, home_score)):
+                standing = table[team]
+                if status == "FINISHED":
+                    past[team].append(fixture)
+                    if goals is not None and conceded is not None:
+                        standing[0] += 3 if goals > conceded else 1 if goals == conceded else 0
+                        standing[1] += goals - conceded
+                        standing[2] += goals
+                elif status == "SCHEDULED" and kickoff is not None and kickoff > now:
+                    upcoming[team].append(rival)
+        ordered = sorted(table, key=table.get, reverse=True)
+        ease = {}
+        if len(ordered) > 1:
+            for team in ordered:
+                above = sum(table[other] > table[team] for other in ordered)
+                tied = sum(table[other] == table[team] for other in ordered)
+                ease[team] = 100 * (above + (tied - 1) / 2) / (len(ordered) - 1)
+
+        prices = self.database.market_state(None, catalog)["price_units"]
+        forms, rows = {}, {}
+        for player, (base, club, position) in catalog.items():
+            team = TEAM_IDS.get(club)
+            fixtures = tuple(past[team][-6:])
+            cached = self._rating_forms.get(player)
+            if cached is not None and cached[0] == fixtures and player not in changed:
+                form = cached[1]
+            else:
+                profile = self.player_profile(player, queue_refresh=False)
+                games = {game["fixture_id"]: game for row in profile["round_chart"] for game in row["games"]}
+                form = match_form(fixtures, games)
+            forms[player] = (fixtures, form)
+            price = prices.get(player, round(base * 10)) / 10
+            opponents = [ease.get(rival) for rival in upcoming[team][:3]]
+            opponents += [None] * (3 - len(opponents))
+            rows[player] = {
+                **form, "position": position,
+                "value": form["average"] / price if form["average"] is not None and price else None,
+                "opponents": sum(w * (v if v is not None else 50)
+                                 for w, v in zip((3, 2, 1), opponents)) / 6,
+                "opponents_missing": None in opponents,
+            }
+        self._ratings = calculate_ratings(rows)
+        self._rating_forms = forms
 
     def _recommendation_inputs(self, player_ids, now):
-        catalog = self.fantasy_team.catalog
-        market = self.database.market_state(None, catalog)["price_units"]
-        with closing(sqlite3.connect(self.database.path)) as connection:
-            finished = connection.execute("""
-                SELECT fixture_id, round_number, home, away FROM scheduled_fixtures
-                WHERE season=? AND status='FINISHED' ORDER BY kickoff, round_number, fixture_id
-            """, (self.season,)).fetchall()
-        inputs = []
         for player_id in player_ids:
+            rating = self._ratings.get(player_id)
+            if rating is None:
+                continue
             data = self.ai_player_context(player_id, now)
-            club = TEAM_IDS.get(catalog[player_id][1])
-            games = {game["fixture_id"]: game
-                     for round_data in data["rounds"] for game in round_data["participation"]}
-            matches = []
-            club_fixtures = [(fixture, number) for fixture, number, home, away in finished
-                             if club is not None and club in (TEAM_NAMES.get(normalize_name(home)),
-                                                              TEAM_NAMES.get(normalize_name(away)))]
-            for fixture, number in club_fixtures[-5:]:
-                game = games.get(fixture, {})
-                role = game.get("role") or "missing"
-                values = {"points": 0, "minutes": 0} if role in ("absent", "bench") else game
-                matches.append({"fixture_id": fixture, "round": number, "role": role, "points": values.get("points"),
-                                "minutes": values.get("minutes")})
-            inputs.append({key: data[key] for key in ("player_id", "name", "club", "position", "price_millions",
-                                                         "upcoming_fixtures", "schedule_updated_at")})
-            inputs[-1].update(recent_match_form(matches))
-            inputs[-1]["position_median_price_millions"] = median(
-                market.get(key, round(base * 10)) / 10 for key, (base, _, position) in catalog.items()
-                if position == data["position"]
-            )
-        return inputs
+            yield {
+                "player_id": player_id, "name": data["name"], "position": data["position"],
+                "price_millions": data["price_millions"], "upcoming_fixtures": data["upcoming_fixtures"],
+                "rating": rating, "recent_fixture_ids": self._rating_forms[player_id][0],
+            }
 
     def _generate_recommendations(self, inputs):
         answer = self.gemini.generate(recommendation_prompt(inputs), self.database.reserve_gemini_background_request,
                                       structured=True)
-        results = parse_recommendations(answer, [data["player_id"] for data in inputs])
-        for data in inputs:
-            result = results[data["player_id"]]
-            if result["score"] > data["maximum_score"]:
-                result["score"] = data["maximum_score"]
-                result["reason"] = ("לא נכלל בסגל בחמשת משחקי הקבוצה האחרונים." if data["maximum_score"] == 3
-                                    else "נשאר בספסל בחמשת משחקי הקבוצה האחרונים.")
-            result["low_confidence"] = (len(data["recent_matches"]) < 3 or len(data["upcoming_fixtures"] or ()) < 3
-                                        or any(row["points"] is None or row["minutes"] is None
-                                               for row in data["recent_matches"]))
-        return results
+        return parse_recommendations(answer, [data["player_id"] for data in inputs])
 
-    def saved_ai_recommendation(self, player_id, now=None):
-        return self.saved_ai_recommendations([player_id], now).get(player_id)
-
-    def saved_ai_recommendations(self, player_ids, now=None):
-        stored = self.database.ai_recommendations(self.season)
-        available = [player for player in player_ids if player in stored]
-        if not available:
-            return {}
+    def _public_recommendation(self, player_id, saved, *, details=False):
+        rating = self._ratings.get(player_id)
+        if rating is None:
+            return None
+        opinion = saved.get(player_id, {})
+        current = opinion.get("opinion_version") == 1
         return {
-            data["player_id"]: {
-                **{key: value for key, value in stored[data["player_id"]].items() if key != "input_version"},
-                "stale": stored[data["player_id"]]["input_version"] != recommendation_version(data),
-            }
-            for data in self._recommendation_inputs(available, now)
+            "score": rating["score"], "low_confidence": rating["low_confidence"],
+            "reason": opinion["reason"] if current else "חוות דעת הסקאוטר ממתינה לעדכון",
+            "stale": bool(opinion.get("stale")) if current else False,
+            "generated_at": opinion.get("generated_at") if current else None,
+            **({"calculation": rating} if details else {}),
         }
 
     def _recommendation_loop(self):
         sync = RecommendationSync(self.database, self.season, self._recommendation_inputs, self._generate_recommendations)
+        retry_at = 0
         while True:
             try:
-                delay = self._refresh_recommendation_batch(sync)
+                delay = self._refresh_recommendation_batch(sync, allow_gemini=monotonic() >= retry_at)
             except GeminiRateLimit as error:
-                delay = max(60, error.retry_after if error.retry_after is not None else 3600)
+                retry_at = monotonic() + max(60, error.retry_after if error.retry_after is not None else 3600)
+                delay = 15
                 print("Gemini paused recommendation refresh due to the provider quota.", flush=True)
             except (GeminiError, sqlite3.Error, ValueError, KeyError) as error:
                 delay = 120
                 print(f"Gemini recommendation refresh deferred ({type(error).__name__}).", flush=True)
             sleep(delay)
 
-    def _refresh_recommendation_batch(self, sync):
+    def _refresh_recommendation_batch(self, sync, *, allow_gemini=True):
         catalog = self.fantasy_team.catalog
+        changed = set()
 
         def fixture_players(home, away):
             clubs = {TEAM_NAMES.get(normalize_name(name)) for name in (home, away)}
             if None in clubs or len(clubs) != 2:
                 return None
-            return [player for player, (_, club, _) in catalog.items() if TEAM_IDS.get(club) in clubs]
+            players = [player for player, (_, club, _) in catalog.items() if TEAM_IDS.get(club) in clubs]
+            changed.update(players)
+            return players
 
         queued = self.database.queue_fixture_recommendations(self.season, fixture_players)
+        for player in changed:
+            self._rating_forms.pop(player, None)
+        self._update_ratings(catalog, changed, time())
+        if not allow_gemini:
+            return 15
         if queued:
             removed = [player for player in queued if player not in catalog]
             self.database.finish_queued_recommendations(self.season, removed)
@@ -245,7 +279,7 @@ class Server:
             sync.step(batch, time(), queued=True)
             return 15
         saved = self.database.ai_recommendations(self.season)
-        missing = [player for player in catalog if player not in saved][:sync.BATCH_SIZE]
+        missing = [player for player in catalog if saved.get(player, {}).get("opinion_version") != 1][:sync.BATCH_SIZE]
         count = sync.step(missing, time()) if missing else 0
         return 15 if count else 120
 
@@ -474,8 +508,8 @@ class Server:
             rows = self.database.market_statistics(self.season, self.sports_api.SEASON_ID, catalog[offset:end],
                                                    self.chart_evidence.get("official_scores", {}))
             saved = self.database.ai_recommendations(self.season)
-            recommendations = {player: {key: value for key, value in saved[player].items() if key != "input_version"}
-                               for player in catalog[offset:end] if player in saved}
+            recommendations = {player: record for player in catalog[offset:end]
+                               if (record := self._public_recommendation(player, saved)) is not None}
             return {"ok": True, "players": rows, "next_offset": end if end < len(catalog) else None,
                     "recommendations": recommendations}
         if action == "team_statistics":
@@ -515,7 +549,8 @@ class Server:
         if action == "player_profile":
             player = message["player_id"]
             profile = self.player_profile(player)
-            profile["recommendation"] = self.saved_ai_recommendation(player)
+            profile["recommendation"] = self._public_recommendation(
+                player, self.database.ai_recommendations(self.season), details=True)
             return {"ok": True, "profile": profile}
         if action not in ("validate_team", "save_team"):
             raise ValueError("Unknown request.")

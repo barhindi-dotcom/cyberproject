@@ -317,7 +317,13 @@ class TransferMarket(ctk.CTkToplevel):
                           height=25, anchor="e", fg_color="transparent", hover_color=screen.LINE,
                           text_color=screen.WHITE, font=("Segoe UI", 16, "bold")).pack(anchor="e")
             screen._label(details, reason or player_club(player), 12, screen.MUTED).pack(anchor="e")
-            recommendation = screen._label(details, recommendation_text(screen.draft.recommendations.get(key)),
+            record = screen.draft.recommendations.get(key)
+            if record:
+                Button(details, text=f"{record['score']}/10", anchor="e", height=24, width=54,
+                       fg_color="transparent", hover_color=screen.LINE, text_color=screen.ACID,
+                       command=lambda selected=player: screen.open_profile(
+                           selected, (), self, show_calculation=True)).pack(anchor="e")
+            recommendation = screen._label(details, recommendation_text(record, include_score=False),
                                            12, screen.ACID)
             recommendation.configure(wraplength=220, justify="right")
             recommendation.pack(anchor="e")

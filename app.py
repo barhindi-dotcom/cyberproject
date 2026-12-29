@@ -447,7 +447,7 @@ class App(ctk.CTk):
         if not self._busy and self._logged_in:
             self._start_request("save_squad", player_ids, captain_id)
 
-    def _open_player_profile(self, player, actions=(), return_dialog=None):
+    def _open_player_profile(self, player, actions=(), return_dialog=None, *, show_calculation=False):
         if self._busy or not self._logged_in:
             return
         self._close_player_profile()
@@ -460,7 +460,8 @@ class App(ctk.CTk):
             command()
 
         dialog = PlayerProfileDialog(self, player, self._close_player_profile, self._refresh_player_profile,
-                                     [(title, lambda command=command: perform(command)) for title, command in actions])
+                                     [(title, lambda command=command: perform(command)) for title, command in actions],
+                                     show_calculation=show_calculation)
         self.player_profile_dialog = dialog
         self._profile_retries = 0
         dialog.update_idletasks()

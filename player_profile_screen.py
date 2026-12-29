@@ -24,7 +24,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
     METER_COLORS = ((232, 51, 38), (255, 111, 24), (238, 185, 14), (172, 196, 16), (12, 93, 67))
     POSITIONS = {"GK": "שוער", "DEF": "מגן", "MID": "קשר", "FWD": "חלוץ"}
 
-    def __init__(self, parent, player, close, refresh, actions=()):
+    def __init__(self, parent, player, close, refresh, actions=(), *, show_calculation=False):
         super().__init__(parent)
         self.player_id = player["player_id"]
         self.player = player
@@ -52,8 +52,14 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             row=2, column=0, columnspan=2, sticky="ew", padx=18)
         self.recommendation_meter = tk.Canvas(header, height=92, bg=self.HEADER, highlightthickness=0)
         self.recommendation_score = None
+        self.recommendation_calculation = None
+        self._show_calculation_on_load = show_calculation
         self.recommendation_meter.grid(row=3, column=0, columnspan=2, sticky="ew", padx=18)
         self.recommendation_meter.bind("<Configure>", self.draw_recommendation_meter)
+        self.recommendation_meter.bind("<Button-1>", self.show_recommendation_calculation)
+        self.calculation_button = self.button(header, "איך חושב הציון?", self.show_recommendation_calculation)
+        self.calculation_button.grid(row=2, column=0, sticky="w", padx=18)
+        self.calculation_button.configure(state="disabled")
         self.recommendation = self.label(header, recommendation_text(None), 15, self.ACID, anchor="e",
                                          wraplength=560, justify="right")
         self.recommendation.grid(row=4, column=0, columnspan=2, sticky="ew", padx=18, pady=(4, 13))
@@ -120,6 +126,48 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                              fg_color=self.ACID if accent else self.LINE, hover_color="#BCCB38" if accent else "#495A70",
                              text_color=self.INK if accent else self.WHITE, font=("Segoe UI", 13, "bold"))
 
+    def show_recommendation_calculation(self, _event=None):
+        calculation = self.recommendation_calculation
+        if calculation is None:
+            return
+        dialog = ctk.CTkToplevel(self, fg_color=self.INK)
+        dialog.title("חישוב ציון ההמלצה")
+        dialog.transient(self)
+        dialog.resizable(False, False)
+        self.label(dialog, f"{calculation['full_score']:.1f}/10", 32, self.ACID, True).pack(pady=(12, 0))
+        self.label(dialog, f"ציון משוקלל לפני המרה: {calculation['weighted']:.2f} מתוך 100",
+                   14, self.MUTED).pack(pady=(0, 12))
+        table = ctk.CTkFrame(dialog, fg_color=self.PANEL)
+        table.pack(fill="x", padx=16)
+        labels = {"points": "נקודות ב־3 משחקים", "minutes": "דקות מתוך 270", "value": "תמורה למחיר",
+                  "opponents": "יריבות קרובות", "trend": "מגמת ניקוד"}
+        for column, title in enumerate(("תרומה לציון", "מדד מתוך 100", "נתון", "משקל", "מדד")):
+            self.label(table, title, 13, self.MUTED, True).grid(row=0, column=column, padx=10, pady=8)
+        for row, component in enumerate(calculation["components"], 1):
+            value = component["value"]
+            cells = (f"{component['contribution']:.2f}", f"{component['normalized']:.1f}",
+                     "חסר" if value is None else f"{value:.2f}".rstrip("0").rstrip("."),
+                     f"{component['weight']}%", labels[component["key"]])
+            for column, cell in enumerate(cells):
+                self.label(table, cell, 13, anchor="e").grid(row=row, column=column, sticky="ew", padx=10, pady=5)
+        if calculation["cap"] < 10:
+            reason = ("מחוץ לסגל בחמשת המשחקים האחרונים" if calculation["cap"] == 3
+                      else "בספסל ללא דקות בחמשת המשחקים האחרונים")
+            self.label(dialog, f"תקרת ציון {calculation['cap']} · {reason}", 14, self.ACID).pack(pady=(8, 0))
+        if calculation["low_confidence"]:
+            self.label(dialog, "ציון זמני · חסרים חלק מהנתונים", 14, self.MUTED).pack(pady=(8, 0))
+
+        def close():
+            dialog.destroy()
+            self.grab_set()
+
+        dialog.protocol("WM_DELETE_WINDOW", close)
+        dialog.bind("<Escape>", lambda _event: close())
+        self.button(dialog, "סגור", close).pack(pady=12)
+        dialog.wait_visibility()
+        dialog.grab_set()
+        dialog.focus_set()
+
     @staticmethod
     def display_value(key, value):
         if value is None:
@@ -145,6 +193,12 @@ class PlayerProfileDialog(ctk.CTkToplevel):
             return
         record = profile.get("recommendation")
         self.recommendation_score = record["score"] if record else None
+        self.recommendation_calculation = record.get("calculation") if record else None
+        self.calculation_button.configure(state="normal" if self.recommendation_calculation else "disabled")
+        self.recommendation_meter.configure(cursor="hand2" if self.recommendation_calculation else "")
+        if self._show_calculation_on_load and self.recommendation_calculation:
+            self._show_calculation_on_load = False
+            self.after_idle(self.show_recommendation_calculation)
         self.recommendation.configure(text=recommendation_text(record, include_score=False))
         self.draw_recommendation_meter()
         if "price_millions" in profile:

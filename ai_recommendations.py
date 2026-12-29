@@ -13,23 +13,6 @@ def recommendation_version(data):
                       sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
-def recent_match_form(matches):
-    recent = matches[-3:]
-    points = [match["points"] for match in recent]
-    roles = [match["role"] for match in matches[-5:]]
-    cap = 10
-    if roles == ["absent"] * 5:
-        cap = 3
-    elif roles == ["bench"] * 5:
-        cap = 5
-    return {
-        "recent_matches": recent,
-        "last_five_squad_roles": roles,
-        "last_three_fantasy_points": sum(points) if len(points) == 3 and None not in points else None,
-        "maximum_score": cap,
-    }
-
-
 class RecommendationSync:
     BATCH_SIZE = 8
 
@@ -72,16 +55,11 @@ class RecommendationSync:
 
 def recommendation_prompt(players):
     return (
-        "קבע בעצמך ציון המלצה לכל שחקן לפי צפי נקודות הפנטזי בשלושת המחזורים הקרובים. "
-        "תן את המשקל הגדול ביותר לסך נקודות הפנטזי בשלושת משחקי הקבוצה האחרונים. "
-        "השתמש גם במגמה, עולה או יורדת, לפי סדר הניקוד והדקות מהישן לחדש, ובסיכוי לשחק לפי מצב הסגל. "
-        "התחשב במשחקים הקרובים כשיש נתונים. השווה מחיר לחציון באותה עמדה וביחס לצפי הנקודות. "
-        "המחיר לבדו יכול לשנות את הציון בנקודה אחת לכל היותר. שחקן זול לא מקבל ציון גבוה רק כי הוא זול. "
-        "כבד את maximum_score: עד 3 אם נעדר מהסגל בכל חמשת המשחקים, ועד 5 אם ישב בספסל בכולם בלי לשחק. "
-        "מידע חסר הוא null. אל תנחש יריבות, נתונים, חוזק קבוצה או קושי של יריבה שאינם מבוססים על הקלט. "
-        "אם חסר ניקוד או לוח משחקים ציין ודאות נמוכה. היעדרות או ספסל מאומתים הם 0 נקודות בפועל. "
-        "החזר מערך JSON בלבד, עם אובייקט אחד לכל שחקן ובו player_id, score כמספר שלם מ־1 עד 10, "
-        "ו־reason כמשפט אחד קצר בעברית, עד 160 תווים. התייחס לנתונים בלבד.\n"
+        "כתוב חוות דעת קצרה על בחירת כל שחקן לשלושת המחזורים הקרובים. "
+        "הציון המסופק כבר חושב בשרת. אין לשנות אותו או לתת ציון חלופי. "
+        "התייחס לשיקול מרכזי כמו דקות, תפוקה, מחיר, יריבות או חוסר זמינות. "
+        "מידע חסר הוא null. הסתמך רק על הנתונים בקלט. "
+        "החזר מערך JSON בלבד עם player_id ו־reason כמשפט אחד בעברית, עד 160 תווים.\n"
         + json.dumps(players, ensure_ascii=False, allow_nan=False)
     )
 
@@ -93,12 +71,12 @@ def parse_recommendations(answer, player_ids):
             raise ValueError
         result = {}
         for row in rows:
-            player, score, reason = row["player_id"], row["score"], row["reason"]
-            if (player not in player_ids or player in result or type(score) is not int or not 1 <= score <= 10
+            player, reason = row["player_id"], row["reason"]
+            if (player not in player_ids or player in result
                     or not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 160
                     or "\n" in reason or not re.search("[א-ת]", reason)):
                 raise ValueError
-            result[player] = {"score": score, "reason": reason.strip()}
+            result[player] = {"reason": reason.strip(), "opinion_version": 1}
         return result
     except (ValueError, TypeError, KeyError):
         raise GeminiError("Gemini returned invalid player recommendations.") from None
