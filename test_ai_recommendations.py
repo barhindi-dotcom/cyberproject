@@ -89,6 +89,14 @@ class AIRecommendationTests(unittest.TestCase):
             self.assertEqual(form["cap"], cap)
             self.assertEqual(form["points"], None if role == "conflict" else 0)
 
+    def test_low_component_requires_known_data(self):
+        player = {"position": "MID", "points": None, "minutes": 30, "value": None,
+                  "opponents": 8, "opponents_missing": True, "trend": None, "cap": 10}
+        partial = calculate_ratings({"p": player})["p"]
+        self.assertEqual(partial["weakest_low_component"]["key"], "minutes")
+        self.assertEqual(calculate_ratings({"p": {**player, "opponents_missing": False}})
+                         ["p"]["weakest_low_component"]["key"], "opponents")
+
     def test_background_attempts_do_not_consume_chat_quota(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "quota.sqlite3"

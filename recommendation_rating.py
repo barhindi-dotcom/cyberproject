@@ -7,6 +7,7 @@ from math import floor
 
 WEIGHTS = (("points", 35), ("minutes", 30), ("value", 15), ("opponents", 10), ("trend", 10))
 SCALE_START, SCALE_END = 10, 95
+LOW_COMPONENT_THRESHOLD = 25
 
 
 def convert_rating(weighted):
@@ -14,6 +15,8 @@ def convert_rating(weighted):
 
 
 def rating_rules():
+    labels = {"points": "נקודות אחרונות", "minutes": "דקות משחק", "value": "תמורה למחיר",
+              "opponents": "נוחות היריבות הקרובות", "trend": "מגמת ניקוד"}
     methods = {
         "points": "סך נקודות הפנטזי לפני כפל קפטן בשלושת משחקי הליגה האחרונים של הקבוצה, כאחוזון בעמדה.",
         "minutes": "דקות בשלושת משחקי הקבוצה האחרונים חלקי 270, באחוזים ובאותו סולם לכל העמדות.",
@@ -22,12 +25,16 @@ def rating_rules():
         "trend": "ההפרש בין נקודות בשלושת המשחקים האחרונים לשלושת המשחקים שקדמו להם, כאחוזון בעמדה.",
     }
     return {
-        "components": {key: {"weight_percent": weight, "method": methods[key]} for key, weight in WEIGHTS},
+        "components": {key: {"name_he": labels[key], "weight_percent": weight, "method": methods[key]}
+                       for key, weight in WEIGHTS},
         "aggregation": "כל מדד מנורמל ל־0–100. התרומה שלו היא הערך המנורמל כפול המשקל חלקי 100. מחברים את התרומות.",
         "conversion": (f"ציון משוקלל עד {SCALE_START} ממופה ל־1, מ־{SCALE_END} ומעלה ל־10, "
                        "וביניהם המיפוי לינארי."),
         "caps": "אחרי ההמרה: עד 3 אם היה מחוץ לסגל בכל חמשת משחקי הקבוצה האחרונים, עד 5 אם נשאר בספסל בכולם.",
         "missing": "אי־שיתוף מאומת הוא אפס. מידע חסר מקבל ערך מנורמל ניטרלי של 50 ומסומן כציון זמני.",
+        "weak_component": (f"מדד מנורמל של {LOW_COMPONENT_THRESHOLD} מתוך 100 ומטה נחשב נמוך במיוחד. "
+                           "יש לציין את שם המדד הנמוך ביותר ואת הערך שלו. "
+                           "מדד חסר או מדד יריבות שמבוסס על לוח חלקי אינו ראיה לחולשה."),
         "display": "הציון הראשי מעוגל למספר שלם. בפירוט מוצג הציון אחרי התקרה עם ספרה אחת אחרי הנקודה.",
     }
 
@@ -79,9 +86,14 @@ def calculate_ratings(players):
         weighted = sum(component["contribution"] for component in components)
         stretched = convert_rating(weighted)
         score = min(row["cap"], stretched)
+        weak = min((component for component in components
+                    if component["value"] is not None and component["normalized"] <= LOW_COMPONENT_THRESHOLD
+                    and not (component["key"] == "opponents" and row["opponents_missing"])),
+                   key=lambda component: component["normalized"], default=None)
         ratings[player] = {
             "score": floor(score + .5), "full_score": score, "weighted": weighted,
             "cap": row["cap"], "components": components,
+            "weakest_low_component": weak,
             "low_confidence": row["opponents_missing"] or any(component["value"] is None for component in components),
         }
     return ratings
