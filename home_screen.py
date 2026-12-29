@@ -1,7 +1,9 @@
 """The fantasy team's sports-newspaper home screen."""
 
 from datetime import datetime
+from math import ceil
 from pathlib import Path
+from time import monotonic, time
 import tkinter as tk
 
 import customtkinter as ctk
@@ -23,6 +25,9 @@ class HomeScreen(ctk.CTkFrame):
     def __init__(self, parent, username, refresh, logout, open_squad=None, open_leagues=None, open_results=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
         self._player_names = {player["player_id"]: player_name(player) for player in read_players()}
+        self._refresh = refresh
+        self._window = None
+        self._last_poll = monotonic()
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
@@ -71,7 +76,7 @@ class HomeScreen(ctk.CTkFrame):
                                       scrollbar_button_color=self.LINE)
         body.grid(row=1, column=0, sticky="nsew")
         body.grid_columnconfigure((0, 1, 2), weight=1, uniform="news")
-        hero = ctk.CTkFrame(body, fg_color=self.PANEL, corner_radius=0, height=320)
+        hero = ctk.CTkFrame(body, fg_color=self.PANEL, corner_radius=0, height=344)
         hero.grid(row=0, column=0, columnspan=3, sticky="ew", padx=16, pady=(16, 0))
         hero.grid_columnconfigure(0, weight=5, uniform="hero")
         hero.grid_columnconfigure(1, weight=6, uniform="hero")
@@ -106,6 +111,9 @@ class HomeScreen(ctk.CTkFrame):
         self.season_line.grid(row=4, column=0, columnspan=2, sticky="w", pady=(3, 0))
         self.status = self._label(feature, "טוען נתונים…", 13, self.ACID, bold=True)
         self.status.grid(row=5, column=0, columnspan=3, sticky="e", pady=(2, 0))
+        self.countdown = self._label(feature, "", 14, self.WHITE, bold=True)
+        self.countdown.grid(row=6, column=0, columnspan=3, sticky="e")
+        self._timer_job = self.after(1000, self._tick_countdown)
 
         bottom = ctk.CTkFrame(body, fg_color="transparent")
         bottom.grid(row=1, column=0, columnspan=3, sticky="ew", padx=16, pady=(16, 0))
@@ -193,18 +201,55 @@ class HomeScreen(ctk.CTkFrame):
             note = "לוח המשחקים ממתין לסנכרון"
         elif data["transfers_locked"]:
             note = "חלון ההעברות סגור"
-        elif data["lock_at"] is not None:
-            note = f"נעילת ההרכב: {datetime.fromtimestamp(data['lock_at']).strftime('%d/%m %H:%M')}"
         else:
-            note = "אין מועד נעילה קרוב"
+            note = "חלון ההעברות פתוח"
+        self._window = data
+        self._last_poll = monotonic()
         self.status.configure(text=note, text_color=self.ACID)
+        self._update_countdown()
+
+    def _update_countdown(self):
+        data = self._window
+        if data is None or not data["schedule_fresh"]:
+            self.countdown.configure(text="")
+            return False
+        locked = data["transfers_locked"]
+        deadline = data.get("transfer_deadline")
+        if deadline is None:
+            self.countdown.configure(text="ממתין למועד פתיחה" if locked else "אין מועד סגירה קרוב")
+            return False
+        remaining = ceil(deadline - time())
+        if remaining <= 0:
+            self.countdown.configure(text="ממתין לעדכון מצב החלון")
+            return True
+        days, remainder = divmod(remaining, 86400)
+        hours, remainder = divmod(remainder, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        duration = f"{hours:02}:{minutes:02}:{seconds:02}"
+        if days:
+            duration = f"{days} ימים · {duration}"
+        label = "לפתיחה משוערת" if data.get("transfer_deadline_estimated") else "לפתיחה" if locked else "לסגירה"
+        self.countdown.configure(text=f"{label} · {duration}")
+        return False
+
+    def _tick_countdown(self):
+        expired = self._update_countdown()
+        current = monotonic()
+        if self.winfo_ismapped() and current - self._last_poll >= (10 if expired else 60):
+            self._last_poll = current
+            self._refresh()
+        self._timer_job = self.after(1000, self._tick_countdown)
+
+    def destroy(self):
+        self.after_cancel(self._timer_job)
+        super().destroy()
 
     def set_busy(self, busy):
         self.refresh_button.configure(state="disabled" if busy else "normal")
         self.logout_button.configure(state="disabled" if busy else "normal")
         if hasattr(self, "squad_button"):
             self.squad_button.configure(state="disabled" if busy else "normal")
-        if busy:
+        if busy and self._window is None:
             self.status.configure(text="טוען נתונים…", text_color=self.MUTED)
 
     def show_error(self, message):

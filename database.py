@@ -1205,6 +1205,20 @@ class Database:
                 WHERE season = ? AND (reopen_at IS NULL OR reopen_at > ?)
                 ORDER BY lock_at LIMIT 1
             """, (season, now)).fetchone()
+            locked = bool(window and window[1] <= now)
+            deadline = window[2 if locked else 1] if window else None
+            estimated = False
+            if locked and deadline is None:
+                unfinished = connection.execute("""
+                    SELECT kickoff, status FROM scheduled_fixtures
+                    WHERE season = ? AND round_number = ? AND status != 'FINISHED'
+                """, (season, window[0])).fetchall()
+                if unfinished and all(kickoff is not None and status not in ("POSTPONED", "CANCELLED")
+                                      for kickoff, status in unfinished):
+                    # Allow 105 minutes for the final match, then the two-hour transfer delay.
+                    estimate = max(kickoff for kickoff, _ in unfinished) + (105 + 120) * 60
+                    if estimate > now:
+                        deadline, estimated = estimate, True
             upcoming = connection.execute("""
                 SELECT round_number, kickoff, home, away FROM scheduled_fixtures
                 WHERE season = ? AND kickoff >= ? AND status = 'SCHEDULED'
@@ -1240,7 +1254,9 @@ class Database:
             "schedule_fresh": refresh is not None and now - refresh[0] <= 1200,
             "next_round": window[0] if window else None,
             "lock_at": window[1] if window else None,
-            "transfers_locked": bool(window and window[1] <= now),
+            "transfers_locked": locked,
+            "transfer_deadline": deadline,
+            "transfer_deadline_estimated": estimated,
             "upcoming": [
                 {"round": number, "kickoff": kickoff, "home": home, "away": away}
                 for number, kickoff, home, away in upcoming

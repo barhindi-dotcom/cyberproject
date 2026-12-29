@@ -30,8 +30,30 @@ class HomeOverviewTests(unittest.TestCase):
             self.assertEqual(overview["top_players"][0], {"player_id": "p0", "points": 10})
             self.assertEqual(overview["upcoming"][0]["home"], "Home")
             self.assertFalse(overview["transfers_locked"])
-            self.assertTrue(db.home_overview(alpha, season, 200)["transfers_locked"])
+            self.assertEqual(overview["transfer_deadline"], 200)
+            closed = db.home_overview(alpha, season, 200)
+            self.assertTrue(closed["transfers_locked"])
+            self.assertTrue(closed["transfer_deadline_estimated"])
+            self.assertEqual(closed["transfer_deadline"], 300 + 225 * 60)
             other = db.home_overview(beta, season, 101)
             self.assertIsNone(other["team"])
             self.assertIsNone(other["round_points"])
             self.assertEqual(other["top_players"], [])
+
+    def test_waits_for_postponed_match_then_reports_confirmed_reopening(self):
+        with TemporaryDirectory() as folder:
+            db = Database(Path(folder) / "test.sqlite3")
+            season = "2026/2027"
+            db.update_transfer_windows(season, [(15, 200, False, None)], 205, fixtures=[
+                ("next", season, 15, None, "Home", "Away", "POSTPONED"),
+            ])
+            closed = db.home_overview(0, season, 205)
+            self.assertTrue(closed["transfers_locked"])
+            self.assertIsNone(closed["transfer_deadline"])
+            db.update_transfer_windows(season, [(15, 200, True, 900)], 900, fixtures=[
+                ("next", season, 15, 300, "Home", "Away", "FINISHED"),
+            ])
+            confirmed = db.home_overview(0, season, 900)
+            self.assertEqual(confirmed["transfer_deadline"], 8100)
+            self.assertFalse(confirmed["transfer_deadline_estimated"])
+            self.assertFalse(db.home_overview(0, season, 8100)["transfers_locked"])
