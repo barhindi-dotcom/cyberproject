@@ -11,7 +11,7 @@ from threading import BoundedSemaphore, Lock, Thread
 from time import monotonic, sleep, time
 
 from ai_context import game_rules, player_context
-from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt
+from ai_recommendations import RecommendationSync, display_opinion, parse_recommendations, recommendation_prompt
 from database import Database, hash_password
 from google_oauth import GoogleOAuth
 from gemini_api import GeminiAPI, GeminiError, GeminiOutputLimit, GeminiRateLimit
@@ -234,7 +234,7 @@ class Server:
         current = opinion.get("opinion_version") == 1
         return {
             "score": rating["score"], "low_confidence": rating["low_confidence"],
-            "reason": opinion["reason"] if current else "חוות דעת הסקאוטר ממתינה לעדכון",
+            "reason": display_opinion(opinion["reason"], rating) if current else "חוות דעת הסקאוטר ממתינה לעדכון",
             "stale": bool(opinion.get("stale")) if current else False,
             "generated_at": opinion.get("generated_at") if current else None,
             **({"calculation": rating} if details else {}),

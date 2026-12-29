@@ -60,13 +60,25 @@ def recommendation_prompt(players):
         "בסס את חוות הדעת בראש ובראשונה על הציון שחושב בשרת ועל פירוט המדדים. "
         "השתמש בערכי המדדים, במשקלם ובתרומתם כדי להצביע על הגורם המשמעותי ביותר לציון, "
         "או על תקרה שהגבילה אותו. אין לשנות את הציון או לתת ציון חלופי. "
-        "אם weakest_low_component אינו null, ציין את שם המדד בעברית לפי name_he ואת הערך המנורמל שלו מתוך 100 "
-        "גם אם הציון הכולל גבוה. "
-        "מדד נמוך מוריד את הציון המשוקלל. תקרת סגל חלה רק אם cap קטן מ־10; אחרת אין לומר שהציון הוגבל. "
+        "אם weakest_low_component אינו null, כתוב במפורש שמדד זה „הוריד את הציון״. "
+        "ציין את שם המדד בעברית לפי name_he ואת הערך המנורמל שלו מתוך 100, עם ספרה אחת אחרי הנקודה. "
+        "אם cap שווה 10, אין תקרה. אל תשתמש במילים תקרה, הגבלה, הוגבל או מגביל בהקשר של מדד חלש. "
         "מידע חסר הוא null. הסתמך רק על הנתונים בקלט. "
         "החזר מערך JSON בלבד עם player_id ו־reason כמשפט אחד בעברית, עד 160 תווים.\n"
         + json.dumps({"rating_rules": rating_rules(), "players": players}, ensure_ascii=False, allow_nan=False)
     )
+
+
+def display_opinion(reason, rating):
+    weak = rating.get("weakest_low_component")
+    if weak is None or rating["cap"] < 10:
+        return reason
+    metric = rating_rules()["components"][weak["key"]]["name_he"]
+    value = f"{weak['normalized']:.1f}"
+    if (metric in reason and value in reason and "הוריד את הציון" in reason
+            and not re.search(r"תקר[הת]|הגבל|הוגבל|מגביל", reason)):
+        return reason
+    return f"מדד {metric} היה נמוך ({value} מתוך 100) והוריד את הציון."
 
 
 def parse_recommendations(answer, player_ids):

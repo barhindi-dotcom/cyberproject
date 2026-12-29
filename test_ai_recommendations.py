@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from ai_context import game_rules
-from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt
+from ai_recommendations import RecommendationSync, display_opinion, parse_recommendations, recommendation_prompt
 from recommendation_rating import calculate_ratings, match_form
 from database import Database
 from gemini_api import GeminiError
@@ -17,6 +17,13 @@ from sports_fixture_fallback import TEAM_IDS
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_profile_opinion_distinguishes_weak_component_from_cap(self):
+        rating = {"cap": 10, "weakest_low_component": {"key": "opponents", "normalized": 16.6667}}
+        corrected = "מדד נוחות היריבות הקרובות היה נמוך (16.7 מתוך 100) והוריד את הציון."
+        self.assertEqual(display_opinion("נוחות היריבות הקרובות (16.7) מגביל את הציון.", rating), corrected)
+        accurate = "דקות המשחק היו גבוהות, אבל מדד נוחות היריבות הקרובות (16.7 מתוך 100) הוריד את הציון."
+        self.assertEqual(display_opinion(accurate, rating), accurate)
+
     def test_chat_and_opinion_share_rating_rules_and_calculated_values(self):
         calculated = {"score": 9, "full_score": 9.4, "components": [
             {"key": "minutes", "value": 270, "weight": 30, "contribution": 30}
