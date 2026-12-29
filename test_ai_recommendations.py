@@ -20,14 +20,14 @@ class AIRecommendationTests(unittest.TestCase):
     def test_profile_opinion_distinguishes_weak_component_from_cap(self):
         rating = {"cap": 10, "score": 9, "full_score": 9.4,
                   "weakest_low_component": {"key": "opponents", "normalized": 16.6667}}
-        corrected = ("מומלץ לפי ציון ההמלצה (9.4/10). "
-                     "מדד נוחות היריבות הקרובות היה נמוך (16.7 מתוך 100) והוריד את הציון.")
+        corrected = "נוחות היריבות הקרובות (16.7) הוריד את הציון."
         self.assertEqual(display_opinion("נוחות היריבות הקרובות (16.7) מגביל את הציון.", rating), corrected)
-        accurate = "מומלץ בזכות דקות המשחק הגבוהות, אבל מדד נוחות היריבות הקרובות (16.7 מתוך 100) הוריד את הציון."
+        accurate = "דקות המשחק גבוהות, אבל מדד נוחות היריבות הקרובות (16.7 מתוך 100) הוריד את הציון."
         self.assertEqual(display_opinion(accurate, rating), accurate)
-        low = display_opinion("מגמת הניקוד חלשה.", {**rating, "score": 4, "full_score": 4.2})
-        self.assertTrue(low.startswith("לא מומלץ"))
-        self.assertIn("הוריד את הציון", low)
+        original = "השחקן צובר נקודות בעקביות ומקבל דקות קבועות."
+        self.assertEqual(display_opinion(original, {**rating, "weakest_low_component": None}), original)
+        self.assertEqual(display_opinion(original, rating), original +
+                         " מדד נוחות היריבות הקרובות היה נמוך (16.7 מתוך 100) והוריד את הציון.")
 
     def test_chat_and_opinion_share_rating_rules_and_calculated_values(self):
         calculated = {"score": 9, "full_score": 9.4, "components": [
