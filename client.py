@@ -42,7 +42,7 @@ class Client:
         payload = (json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8")
         if action == "google_finish":
             response = self._exchange(payload, timeout=20)
-        elif action == "market_statistics":
+        elif action in ("market_statistics", "real_league_table"):
             response = self._exchange(payload, timeout=15)
         elif action == "scout_chat":
             response = self._exchange(payload, timeout=38)
@@ -151,6 +151,9 @@ class Client:
     def round_results(self, round_number=None):
         fields = {} if round_number is None else {"round": round_number}
         return self._with_catalog(self._team_request("round_results", token=self._token, **fields))
+
+    def real_league_table(self):
+        return self._team_request("real_league_table", token=self._token)
 
     def round_score(self, season, round_number):
         return self._team_request(

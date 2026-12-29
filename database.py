@@ -1701,6 +1701,7 @@ class Database:
 
     def round_results(self, user_id, season, round_number=None, now=None):
         now = time() if now is None else now
+        window_check_at = None
         with closing(sqlite3.connect(self.path)) as connection:
             connection.execute("BEGIN")
             rounds = [row[0] for row in connection.execute("""
@@ -1709,12 +1710,35 @@ class Database:
                 ORDER BY round_number
             """, (season, season))]
             if round_number is None:
-                round_number = connection.execute("""
-                    SELECT MAX(round_number) FROM (
-                        SELECT round_number FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
-                        UNION SELECT round_number FROM scored_fixtures WHERE season = ?
-                    )
-                """, (season, now, season)).fetchone()[0] or (rounds[0] if rounds else 1)
+                has_windows = connection.execute(
+                    "SELECT 1 FROM transfer_windows WHERE season = ? LIMIT 1", (season,)
+                ).fetchone()
+                active = connection.execute("""
+                    SELECT round_number, reopen_at FROM transfer_windows
+                    WHERE season = ? AND lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
+                    ORDER BY lock_at DESC, round_number DESC LIMIT 1
+                """, (season, now, now)).fetchone()
+                if active:
+                    window_check_at = active[1] if active[1] is not None else now + 60
+                else:
+                    window_check_at = connection.execute(
+                        "SELECT MIN(lock_at) FROM transfer_windows WHERE season = ? AND lock_at > ?",
+                        (season, now),
+                    ).fetchone()[0]
+                completed = connection.execute("""
+                    SELECT round_number FROM scheduled_fixtures WHERE season = ?
+                    GROUP BY round_number HAVING SUM(status != 'FINISHED') = 0
+                    ORDER BY MAX(kickoff) DESC, round_number DESC LIMIT 1
+                """, (season,)).fetchone()
+                selected = active or completed
+                if not has_windows:
+                    selected = connection.execute("""
+                        SELECT MAX(round_number) FROM (
+                            SELECT round_number FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
+                            UNION SELECT round_number FROM scored_fixtures WHERE season = ?
+                        )
+                    """, (season, now, season)).fetchone()
+                round_number = (selected[0] if selected else None) or (rounds[0] if rounds else 1)
             validate_round(season, round_number)
             fixtures = connection.execute("""
                 SELECT fixture_id, kickoff, home, away, status, home_score, away_score
@@ -1782,7 +1806,7 @@ class Database:
         scheduled_details_count = sum(match["active"] is not None for match in matches)
         points = self._lineup_points(team[0], captain_id, [row[1] for row in scored]) if scored else {}
         return {
-            "round": round_number, "rounds": rounds, "matches": matches,
+            "round": round_number, "rounds": rounds, "matches": matches, "window_check_at": window_check_at,
             "players": [{"id": player, "points": points.get(player), "stats": dict(player_events[player])}
                         for player in player_ids],
             "captain_id": captain_id, "frozen": frozen, "details_count": len(active_counts),

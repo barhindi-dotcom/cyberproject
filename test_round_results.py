@@ -69,6 +69,21 @@ class RoundResultsTests(unittest.TestCase):
         self.assertEqual(other["matches"][0]["active"], 0)
         self.assertNotIn("home-player-0", {row["id"] for row in other["players"]})
 
+    def test_default_round_switches_at_lock_before_kickoff(self):
+        fixtures = [
+            ("previous", self.season, 13, 100, "Home", "Away", "FINISHED", 1, 0),
+            ("upcoming", self.season, 14, 11000, "Home", "Away", "SCHEDULED", None, None),
+        ]
+        self.db.update_transfer_windows(self.season, [(13, 50, True, 100), (14, 10000, False, None)],
+                                        9000, fixtures=fixtures)
+        self.assertEqual(self.db.round_results(self.alpha, self.season, now=9999)["round"], 13)
+        self.assertEqual(self.db.round_results(self.alpha, self.season, now=10000)["round"], 14)
+        self.assertEqual(self.db.round_results(self.alpha, self.season, 13, now=10000)["round"], 13)
+        fixtures[1] = ("upcoming", self.season, 14, 11000, "Home", "Away", "FINISHED", 2, 0)
+        self.db.update_transfer_windows(self.season, [(14, 10000, True, 15000), (15, 30000, False, None)],
+                                        15000, fixtures=fixtures)
+        self.assertEqual(self.db.round_results(self.alpha, self.season, now=22200)["round"], 14)
+
     def test_imported_round_before_schedule_sync_is_visible_and_consistent(self):
         self.db.lock_round(self.season, 16)
         self.db.record_fixture("missing-schedule", self.season, 16, {self.players[0]: 5}, {

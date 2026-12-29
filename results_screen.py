@@ -1,6 +1,8 @@
 """Round results and the personal fantasy lineup's match events."""
 
 from datetime import datetime
+from math import ceil
+from time import time
 
 import customtkinter as ctk
 
@@ -22,6 +24,9 @@ class ResultsScreen(ctk.CTkFrame):
         self.request = request
         self.open_profile = open_profile
         self.round_number = None
+        self.follow_window = True
+        self._window_check = None
+        self.showing_table = False
         self.busy = False
         self.players = {player["player_id"]: player for player in read_players()}
         self.clubs = {player["club"]: player_club(player) for player in self.players.values()}
@@ -45,7 +50,10 @@ class ResultsScreen(ctk.CTkFrame):
 
         title = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
         title.grid(row=1, column=0, sticky="ew", padx=16, pady=(14, 10))
-        self.label(title, "תוצאות המחזור", 29, bold=True).pack(side="right", padx=18, pady=12)
+        self.title_label = self.label(title, "תוצאות המחזור", 29, bold=True)
+        self.title_label.pack(side="right", padx=18, pady=12)
+        self.table_button = self.button(title, "טבלת ליגת העל", self.toggle_table)
+        self.table_button.pack(side="left", padx=14)
         self.round_menu = OptionMenu(title, values=["מחזור —"], command=self.choose_round,
                                             fg_color=self.ACID, button_color="#BFCF36",
                                             button_hover_color="#A6B52D", text_color=self.INK,
@@ -54,6 +62,7 @@ class ResultsScreen(ctk.CTkFrame):
         self.round_menu.set("מחזור —")
 
         body = ctk.CTkFrame(self, fg_color="transparent")
+        self.results_body = body
         body.grid(row=2, column=0, sticky="nsew", padx=16, pady=(0, 8))
         body.grid_rowconfigure(1, weight=1)
         body.grid_columnconfigure(0, weight=4, uniform="results")
@@ -74,6 +83,10 @@ class ResultsScreen(ctk.CTkFrame):
         self.match_rows = ctk.CTkScrollableFrame(body, fg_color=self.INK, corner_radius=0,
                                                  scrollbar_button_color=self.LINE)
         self.match_rows.grid(row=1, column=1, sticky="nsew", padx=(8, 0))
+        self.table_rows = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0,
+                                                scrollbar_button_color=self.LINE)
+        self.table_rows.grid(row=2, column=0, sticky="nsew", padx=16, pady=(0, 8))
+        self.table_rows.grid_remove()
         self.status = self.label(self, "", 14, self.MUTED)
         self.status.grid(row=3, column=0, sticky="e", padx=20, pady=(0, 8))
 
@@ -90,16 +103,64 @@ class ResultsScreen(ctk.CTkFrame):
         self.busy = busy
         self.round_menu.configure(state="disabled" if busy else "normal")
         self.refresh_button.configure(state="disabled" if busy else "normal")
+        self.table_button.configure(state="disabled" if busy else "normal")
         if busy:
-            self.status.configure(text="טוען תוצאות…", text_color=self.MUTED)
+            self.status.configure(text="טוען טבלה…" if self.showing_table else "טוען תוצאות…", text_color=self.MUTED)
+
+    def open_rounds(self):
+        self.round_number = None
+        self.follow_window = True
+        self._set_table_view(False)
+        self.refresh()
+
+    def toggle_table(self):
+        if not self.busy:
+            self._set_table_view(not self.showing_table)
+            self.refresh()
+
+    def _set_table_view(self, visible):
+        self._cancel_window_check()
+        self.showing_table = visible
+        self.title_label.configure(text="טבלת ליגת העל" if visible else "תוצאות המחזור")
+        self.table_button.configure(text="חזרה לתוצאות" if visible else "טבלת ליגת העל")
+        if visible:
+            self.results_body.grid_remove()
+            self.round_menu.pack_forget()
+            self.table_rows.grid()
+        else:
+            self.table_rows.grid_remove()
+            self.results_body.grid()
+            self.round_menu.pack(side="left", padx=14)
 
     def refresh(self):
         if not self.busy:
-            self.request("round_results", self.round_number)
+            if self.showing_table:
+                self.request("real_league_table")
+            else:
+                self.request("round_results", None if self.follow_window else self.round_number)
 
     def choose_round(self, value):
         if not self.busy:
+            self.follow_window = False
+            self._cancel_window_check()
             self.request("round_results", int(value.split()[-1]))
+
+    def _cancel_window_check(self):
+        if self._window_check is not None:
+            self.after_cancel(self._window_check)
+            self._window_check = None
+
+    def _check_window(self):
+        self._window_check = None
+        if self.winfo_ismapped() and self.follow_window and not self.showing_table:
+            if self.busy:
+                self._window_check = self.after(2000, self._check_window)
+            else:
+                self.refresh()
+
+    def destroy(self):
+        self._cancel_window_check()
+        super().destroy()
 
     def receive(self, response):
         if not response["ok"]:
@@ -110,10 +171,46 @@ class ResultsScreen(ctk.CTkFrame):
         self.players.update({row["player_id"]: row for row in response.get("catalog_updates", [])})
         self.render(response["results"])
 
+    def receive_table(self, response):
+        for child in self.table_rows.winfo_children():
+            child.destroy()
+        if not response["ok"]:
+            self.status.configure(text="טבלת ליגת העל לא זמינה כרגע. אפשר לנסות לרענן.", text_color="#FFB0A8")
+            return
+        titles = ("מקום", "קבוצה", "משחקים", "ניצחונות", "תיקו", "הפסדים", "שערי זכות", "שערי חובה", "הפרש", "נקודות")
+        rows = [titles]
+        for team in response["standings"]:
+            difference = team["scored"] - team["conceded"]
+            rows.append((team["rank"], self.club(team["team"]), team["played"], team["wins"], team["draws"],
+                         team["losses"], team["scored"], team["conceded"], f"{difference:+d}", team["points"]))
+        for index, values in enumerate(rows):
+            row = ctk.CTkFrame(self.table_rows, fg_color=self.PANEL, corner_radius=2)
+            row.pack(fill="x", pady=2)
+            for offset, value in enumerate(values):
+                column = len(values) - offset - 1
+                row.grid_columnconfigure(column, weight=3 if offset == 1 else 1, uniform="standings")
+                self.label(row, str(value), 14, self.ACID if offset in (0, 9) else self.WHITE,
+                           bold=index == 0 or offset in (1, 9), anchor="e" if offset == 1 else "center").grid(
+                               row=0, column=column, sticky="ew", padx=3, pady=7)
+        note = "מקור הטבלה · GOAL API"
+        published = max((row["updated_at"] for row in response["standings"] if row.get("updated_at")), default=None)
+        if published:
+            try:
+                note += " · עדכון הספק " + datetime.fromisoformat(published).astimezone().strftime("%d/%m %H:%M")
+            except (TypeError, ValueError):
+                pass
+        if response.get("stale"):
+            note += " · ניסיון הסנכרון האחרון נכשל"
+        self.status.configure(text=note, text_color=self.MUTED)
+
     def club(self, name):
         return self.clubs.get(name, self.clubs.get(name.replace("Hap. ", "Hapoel "), name))
 
     def render(self, data):
+        self._cancel_window_check()
+        if self.follow_window and (deadline := data.get("window_check_at")) is not None:
+            delay = min(60_000, max(250, ceil((deadline - time()) * 1000)))
+            self._window_check = self.after(delay, self._check_window)
         self.round_number = data["round"]
         self.round_menu.configure(values=[f"מחזור {n}" for n in data["rounds"]] or [f"מחזור {self.round_number}"])
         self.round_menu.set(f"מחזור {self.round_number}")

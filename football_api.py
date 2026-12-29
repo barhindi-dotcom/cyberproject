@@ -70,6 +70,25 @@ class FootballAPI:
     def league_teams(self, league_id):
         return self._get(f"/leagues/{self._id(league_id)}/teams")
 
+    def league_standings(self, league_id, season):
+        rows = self._get(f"/leagues/{self._id(league_id)}/standings")["data"]
+        try:
+            standings = [
+                {"rank": int(row["overallLeaguePosition"]), "team": row["teamName"], "team_id": row["teamId"],
+                 "played": int(row["overallLeaguePlayed"]), "wins": int(row["overallLeagueW"]),
+                 "draws": int(row["overallLeagueD"]), "losses": int(row["overallLeagueL"]),
+                 "scored": int(row["overallLeagueGF"]), "conceded": int(row["overallLeagueGA"]),
+                 "points": int(row["overallLeaguePTS"]), "updated_at": row.get("updatedAt")}
+                for row in rows if row.get("stageName") == "Current" and row["league"]["season"] == season
+            ]
+            standings.sort(key=lambda row: row["rank"])
+            if ([row["rank"] for row in standings] != list(range(1, 15))
+                    or len({row["team_id"] for row in standings}) != 14):
+                raise ValueError
+            return standings
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise FootballAPIError("GOAL API did not return a complete league table.") from None
+
     def team_players(self, team_id):
         return self._get(f"/teams/{self._id(team_id)}/players")
 

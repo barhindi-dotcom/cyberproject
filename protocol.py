@@ -28,6 +28,7 @@ REQUEST_FIELDS = {
     "load_team": ({"token": str}, {}),
     "home_overview": ({"token": str}, {}),
     "round_results": ({"token": str}, {"round": int}),
+    "real_league_table": ({"token": str}, {}),
     "round_score": ({"token": str, "season": str, "round": int}, {}),
     "player_profile": ({"token": str, "player_id": str}, {}),
     "create_league": ({"token": str, "name": str}, {}),

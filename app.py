@@ -387,7 +387,7 @@ class App(ctk.CTk):
                                          self._show_leagues, self._logout, self._start_request, self._open_player_profile)
         self.results.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._raise_scout()
-        self.results.refresh()
+        self.results.open_rounds()
 
     def _return_home(self):
         if not self._busy and self._logged_in:
@@ -564,6 +564,8 @@ class App(ctk.CTk):
                 response = self.client.set_team_name(*args)
             elif kind == "round_results":
                 response = self.client.round_results(*args)
+            elif kind == "real_league_table":
+                response = self.client.real_league_table()
             elif kind == "player_profile":
                 response = self.client.player_profile(*args)
             elif kind == "scout_chat":
@@ -666,6 +668,8 @@ class App(ctk.CTk):
                     self._profile_refresh_timer = self.after(15000, lambda: self._retry_player_profile(dialog))
         elif kind == "round_results":
             self.results.receive(response)
+        elif kind == "real_league_table":
+            self.results.receive_table(response)
         elif self._page == "results":
             self.results.receive(response)
         elif self._page == "leagues":

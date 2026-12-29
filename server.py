@@ -75,6 +75,10 @@ class Server:
         self._ratings = {}
         self.sessions = {}
         self._sessions_lock = Lock()
+        self._standings_lock = Lock()
+        self._standings = []
+        self._standings_retry_at = 0
+        self._standings_stale = False
         self._connection_slots = BoundedSemaphore(self.MAX_CONNECTIONS)
         self._source_limits = ConnectionLimiter(max_active=4, burst=40, per_second=5)
         self._account_limits = RateLimiter(burst=12, per_second=2)
@@ -450,7 +454,7 @@ class Server:
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile", "market_statistics", "team_statistics",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
-                      "team_statistics_round", "scout_chat"):
+                      "team_statistics_round", "scout_chat", "real_league_table"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -541,6 +545,8 @@ class Server:
                     "points": table["viewer"]["points"],
                 })
             return {"ok": True, "overview": overview, "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+        if action == "real_league_table":
+            return self.real_league_table()
         if action == "round_results":
             return {"ok": True, "results": self.database.round_results(user_id, self.season, message.get("round")),
                     "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
@@ -626,6 +632,18 @@ class Server:
         finally:
             self._source_limits.release(source_ip)
             self._connection_slots.release()
+
+    def real_league_table(self):
+        with self._standings_lock:
+            if monotonic() >= self._standings_retry_at:
+                try:
+                    self._standings = FootballAPI().league_standings(self.round_schedule.league_id, self.season)
+                    self._standings_retry_at = monotonic() + 600
+                    self._standings_stale = False
+                except FootballAPIError:
+                    self._standings_retry_at = monotonic() + 60
+                    self._standings_stale = True
+            return {"ok": bool(self._standings), "standings": self._standings, "stale": self._standings_stale}
 
     def _schedule_loop(self):
         next_refresh = 0
