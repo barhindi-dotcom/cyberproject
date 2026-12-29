@@ -132,6 +132,7 @@ class Server:
                    "club": data.get("club_he") or data["club"], "season_points": totals.get(player),
                    "price_millions": market["price_units"].get(player, round(base * 10)) / 10}
             if player in stored:
+                row["rating"] = self._ratings.get(player)
                 row["last_saved_recommendation"] = {key: stored[player][key]
                                                       for key in ("score", "reason", "generated_at", "low_confidence")}
             players.append(row)

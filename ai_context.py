@@ -1,6 +1,7 @@
 """Verified Fantasy XI context shared by the chat and recommendations."""
 
 from fantasy_team import FantasyTeam
+from recommendation_rating import rating_rules
 from scoring_rules import ASSIST_POINTS, CLEAN_SHEET, GOAL_POINTS
 
 
@@ -30,6 +31,7 @@ def game_rules():
         "transfers": "ההרכב ננעל 24 שעות לפני תחילת המחזור. ההעברות נפתחות שעתיים אחרי סיומו. בהחלפה מתקבל מלוא מחיר המכירה העדכני.",
         "pricing": "לכל העמדות: שני מחזורים עם יותר מ־7 נקודות גורמים לעלייה של 0.1 מיליון. שני מחזורים עם מינוס 5 נקודות או פחות גורמים לירידה של 0.1 מיליון. נבדק המחזור הנוכחי וארבעת הקודמים. אחרי שינוי, למחזורי העבר אין זיכוי חוזר באותו כיוון. הניקוד הוא לפני כפל קפטן.",
         "data_policy": "ערך null מציין מידע חסר או נתון שממתין לאימות. אפס הוא ערך ידוע. אין להמציא נתונים חסרים.",
+        "recommendation_rating": rating_rules(),
     }
 
 

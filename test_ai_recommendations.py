@@ -1,20 +1,35 @@
 import unittest
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from ai_recommendations import RecommendationSync, parse_recommendations
+from ai_context import game_rules
+from ai_recommendations import RecommendationSync, parse_recommendations, recommendation_prompt
 from recommendation_rating import calculate_ratings, match_form
 from database import Database
 from gemini_api import GeminiError
-from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
+from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
 from server import Server
 from sports_fixture_fallback import TEAM_IDS
 
 
 class AIRecommendationTests(unittest.TestCase):
+    def test_chat_and_opinion_share_rating_rules_and_calculated_values(self):
+        calculated = {"score": 9, "full_score": 9.4, "components": [
+            {"key": "minutes", "value": 270, "weight": 30, "contribution": 30}
+        ]}
+        player = {"player_id": "p", "name": "דור פרץ", "position": "MID", "rating": calculated}
+        opinion = json.loads(recommendation_prompt([player]).split("\n", 1)[1])
+        chat = json.loads(scout_prompt("איך חושב הציון של דור פרץ?", [], game_rules(), None,
+                                      [player], {}).split("\n", 1)[1])
+        self.assertEqual(opinion["rating_rules"], chat["rules"]["recommendation_rating"])
+        self.assertEqual([rule["weight_percent"] for rule in opinion["rating_rules"]["components"].values()],
+                         [35, 30, 15, 10, 10])
+        self.assertEqual(opinion["players"][0]["rating"], chat["players"][0]["rating"])
+
     def test_simultaneous_finished_fixtures_queue_only_the_four_clubs(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "matches.sqlite3"

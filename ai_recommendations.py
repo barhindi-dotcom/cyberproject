@@ -4,6 +4,7 @@ import json
 import re
 
 from gemini_api import GeminiError
+from recommendation_rating import rating_rules
 
 
 def recommendation_version(data):
@@ -56,11 +57,12 @@ class RecommendationSync:
 def recommendation_prompt(players):
     return (
         "כתוב חוות דעת קצרה על בחירת כל שחקן לשלושת המחזורים הקרובים. "
-        "הציון המסופק כבר חושב בשרת. אין לשנות אותו או לתת ציון חלופי. "
-        "התייחס לשיקול מרכזי כמו דקות, תפוקה, מחיר, יריבות או חוסר זמינות. "
+        "בסס את חוות הדעת בראש ובראשונה על הציון שחושב בשרת ועל פירוט המדדים. "
+        "השתמש בערכי המדדים, במשקלם ובתרומתם כדי להצביע על הגורם המשמעותי ביותר לציון, "
+        "או על תקרה שהגבילה אותו. אין לשנות את הציון או לתת ציון חלופי. "
         "מידע חסר הוא null. הסתמך רק על הנתונים בקלט. "
         "החזר מערך JSON בלבד עם player_id ו־reason כמשפט אחד בעברית, עד 160 תווים.\n"
-        + json.dumps(players, ensure_ascii=False, allow_nan=False)
+        + json.dumps({"rating_rules": rating_rules(), "players": players}, ensure_ascii=False, allow_nan=False)
     )
 
 
