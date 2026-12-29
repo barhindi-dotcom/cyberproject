@@ -29,6 +29,22 @@ class SquadDraftTests(unittest.TestCase):
             draft.generate_random()
         self.assertEqual((draft.player_ids, draft.captain_id), before)
 
+    def test_random_fill_keeps_existing_players_and_captain(self):
+        draft = SquadDraft(read_players())
+        draft.change_formation("3-4-3")
+        keeper = next(key for key, player in draft.players.items() if player["position"] == "GK")
+        defender = next(key for key, player in draft.players.items() if player["position"] == "DEF")
+        draft.add(keeper)
+        draft.add(defender)
+        draft.set_captain(defender)
+        draft.generate_random()
+        self.assertEqual(draft.player_ids[:2], [keeper, defender])
+        self.assertEqual(draft.captain_id, defender)
+        self.assertGreaterEqual(FantasyTeam().validate(draft.player_ids, draft.captain_id), 105)
+        self.assertEqual(Counter(draft.players[key]["position"] for key in draft.player_ids), draft.limits())
+        with self.assertRaisesRegex(ValueError, "כל העמדות"):
+            draft.generate_random()
+
     def test_selection_formation_captain_and_loading(self):
         draft = SquadDraft(read_players())
         clubs = Counter()

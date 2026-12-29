@@ -112,26 +112,34 @@ class SquadDraft:
         self.captain_id = player_id
 
     def generate_random(self):
-        limits = self.limits()
-        pools = {position: [] for position in limits}
+        selected = set(self.player_ids)
+        current = [self.players[key] for key in self.player_ids]
+        position_counts = Counter(player["position"] for player in current)
+        club_counts = Counter(player["club_id"] for player in current)
+        missing = {position: count - position_counts[position] for position, count in self.limits().items()}
+        if not any(missing.values()):
+            raise ValueError("כל העמדות במערך כבר מלאות")
+        current_cost = sum(round(player["price_millions"] * 10) for player in current)
+        pools = {position: [] for position in missing}
         for key, player in self.players.items():
             units = round(player["price_millions"] * 10)
-            if units <= self.budget_units:
+            if (key not in selected and units <= self.budget_units - current_cost
+                    and club_counts[player["club_id"]] < FantasyTeam.MAX_PLAYERS_PER_CLUB):
                 pools[player["position"]].append((key, player["club_id"], units))
         if self.budget_units < self.RANDOM_MINIMUM_UNITS:
             raise ValueError("נדרש תקציב של לפחות 105 מיליון ליצירת הרכב אקראי")
-        if any(len(pools[position]) < count for position, count in limits.items()):
+        if any(len(pools[position]) < count for position, count in missing.items()):
             raise ValueError("אין מספיק שחקנים זמינים למערך שנבחר")
         for _ in range(5000):
-            squad = [row for position, count in limits.items() for row in sample(pools[position], count)]
-            cost = sum(units for _, _, units in squad)
+            squad = [row for position, count in missing.items() for row in sample(pools[position], count)]
+            cost = current_cost + sum(units for _, _, units in squad)
             if not self.RANDOM_MINIMUM_UNITS <= cost <= self.budget_units:
                 continue
-            if max(Counter(club for _, club, _ in squad).values()) > FantasyTeam.MAX_PLAYERS_PER_CLUB:
+            if max((club_counts + Counter(club for _, club, _ in squad)).values()) > FantasyTeam.MAX_PLAYERS_PER_CLUB:
                 continue
-            players = [key for key, _, _ in squad]
-            self.player_ids = players
-            self.captain_id = choice(players)
+            self.player_ids.extend(key for key, _, _ in squad)
+            if self.captain_id is None:
+                self.captain_id = choice(self.player_ids)
             return
         raise ValueError("לא נמצא הרכב אקראי מתאים למערך ולתקציב")
 
@@ -412,7 +420,7 @@ class SquadScreen(ctk.CTkFrame):
         )
         self.load_button.pack(side="left", padx=5)
         self.random_button = Button(
-            footer, text="יצירת הרכב אקראי", command=self._confirm_random, width=148, height=40,
+            footer, text="מילוי עמדות אקראי", command=self._generate_random, width=148, height=40,
             fg_color=self.PANEL, hover_color=self.LINE, text_color=self.ACID, corner_radius=3,
         )
         self.random_button.place(relx=.5, rely=.5, anchor="center")
@@ -568,46 +576,19 @@ class SquadScreen(ctk.CTkFrame):
             self._dialog = None
 
     def _confirm_discard(self):
-        self._confirm_draft_change(
-            "ביטול שינויים בהרכב", "לבטל את השינויים?",
-            "השינויים שלא נשמרו יימחקו, וההרכב האחרון ששמרת ייטען מחדש.",
-            "כן, בטל שינויים", self._load,
-        )
-
-    def _confirm_random(self):
-        if self._busy:
-            return
-        if not self.draft.player_ids:
-            self._generate_random()
-            return
-        self._confirm_draft_change(
-            "יצירת הרכב אקראי", "להחליף את הטיוטה?",
-            "הרכב אקראי יחליף את הבחירה הנוכחית בטיוטה. כדי לאשר אותו, לחץ על שמירת הרכב.",
-            "צור הרכב", self._generate_random,
-        )
-
-    def _generate_random(self):
-        try:
-            self.draft.generate_random()
-        except ValueError as error:
-            self.show_error(str(error))
-            return
-        self._refresh()
-        self.status.configure(text="נוצר הרכב אקראי · הטיוטה מוכנה לשמירה", text_color=self.ACID)
-
-    def _confirm_draft_change(self, title, question, description, action, command):
         if self._busy:
             return
         self._close_dialog()
         dialog = ctk.CTkToplevel(self)
-        dialog.title(title)
+        dialog.title("ביטול שינויים בהרכב")
         dialog.geometry("430x235")
         dialog.resizable(False, False)
         dialog.configure(fg_color=self.INK)
         dialog.transient(self.winfo_toplevel())
         dialog.protocol("WM_DELETE_WINDOW", self._close_dialog)
-        self._label(dialog, question, 24, self.WHITE, True).pack(pady=(24, 6))
-        message = self._label(dialog, description, 14, self.MUTED)
+        self._label(dialog, "לבטל את השינויים?", 24, self.WHITE, True).pack(pady=(24, 6))
+        message = self._label(dialog, "השינויים שלא נשמרו יימחקו, וההרכב האחרון ששמרת ייטען מחדש.",
+                              14, self.MUTED)
         message.configure(wraplength=345, justify="center")
         message.pack(padx=20, pady=(0, 18))
         buttons = ctk.CTkFrame(dialog, fg_color="transparent")
@@ -615,10 +596,10 @@ class SquadScreen(ctk.CTkFrame):
 
         def confirm():
             self._close_dialog()
-            command()
+            self._load()
 
         dialog.confirm_button = Button(
-            buttons, text=action, command=confirm,
+            buttons, text="כן, בטל שינויים", command=confirm,
             fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK, height=39,
         )
         dialog.confirm_button.pack(side="left", expand=True, fill="x", padx=(0, 5))
@@ -628,6 +609,17 @@ class SquadScreen(ctk.CTkFrame):
         )
         dialog.cancel_button.pack(side="right", expand=True, fill="x", padx=(5, 0))
         self._show_dialog(dialog)
+
+    def _generate_random(self):
+        if self._busy:
+            return
+        try:
+            self.draft.generate_random()
+        except ValueError as error:
+            self.show_error(str(error))
+            return
+        self._refresh()
+        self.status.configure(text="העמדות הפנויות מולאו · הטיוטה מוכנה לשמירה", text_color=self.ACID)
 
     def _show_dialog(self, dialog):
         self._dialog = dialog
