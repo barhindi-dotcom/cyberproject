@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 from ai_context import game_rules
 from ai_recommendations import RecommendationSync, display_opinion, parse_recommendations, recommendation_prompt
-from recommendation_rating import calculate_ratings, match_form, opponent_ease
+from recommendation_rating import calculate_ratings, match_form, opponent_breakdown, opponent_ease
 from database import Database
 from gemini_api import GeminiError
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE, scout_prompt
@@ -25,6 +25,10 @@ class AIRecommendationTests(unittest.TestCase):
         self.assertAlmostEqual(ease[5], 100 * 4 / 13)
         self.assertEqual(ease[61702], 100)
         self.assertEqual(opponent_ease([]), {})
+        games = opponent_breakdown([{"rival_id": 61702, "rival_name": "Ironi Tiberias", "round": 17}],
+                                   standings)
+        self.assertEqual([(row["rank"], row["ease"], row["weight"]) for row in games],
+                         [(14, 100, 3), (None, 50, 2), (None, 50, 1)])
 
     def test_profile_opinion_distinguishes_weak_component_from_cap(self):
         rating = {"cap": 10, "score": 9, "full_score": 9.4,

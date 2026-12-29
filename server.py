@@ -22,7 +22,7 @@ from load_limits import ConnectionLimiter, RateLimiter
 from protocol import MAX_MESSAGE_BYTES, decode_request, validate_request
 from player_profile import read_player_profile, summarize_matches
 from player_identity import normalize_name
-from recommendation_rating import calculate_ratings, match_form, opponent_ease
+from recommendation_rating import calculate_ratings, match_form, opponent_breakdown
 from round_schedule import RoundSchedule
 from round_admin import import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
@@ -74,6 +74,7 @@ class Server:
         self.round_schedule = RoundSchedule(self.database, catalog["season"], catalog["league_id"])
         self._rating_forms = {}
         self._ratings = {}
+        self._rating_snapshot = ({}, {})
         self.sessions = {}
         self._sessions_lock = Lock()
         self._standings_lock = Lock()
@@ -165,19 +166,22 @@ class Server:
         past, upcoming = defaultdict(list), defaultdict(list)
         with closing(sqlite3.connect(self.database.path)) as connection:
             fixtures = connection.execute("""
-                SELECT fixture_id, kickoff, home, away, status
+                SELECT fixture_id, kickoff, home, away, status, round_number
                 FROM scheduled_fixtures WHERE season=? ORDER BY kickoff, round_number, fixture_id
             """, (self.season,)).fetchall()
-        for fixture, kickoff, home, away, status in fixtures:
-            home, away = (TEAM_NAMES.get(normalize_name(name)) for name in (home, away))
+        for fixture, kickoff, home_name, away_name, status, round_number in fixtures:
+            home, away = (TEAM_NAMES.get(normalize_name(name)) for name in (home_name, away_name))
             if None in (home, away):
                 continue
             for team, rival in ((home, away), (away, home)):
                 if status == "FINISHED":
                     past[team].append(fixture)
                 elif status == "SCHEDULED" and kickoff is not None and kickoff > now:
-                    upcoming[team].append(rival)
-        ease = opponent_ease(self._standings_for_ratings(changed))
+                    upcoming[team].append({"rival_id": rival, "rival_name": away_name if team == home else home_name,
+                                           "kickoff": kickoff, "round": round_number, "home": team == home})
+        standings = self._standings_for_ratings(changed)
+        opponents_by_team = {team: opponent_breakdown(upcoming[team], standings) for team in TEAM_IDS.values()}
+        unknown_opponents = opponent_breakdown([], standings)
 
         prices = self.database.market_state(None, catalog)["price_units"]
         forms, rows = {}, {}
@@ -193,16 +197,18 @@ class Server:
                 form = match_form(fixtures, games)
             forms[player] = (fixtures, form)
             price = prices.get(player, round(base * 10)) / 10
-            opponents = [ease.get(rival) for rival in upcoming[team][:3]]
-            opponents += [None] * (3 - len(opponents))
+            opponents = opponents_by_team.get(team, unknown_opponents)
             rows[player] = {
                 **form, "position": position,
                 "value": form["average"] / price if form["average"] is not None and price else None,
-                "opponents": sum(w * (v if v is not None else 50)
-                                 for w, v in zip((3, 2, 1), opponents)) / 6,
-                "opponents_missing": None in opponents,
+                "opponents": sum(game["weight"] * game["ease"] for game in opponents)
+                             / sum(game["weight"] for game in opponents),
+                "opponents_missing": any(game["estimated"] for game in opponents),
             }
-        self._ratings = calculate_ratings(rows)
+        ratings = calculate_ratings(rows)
+        self._rating_snapshot = (ratings, {player: opponents_by_team.get(TEAM_IDS.get(club), unknown_opponents)
+                                          for player, (_, club, _) in catalog.items()})
+        self._ratings = ratings
         self._rating_forms = forms
 
     def _standings_for_ratings(self, changed):
@@ -244,7 +250,8 @@ class Server:
         return parse_recommendations(answer, [data["player_id"] for data in inputs])
 
     def _public_recommendation(self, player_id, saved, *, details=False):
-        rating = self._ratings.get(player_id)
+        ratings, opponents = self._rating_snapshot
+        rating = ratings.get(player_id)
         if rating is None:
             return None
         opinion = saved.get(player_id, {})
@@ -254,7 +261,7 @@ class Server:
             "reason": display_opinion(opinion["reason"], rating) if current else "חוות דעת הסקאוטר ממתינה לעדכון",
             "stale": bool(opinion.get("stale")) if current else False,
             "generated_at": opinion.get("generated_at") if current else None,
-            **({"calculation": rating} if details else {}),
+            **({"calculation": {**rating, "opponent_fixtures": opponents[player_id]}} if details else {}),
         }
 
     def _recommendation_loop(self):

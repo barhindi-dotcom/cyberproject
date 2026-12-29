@@ -8,6 +8,8 @@ from math import floor
 WEIGHTS = (("points", 35), ("minutes", 30), ("value", 15), ("opponents", 10), ("trend", 10))
 SCALE_START, SCALE_END = 10, 95
 LOW_COMPONENT_THRESHOLD = 25
+OPPONENT_WEIGHTS = (3, 2, 1)
+NEUTRAL_OPPONENT_EASE = 50
 
 
 def convert_rating(weighted):
@@ -17,7 +19,24 @@ def convert_rating(weighted):
 def opponent_ease(standings):
     if len(standings) < 2:
         return {}
-    return {row["team_id"]: 100 * (row["rank"] - 1) / (len(standings) - 1) for row in standings}
+    return {row["team_id"]: opponent_ease_at_rank(row["rank"], len(standings)) for row in standings}
+
+
+def opponent_ease_at_rank(rank, team_count):
+    return 100 * (rank - 1) / (team_count - 1)
+
+
+def opponent_breakdown(fixtures, standings):
+    table = {row["team_id"]: row for row in standings}
+    ease = opponent_ease(standings)
+    games = []
+    for index, weight in enumerate(OPPONENT_WEIGHTS):
+        fixture = fixtures[index] if index < len(fixtures) else {}
+        rival = fixture.get("rival_id")
+        known = rival in ease
+        games.append({**fixture, "weight": weight, "rank": table[rival]["rank"] if known else None,
+                      "ease": ease.get(rival, NEUTRAL_OPPONENT_EASE), "estimated": not known})
+    return games
 
 
 def rating_rules():

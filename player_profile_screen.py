@@ -8,9 +8,9 @@ import customtkinter as ctk
 
 from hebrew_ui import Button, Label, SegmentedButton, rtl_text
 
-from client import player_club, player_name
+from client import player_club, player_name, read_players
 from recommendation_display import recommendation_text
-from recommendation_rating import SCALE_END, SCALE_START, convert_rating
+from recommendation_rating import SCALE_END, SCALE_START, convert_rating, opponent_ease_at_rank
 from player_profile import STAT_GROUPS
 
 
@@ -144,7 +144,7 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         table = ctk.CTkFrame(content, fg_color=self.PANEL)
         table.pack(fill="x", padx=4)
         labels = {"points": "נקודות ב־3 משחקים", "minutes": "דקות מתוך 270", "value": "תמורה למחיר",
-                  "opponents": "יריבות קרובות", "trend": "מגמת ניקוד"}
+                  "opponents": "נוחות היריבות", "trend": "מגמת ניקוד"}
         for column, title in enumerate(("תרומה לציון", "מדד מתוך 100", "נתון", "משקל", "מדד")):
             self.label(table, title, 13, self.MUTED, True).grid(row=0, column=column, padx=10, pady=8)
         for row, component in enumerate(calculation["components"], 1):
@@ -153,7 +153,12 @@ class PlayerProfileDialog(ctk.CTkToplevel):
                      "חסר" if value is None else f"{value:.2f}".rstrip("0").rstrip("."),
                      f"{component['weight']}%", labels[component["key"]])
             for column, cell in enumerate(cells):
-                self.label(table, cell, 13, anchor="e").grid(row=row, column=column, sticky="ew", padx=10, pady=5)
+                if component["key"] == "opponents" and column == 4 and calculation.get("opponent_fixtures"):
+                    widget = self.button(table, cell, lambda: self.show_opponent_calculation(dialog, calculation))
+                    widget.configure(width=110, height=27, text_color=self.ACID)
+                else:
+                    widget = self.label(table, cell, 13, anchor="e")
+                widget.grid(row=row, column=column, sticky="ew", padx=10, pady=5)
         if calculation["cap"] < 10:
             reason = ("מחוץ לסגל בחמשת המשחקים האחרונים" if calculation["cap"] == 3
                       else "בספסל ללא דקות בחמשת המשחקים האחרונים")
@@ -181,6 +186,69 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         dialog.wait_visibility()
         dialog.grab_set()
         dialog.focus_set()
+
+    def show_opponent_calculation(self, parent, calculation):
+        dialog = ctk.CTkToplevel(parent, fg_color=self.INK)
+        dialog.title("חישוב נוחות היריבות")
+        dialog.transient(parent)
+        dialog.geometry("610x570")
+        dialog.minsize(550, 400)
+        body = ctk.CTkScrollableFrame(dialog, fg_color=self.INK)
+        body.pack(fill="both", expand=True, padx=10, pady=(8, 0))
+        clubs = {player["club"]: player_club(player) for player in read_players()}
+        clubs.update({"H. Beer Sheva": "הפועל באר שבע", "Netanya": "מכבי נתניה",
+                      "Sakhnin": "בני סכנין", "Kiryat Shmona": "עירוני קריית שמונה",
+                      "Hap. Ramat Gan": "הפועל רמת גן"})
+
+        def add_table(headers, entries, wide_column=None):
+            table = ctk.CTkFrame(body, fg_color=self.PANEL, corner_radius=6)
+            table.pack(fill="x", padx=4, pady=(0, 8))
+            for index, cells in enumerate([headers, *entries]):
+                for offset, value in enumerate(cells):
+                    column = len(cells) - 1 - offset
+                    table.grid_columnconfigure(column, weight=2 if offset == wide_column else 1, uniform="opponents")
+                    self.label(table, str(value), 13, self.ACID if index == 0 else self.WHITE,
+                               bold=index == 0).grid(row=index, column=column, padx=5, pady=4)
+
+        self.label(body, "שלושת המשחקים הקרובים", 19, bold=True).pack(anchor="e", pady=8)
+        games = []
+        for game in calculation["opponent_fixtures"]:
+            name = game.get("rival_name")
+            rival = clubs.get(name, name) if name else "משחק טרם נקבע"
+            if name:
+                rival = f"{rival}\n{'בית' if game['home'] else 'חוץ'} · מחזור {game['round']}"
+            date = datetime.fromtimestamp(game["kickoff"]).strftime("%d/%m %H:%M") if name else "—"
+            rank = game["rank"] if game["rank"] is not None else "—"
+            ease = f"{game['ease']:.1f}" + ("*" if game["estimated"] else "")
+            games.append((rival, date, rank, ease, game["weight"]))
+        add_table(("יריבה", "מועד", "מקום", "נוחות", "משקל"), games, wide_column=0)
+        opponents = next(component for component in calculation["components"] if component["key"] == "opponents")
+        self.label(body, f"מדד נוחות היריבות · {opponents['normalized']:.1f} מתוך 100",
+                   16, self.ACID, True).pack(anchor="e", padx=6, pady=4)
+        explanation = (
+            "המקום הראשון בטבלה מקבל 0 נקודות נוחות והמקום האחרון מקבל 100. "
+            "הערכים עולים במרווחים שווים. מכפילים את נוחות היריבה הקרובה ב־3, "
+            "את הבאה ב־2 ואת השלישית ב־1, מחברים ומחלקים ב־6. "
+            f"המדד תורם {opponents['weight']}% לציון ההמלצה המשוקלל."
+        )
+        if any(game["estimated"] for game in calculation["opponent_fixtures"]):
+            explanation += " כוכבית מציינת נתון חסר שחושב כ־50, הערך הניטרלי."
+        self.label(body, explanation, 14, self.MUTED, anchor="e", justify="right", wraplength=485).pack(
+            fill="x", padx=6, pady=(0, 8))
+        self.label(body, "סולם נוחות לפי מיקום בליגה", 18, bold=True).pack(anchor="e", pady=8)
+        add_table(("מקום בטבלה", "נקודות נוחות מתוך 100"), [
+            (rank, f"{opponent_ease_at_rank(rank, 14):.1f}") for rank in range(1, 15)
+        ])
+
+        def close():
+            dialog.destroy()
+            parent.grab_set()
+
+        dialog.protocol("WM_DELETE_WINDOW", close)
+        dialog.bind("<Escape>", lambda _event: close())
+        self.button(dialog, "סגור", close).pack(pady=10)
+        dialog.wait_visibility()
+        dialog.grab_set()
 
     def draw_conversion_graph(self, canvas, weighted):
         canvas.delete("all")
