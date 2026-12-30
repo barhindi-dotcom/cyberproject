@@ -17,6 +17,7 @@ class LogoutTests(unittest.TestCase):
         server.database = Mock()
         server.season = "2026/2027"
         server.database.catalog_players.return_value = []
+        server.database.round_player_points.return_value = {"round": 1, "points": {}, "window_check_at": None}
         server.security_log = Mock()
         server.database.load_team.return_value = None
         server.fantasy_team = Mock()
