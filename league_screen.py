@@ -1,5 +1,7 @@
 """General and private league standings for the desktop client."""
 
+import tkinter as tk
+
 import customtkinter as ctk
 
 from hebrew_ui import Button, Entry, Label
@@ -139,14 +141,39 @@ class LeagueScreen(ctk.CTkFrame):
         self.dialog = ctk.CTkToplevel(self)
         create = kind == "create_league"
         self.dialog.title("יצירת ליגה" if create else "הצטרפות לליגה")
-        self.dialog.geometry("380x210")
+        self.dialog.geometry("380x210" if create else "380x250")
         self.dialog.transient(self.winfo_toplevel())
         self.dialog.grab_set()
         self.label(self.dialog, "שם הליגה" if create else "קוד הזמנה", 20, bold=True).pack(pady=(20, 8))
-        entry = Entry(self.dialog, width=300, height=38, justify="right")
+        entry = Entry(self.dialog, width=300, height=38, justify="right" if create else "left")
         entry.pack(pady=5)
         self.form_status = self.label(self.dialog, "", 13, "#FFB0A8")
         self.form_status.pack()
+
+        if not create:
+            def paste_code(_event=None):
+                try:
+                    code = self.dialog.clipboard_get().strip()
+                except tk.TclError:
+                    code = ""
+                if code:
+                    entry.delete(0, "end")
+                    entry.insert(0, code)
+                    self.form_status.configure(text="")
+                    entry.focus_set()
+                else:
+                    self.form_status.configure(text="אין קוד הזמנה להדבקה")
+                return "break"
+
+            windows = entry.tk.call("tk", "windowingsystem") == "win32"
+
+            def paste_shortcut(event):
+                if event.keysym.lower() == "v" or (windows and event.keycode == 86):
+                    return paste_code()
+
+            entry.bind("<Control-KeyPress>", paste_shortcut)
+            self.button(self.dialog, "הדבק קוד", paste_code).pack(pady=2)
+
         def submit():
             if not self.busy:
                 self.request(kind, entry.get().strip())
