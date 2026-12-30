@@ -645,6 +645,15 @@ class Database:
                 ORDER BY f.kickoff DESC
             """, (season,))]
 
+    def verified_profile_score_details(self, fixture_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("""
+                SELECT p.details FROM profile_fixture_scores p
+                WHERE p.fixture_id = ?
+                  AND NOT EXISTS (SELECT 1 FROM pending_score_verification q WHERE q.fixture_id = p.fixture_id)
+            """, (fixture_id,)).fetchone()
+        return json.loads(row[0]) if row else None
+
     def save_profile_scores(self, fixture_id, details, *, verification=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             if self.scoring:

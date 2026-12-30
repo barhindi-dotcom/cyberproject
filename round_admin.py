@@ -36,6 +36,19 @@ def import_fixture(database, api, fixture_id, league_id, fallback=None):
     return season, round_number, len(points)
 
 
+def import_cached_fixture(database, fixture_id, league_id):
+    """Reuse a verified profile import when league scoring has not imported it yet."""
+    details = database.scheduled_fixture_details(fixture_id, league_id)
+    if details is None or details["matchStatus"] != "FINISHED":
+        return False
+    scores = database.verified_profile_score_details(fixture_id)
+    if not scores:
+        return False
+    database.record_fixture(fixture_id, details["leagueYear"], details["matchRound"],
+                            {player: row["total_points"] for player, row in scores.items()}, scores)
+    return True
+
+
 def review_fixture(database, api, fixture_id, league_id, season, scope, fallback=None, *, pending_players=()):
     details, scores = (api.fixture_scoring_data(fixture_id) if pending_players
                        else verified_fixture_scores(api, fixture_id, fallback))

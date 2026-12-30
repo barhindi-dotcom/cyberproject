@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 
 from database import Database
 from match_scoring import score_match
+from round_admin import import_cached_fixture
 from test_match_minutes import lineup
 
 
@@ -68,6 +69,23 @@ class RoundResultsTests(unittest.TestCase):
         other = reopened.round_results(self.beta, self.season, 14)
         self.assertEqual(other["matches"][0]["active"], 0)
         self.assertNotIn("home-player-0", {row["id"] for row in other["players"]})
+
+    def test_verified_profile_import_counts_in_results_and_league_only_once(self):
+        self.db.save_profile_scores("match", {
+            self.players[0]: {"total_points": 4, "minutes": 90, "appeared": True},
+        })
+        self.db.queue_score_verification(self.players[0], ["match"], 100)
+        self.assertFalse(import_cached_fixture(self.db, "match", "league"))
+        self.db.clear_official_score_verifications({"match": {self.players[0]: {}}})
+        self.db.save_team(self.alpha, [f"new{i}" for i in range(11)], "new0")
+        self.assertTrue(import_cached_fixture(self.db, "match", "league"))
+        self.assertTrue(import_cached_fixture(self.db, "match", "league"))
+        results = self.db.round_results(self.alpha, self.season, 14)
+        self.assertEqual(results["total_points"], 8)
+        self.assertEqual(results["matches"][0]["active"], 1)
+        self.assertEqual(results["players"][0]["points"], 8)
+        self.assertEqual(self.db.round_score(self.alpha, self.season, 14)["total_points"], 8)
+        self.assertEqual(self.db.pending_score_fixtures(self.season), ["pending"])
 
     def test_default_round_switches_at_lock_before_kickoff(self):
         fixtures = [

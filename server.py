@@ -25,7 +25,7 @@ from player_profile import read_player_profile, summarize_matches
 from player_identity import normalize_name
 from recommendation_rating import calculate_ratings, match_form, opponent_breakdown
 from round_schedule import RoundSchedule
-from round_admin import import_fixture, review_fixture, verified_fixture_scores
+from round_admin import import_cached_fixture, import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
 from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
 from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
@@ -735,20 +735,24 @@ class Server:
                 pending = self.database.pending_score_fixtures(self.season)
                 ready = [fixture for fixture in pending if retry_at.get(fixture, 0) <= monotonic()]
                 if ready:
-                    api = FootballAPI()
-                    fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id)
+                    api = fallback = None
                     for fixture_id in ready[:4]:
                         try:
-                            import_fixture(self.database, api, fixture_id, self.round_schedule.league_id, fallback)
+                            league_id = self.round_schedule.league_id
+                            if not import_cached_fixture(self.database, fixture_id, league_id):
+                                if api is None:
+                                    api = FootballAPI()
+                                    # Unmapped players can contribute to match events. Only verified
+                                    # player IDs are returned for fantasy scoring.
+                                    fallback = SportsFixtureFallback(self.sports_api, self.database, api, league_id,
+                                                                     profile_only=True)
+                                import_fixture(self.database, api, fixture_id, league_id, fallback)
                             retry_at.pop(fixture_id, None)
                             self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                             print("Finished fixture scoring imported.", flush=True)
-                        except (FootballAPIError, SportsAPIProError):
+                        except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError) as error:
                             retry_at[fixture_id] = monotonic() + 600
-                            break
-                        except (ValueError, KeyError, TypeError):
-                            retry_at[fixture_id] = monotonic() + 600
-                            print("Fixture scoring unavailable; will retry.", flush=True)
+                            print(f"Fixture {fixture_id} scoring unavailable ({type(error).__name__}); will retry.", flush=True)
                 chart_fixture = next((key for key in self.database.pending_profile_scores(self.season)
                                       if chart_retry.get(key, 0) <= monotonic()), None)
                 if chart_fixture is not None:
