@@ -1,6 +1,7 @@
 import unittest
 import sqlite3
 from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -47,6 +48,7 @@ class PrivateLeagueTests(unittest.TestCase):
         ])
         self.db.record_fixture("match1", self.season, 1, {"p0": 3, "p1": 3})
         self.db.join_league(gamma, code)
+        self.assertEqual(reopened.league_table(gamma, code)["total_points"], 34)
         self.db.lock_round("2027/2028", 1)
         self.db.record_fixture("future", "2027/2028", 1, {"p0": 100})
         self.assertEqual(self.ranks(reopened.league_table(gamma, code)), [
@@ -58,6 +60,64 @@ class PrivateLeagueTests(unittest.TestCase):
         self.assertNotEqual(code, other["invite_code"])
         with self.assertRaises(ValueError):
             self.db.league_table(alpha, other["invite_code"])
+
+    def test_manager_permissions_cooldowns_and_reusable_names(self):
+        alpha, beta, gamma = self.users.values()
+        code = self.db.create_league(alpha, "Friends", self.season)["invite_code"]
+        self.db.join_league(beta, code)
+        self.db.create_league(gamma, "Taken", self.season)
+        member_view = self.db.league_table(beta, code)
+        self.assertFalse(member_view["can_manage"])
+        self.assertTrue(next(row for row in member_view["standings"] if row["username"] == "alpha")["is_manager"])
+        self.assertTrue(self.db.league_table(alpha, code)["can_manage"])
+        for action, args in ((self.db.rename_league, ("New",)),
+                             (self.db.remove_league_member, ("alpha", "")), (self.db.delete_league, ())):
+            with self.assertRaises(ValueError):
+                action(beta, code, *args)
+        with self.assertRaises(ValueError):
+            self.db.rename_league(alpha, code, " TAKEN ", now=100)
+        self.db.rename_league(alpha, code, "New", now=100)
+        self.db.create_league(gamma, "Friends", self.season)
+        with self.assertRaises(ValueError):
+            self.db.rename_league(alpha, code, "Next", now=86499)
+        self.db.rename_league(alpha, code, "Next", now=86500)
+        with self.assertRaises(ValueError):
+            self.db.remove_league_member(alpha, code, "alpha", "")
+        self.db.remove_league_member(alpha, code, "beta", "", now=100000)
+        with self.assertRaises(ValueError):
+            self.db.league_table(beta, code)
+        with self.assertRaises(ValueError):
+            self.db.join_league(beta, code, now=186399)
+        reopened = Database(self.path)
+        reopened.join_league(beta, code, now=186400)
+        self.assertEqual(reopened.league_table(beta, code)["member_count"], 2)
+        reopened.delete_league(alpha, code)
+        self.assertEqual(reopened.list_leagues(beta)["leagues"], [])
+        with self.assertRaises(ValueError):
+            reopened.join_league(beta, code)
+        self.assertEqual(reopened.create_league(beta, "Next", self.season)["name"], "Next")
+
+    def test_concurrent_joins_share_the_ten_member_limit(self):
+        alpha = self.users["alpha"]
+        code = self.db.create_league(alpha, "Limited", self.season)["invite_code"]
+        users = []
+        for number in range(12):
+            name = f"entrant{number:02}"
+            self.db.create_user(name, b"salt", b"hash")
+            users.append(self.db.find_user(name)[0])
+
+        def join(user):
+            try:
+                self.db.join_league(user, code)
+            except ValueError:
+                return False
+            return True
+
+        with ThreadPoolExecutor(max_workers=6) as workers:
+            self.assertEqual(sum(workers.map(join, users)), 9)
+        table = self.db.league_table(alpha, code)
+        self.assertEqual(table["member_count"], 10)
+        self.assertEqual(len(table["removable_members"]), 9)
 
     def test_global_standings_include_all_accounts_and_only_current_season(self):
         alpha, beta, gamma = self.users.values()

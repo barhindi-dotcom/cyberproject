@@ -475,7 +475,8 @@ class Server:
             return {"ok": True}
         if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile", "market_statistics", "team_statistics",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
-                      "team_statistics_round", "scout_chat", "real_league_table"):
+                      "team_statistics_round", "scout_chat", "real_league_table",
+                      "rename_league", "remove_league_member", "delete_league"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -494,12 +495,21 @@ class Server:
                 raise ValueError("Use a league name with 1 to 40 printable characters.")
             league = self.database.create_league(user_id, name.strip(), self.season)
             return {"ok": True, "league": league}
-        if action in ("join_league", "league_table"):
+        if action in ("join_league", "league_table", "rename_league", "remove_league_member", "delete_league"):
             code = message.get("code")
             if not isinstance(code, str) or not re.fullmatch(r"[0-9A-Fa-f]{12}", code.strip()):
                 self.security_log.record("invalid_invitation_code", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Invalid invitation code.")
             code = code.strip().upper()
+            if action == "rename_league":
+                self.database.rename_league(user_id, code, message["name"])
+                return {"ok": True}
+            if action == "remove_league_member":
+                self.database.remove_league_member(user_id, code, message["username"], message["reason"])
+                return {"ok": True}
+            if action == "delete_league":
+                self.database.delete_league(user_id, code)
+                return {"ok": True}
             if action == "join_league":
                 try:
                     return {"ok": True, "league": self.database.join_league(user_id, code)}
@@ -516,9 +526,9 @@ class Server:
                 return {"ok": True, **self.database.league_table(user_id, None, offset, self.season)}
             try:
                 return {"ok": True, **self.database.league_table(user_id, code, offset)}
-            except ValueError:
+            except ValueError as error:
                 self.security_log.record("league_access_denied", source_ip=source_ip, user_id=user_id)
-                raise
+                return {"ok": False, "error": str(error), "league_unavailable": True}
         if action == "load_team":
             return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True),
                     "round_player_points": self.database.round_player_points(self.season),

@@ -9,6 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from time import time
+from unicodedata import normalize
 
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
@@ -16,6 +17,9 @@ from match_minutes import minutes_bonus
 from scoring_rules import POINT_REASONS, match_point_items
 from player_identity import normalize_name, verified_lineup_pairs
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
+
+PRIVATE_LEAGUE_LIMIT = 10
+LEAGUE_COOLDOWN = 86400
 
 
 def hash_password(password_bytes, salt):
@@ -151,6 +155,17 @@ class Database:
                 CREATE TABLE IF NOT EXISTS league_members (
                     league_id INTEGER NOT NULL REFERENCES private_leagues(id),
                     user_id INTEGER NOT NULL REFERENCES users(id),
+                    PRIMARY KEY (league_id, user_id)
+                );
+                CREATE TABLE IF NOT EXISTS league_renames (
+                    league_id INTEGER PRIMARY KEY REFERENCES private_leagues(id) ON DELETE CASCADE,
+                    renamed_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS league_removals (
+                    league_id INTEGER NOT NULL REFERENCES private_leagues(id) ON DELETE CASCADE,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    removed_at REAL NOT NULL,
+                    reason TEXT NOT NULL,
                     PRIMARY KEY (league_id, user_id)
                 );
                 CREATE TABLE IF NOT EXISTS login_attempts (
@@ -1000,9 +1015,73 @@ class Database:
             """, (username, failures, current + 300))
             return None, failures >= 5
 
+    @staticmethod
+    def _check_league_name(connection, name, excluding=None):
+        name = name.strip()
+        if not 1 <= len(name) <= 40 or not name.isprintable():
+            raise ValueError("שם הליגה חייב להכיל בין 1 ל־40 תווים.")
+        key = normalize("NFC", name).casefold()
+        for league_id, existing in connection.execute("SELECT id, name FROM private_leagues"):
+            if league_id != excluding and normalize("NFC", existing.strip()).casefold() == key:
+                raise ValueError("כבר קיימת ליגה בשם הזה.")
+        return name
+
+    @staticmethod
+    def _owned_league(connection, user_id, code):
+        row = connection.execute("SELECT id, name FROM private_leagues WHERE invite_code=? AND owner_id=?",
+                                 (code, user_id)).fetchone()
+        if row is None:
+            raise ValueError("רק מנהל הליגה יכול לבצע את הפעולה.")
+        return row
+
+    def rename_league(self, user_id, code, name, *, now=None):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            league_id, current = self._owned_league(connection, user_id, code)
+            if name.strip() == current:
+                raise ValueError("יש להזין שם חדש לליגה.")
+            now = time() if now is None else now
+            previous = connection.execute("SELECT renamed_at FROM league_renames WHERE league_id=?",
+                                          (league_id,)).fetchone()
+            if previous and now < previous[0] + LEAGUE_COOLDOWN:
+                raise ValueError("אפשר לשנות את שם הליגה פעם ב־24 שעות.")
+            name = self._check_league_name(connection, name, excluding=league_id)
+            connection.execute("UPDATE private_leagues SET name=? WHERE id=?", (name, league_id))
+            connection.execute("INSERT OR REPLACE INTO league_renames VALUES (?, ?)", (league_id, now))
+
+    def remove_league_member(self, user_id, code, username, reason, *, now=None):
+        reason = reason.strip()
+        if len(reason) > 300 or (reason and not reason.isprintable()):
+            raise ValueError("סיבת ההוצאה יכולה להכיל עד 300 תווים בשורה אחת.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            league_id, _ = self._owned_league(connection, user_id, code)
+            member = connection.execute("""
+                SELECT m.user_id FROM league_members m JOIN users u ON u.id=m.user_id
+                WHERE m.league_id=? AND u.username=? AND m.user_id!=?
+            """, (league_id, username, user_id)).fetchone()
+            if member is None:
+                raise ValueError("המשתתף אינו זמין להסרה מהליגה.")
+            now = time() if now is None else now
+            connection.execute("DELETE FROM league_members WHERE league_id=? AND user_id=?", (league_id, member[0]))
+            connection.execute("INSERT OR REPLACE INTO league_removals VALUES (?, ?, ?, ?)",
+                               (league_id, member[0], now, reason))
+
+    def delete_league(self, user_id, code):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            league_id, _ = self._owned_league(connection, user_id, code)
+            connection.execute("DELETE FROM league_members WHERE league_id=?", (league_id,))
+            connection.execute("DELETE FROM private_leagues WHERE id=?", (league_id,))
+
     def create_league(self, user_id, name, season):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            name = self._check_league_name(connection, name)
             for _ in range(5):
                 code = secrets.token_hex(6).upper()
                 result = connection.execute("""
@@ -1016,7 +1095,7 @@ class Database:
                     return {"name": name, "season": season, "invite_code": code}
             raise ValueError("Could not generate a unique invitation code. Try again.")
 
-    def join_league(self, user_id, code):
+    def join_league(self, user_id, code, *, now=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
@@ -1026,6 +1105,17 @@ class Database:
             if league is None:
                 raise ValueError("Invalid invitation code.")
             league_id, name, season = league
+            if connection.execute("SELECT 1 FROM league_members WHERE league_id=? AND user_id=?",
+                                  (league_id, user_id)).fetchone():
+                return {"name": name, "season": season, "invite_code": code}
+            removed = connection.execute("SELECT removed_at FROM league_removals WHERE league_id=? AND user_id=?",
+                                         (league_id, user_id)).fetchone()
+            now = time() if now is None else now
+            if removed and now < removed[0] + LEAGUE_COOLDOWN:
+                raise ValueError("אפשר להצטרף מחדש רק 24 שעות לאחר ההוצאה מהליגה.")
+            if connection.execute("SELECT COUNT(*) FROM league_members WHERE league_id=?",
+                                  (league_id,)).fetchone()[0] >= PRIVATE_LEAGUE_LIMIT:
+                raise ValueError("הליגה מלאה. אפשר לצרף עד 10 משתתפים.")
             connection.execute("""
                 INSERT INTO league_members VALUES (?, ?) ON CONFLICT DO NOTHING
             """, (league_id, user_id))
@@ -1044,6 +1134,7 @@ class Database:
         }
 
     def league_table(self, user_id, code, offset=0, season=None):
+        owner_id = None
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
             if code is None:
@@ -1055,13 +1146,13 @@ class Database:
                 """, (season,)).fetchall()
             else:
                 league = connection.execute("""
-                    SELECT league.id, league.name, league.season FROM private_leagues AS league
+                    SELECT league.id, league.name, league.season, league.owner_id FROM private_leagues AS league
                     JOIN league_members AS member ON league.id = member.league_id
                     WHERE league.invite_code = ? AND member.user_id = ?
                 """, (code, user_id)).fetchone()
                 if league is None:
                     raise ValueError("Join this private league before viewing its standings.")
-                league_id, name, season = league
+                league_id, name, season, owner_id = league
                 members = connection.execute("""
                     SELECT users.id, users.username, users.team_name FROM league_members AS member
                     JOIN users ON users.id = member.user_id WHERE member.league_id = ?
@@ -1099,6 +1190,7 @@ class Database:
                 "points": points, "round_points": played_rounds.get(latest_round),
                 "average_points": round(points / len(played_rounds), 2) if played_rounds else None,
                 "rounds_counted": len(played_rounds),
+                "is_manager": member_id == owner_id,
             }
             standings.append(row)
             if member_id == user_id:
@@ -1109,6 +1201,14 @@ class Database:
             "latest_round": latest_round,
             "next_offset": offset + LEAGUE_PAGE_SIZE if len(standings) > offset + LEAGUE_PAGE_SIZE else None,
             "viewer": viewer, "leader_points": standings[0]["points"] if standings else 0,
+            "can_manage": owner_id == user_id,
+            "total_points": sum(totals.values()),
+            "member_count": len(members),
+            "member_limit": PRIVATE_LEAGUE_LIMIT if code else None,
+            "removable_members": [
+                {"username": row["username"], "team_name": row["team_name"]}
+                for row in standings if not row["is_manager"]
+            ] if owner_id == user_id else [],
         }
 
     def _league_round_totals(self, teams, round_fixtures):

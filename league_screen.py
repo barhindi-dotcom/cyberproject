@@ -16,6 +16,7 @@ class LeagueScreen(ctk.CTkFrame):
     ACID = "#DFEF45"
     WHITE = "#F7F2E4"
     MUTED = "#ADB9C9"
+    MANAGER_GREEN = "#75E0A0"
 
     def __init__(self, parent, username, home, squad, logout, request, open_results=None):
         super().__init__(parent, fg_color=self.INK, corner_radius=0)
@@ -25,6 +26,8 @@ class LeagueScreen(ctk.CTkFrame):
         self.busy = False
         self.menu = None
         self.dialog = None
+        self.can_manage = False
+        self.removable_members = []
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(3, weight=1)
         header = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
@@ -43,12 +46,20 @@ class LeagueScreen(ctk.CTkFrame):
 
         title = ctk.CTkFrame(self, fg_color=self.PANEL, corner_radius=0, border_width=1, border_color=self.LINE)
         title.grid(row=1, column=0, sticky="ew", padx=16, pady=(14, 8))
-        self.heading = self.label(title, "הליגה הכללית", 29, self.WHITE, True)
-        self.heading.pack(side="right", padx=18, pady=12)
-        self.button(title, "הליגות שלי  ▾", self.open_menu, accent=True).pack(side="left", padx=14)
-        self.invite = self.label(title, "", 13, self.MUTED)
+        self.heading = self.label(title, "הליגה הכללית", 29, self.WHITE, True, wraplength=340)
+        title.grid_columnconfigure((0, 2), weight=1, uniform="league_title")
+        self.heading.grid(row=0, column=1, padx=12, pady=12)
+        links = ctk.CTkFrame(title, fg_color="transparent")
+        links.grid(row=0, column=0, sticky="w")
+        self.button(links, "הליגות שלי  ▾", self.open_menu, accent=True).pack(side="left", padx=14)
+        self.invite = self.label(links, "", 13, self.MUTED)
         self.invite.pack(side="left", padx=8)
         self.invite.bind("<Button-1>", self.copy_code)
+        self.league_total = self.label(title, "", 19, self.ACID, True)
+        self.league_total.grid(row=0, column=2, sticky="e", padx=18)
+        self.settings_button = self.button(self, "הגדרות הליגה", self.open_settings)
+        self.settings_button.grid(row=2, column=0, sticky="w", padx=22, pady=4)
+        self.settings_button.grid_remove()
         self.summary = self.label(self, "", 15, self.ACID, True)
         self.summary.grid(row=2, column=0, sticky="e", padx=22, pady=4)
         self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, corner_radius=0, scrollbar_button_color=self.LINE)
@@ -107,6 +118,7 @@ class LeagueScreen(ctk.CTkFrame):
         self.busy = busy
         self.previous.configure(state="disabled" if busy or not self.offset else "normal")
         self.next.configure(state="disabled" if busy or not self.has_next else "normal")
+        self.settings_button.configure(state="disabled" if busy or not self.can_manage else "normal")
         if busy:
             self.status.configure(text="טוען נתונים…", text_color=self.MUTED)
 
@@ -134,11 +146,90 @@ class LeagueScreen(ctk.CTkFrame):
             self.menu.destroy()
             self.menu = None
 
+    def close_dialog(self):
+        if self.dialog is not None:
+            self.dialog.destroy()
+            self.dialog = None
+
+    def open_settings(self):
+        if self.busy or not self.can_manage or self.dialog is not None:
+            return
+        self.dialog = ctk.CTkToplevel(self)
+        self.dialog.title("הגדרות הליגה")
+        self.dialog.geometry("420x410")
+        self.dialog.transient(self.winfo_toplevel())
+        self.dialog.protocol("WM_DELETE_WINDOW", self.close_dialog)
+        self.dialog.bind("<Escape>", lambda _event: self.close_dialog())
+        self.settings_menu()
+        self.dialog.grab_set()
+
+    def settings_panel(self, title):
+        for widget in self.dialog.winfo_children():
+            widget.destroy()
+        self.label(self.dialog, title, 21, bold=True).pack(padx=14, pady=(16, 10))
+        self.form_status = self.label(self.dialog, "", 13, "#FFB0A8", wraplength=370)
+        self.form_status.pack(side="bottom", padx=12, pady=8)
+
+    def settings_menu(self):
+        self.settings_panel("הגדרות הליגה")
+        for title, command in (
+            ("שינוי שם הליגה", self.rename_form),
+            ("הסרת שחקנים", self.removal_list),
+            ("מחיקת הליגה", self.delete_confirmation),
+            ("סגירה", self.close_dialog),
+        ):
+            self.button(self.dialog, title, command).pack(fill="x", padx=22, pady=5)
+
+    def submit_setting(self, kind, *args):
+        if self.can_manage and self.code and not self.busy:
+            self.request(kind, self.code, *args)
+
+    def rename_form(self):
+        self.settings_panel("שינוי שם הליגה")
+        self.label(self.dialog, "אפשר לשנות את שם הליגה פעם ב־24 שעות.", 13, self.MUTED).pack(pady=5)
+        entry = Entry(self.dialog, width=340, justify="right")
+        entry.insert(0, self.heading.cget("text"))
+        entry.pack(pady=8)
+        entry.focus_set()
+        self.button(self.dialog, "שמירת השם", lambda: self.submit_setting("rename_league", entry.get()), True).pack(pady=4)
+        self.button(self.dialog, "חזרה", self.settings_menu).pack(pady=4)
+
+    def removal_list(self):
+        self.settings_panel("בחירת שחקן להסרה")
+        self.button(self.dialog, "חזרה", self.settings_menu).pack(side="bottom", pady=4)
+        members = ctk.CTkScrollableFrame(self.dialog, fg_color=self.INK)
+        members.pack(fill="both", expand=True, padx=14, pady=4)
+        if not self.removable_members:
+            self.label(members, "אין משתתפים שאפשר להסיר", 14, self.MUTED).pack(pady=12)
+        for member in self.removable_members:
+            self.button(members, f"{member['team_name']} ({member['username']})",
+                        lambda selected=member: self.removal_confirmation(selected)).pack(fill="x", pady=3)
+
+    def removal_confirmation(self, member):
+        self.settings_panel("הסרת משתתף מהליגה")
+        self.label(self.dialog, member["team_name"], 16, bold=True, wraplength=360).pack(pady=5)
+        self.label(self.dialog, "רשום סיבת הוצאה (אפשר להשאיר ריק)", 14, self.MUTED).pack(pady=5)
+        reason = Entry(self.dialog, width=340, justify="right")
+        reason.pack(pady=6)
+        reason.focus_set()
+        self.label(self.dialog, "המשתתף יוכל לחזור לאחר 24 שעות.", 13, self.MUTED).pack(pady=5)
+        self.button(self.dialog, "אישור הוצאה",
+                    lambda: self.submit_setting("remove_league_member", member["username"], reason.get()), True).pack(pady=4)
+        self.button(self.dialog, "ביטול", self.removal_list).pack(pady=4)
+
+    def delete_confirmation(self):
+        self.settings_panel("למחוק את הליגה?")
+        self.label(self.dialog, "המחיקה תוציא את כל המשתתפים מהליגה ותפנה את שמה. לא ניתן לבטל את המחיקה.",
+                   15, "#FFB0A8", wraplength=355, justify="right").pack(padx=14, pady=10)
+        self.button(self.dialog, "כן, למחוק את הליגה", lambda: self.submit_setting("delete_league"), True).pack(pady=5)
+        self.button(self.dialog, "ביטול", self.settings_menu).pack(pady=5)
+
     def form(self, kind):
         if self.busy:
             return
         self.close_menu()
         self.dialog = ctk.CTkToplevel(self)
+        self.dialog.protocol("WM_DELETE_WINDOW", self.close_dialog)
         create = kind == "create_league"
         self.dialog.title("יצירת ליגה" if create else "הצטרפות לליגה")
         self.dialog.geometry("380x210" if create else "380x250")
@@ -181,16 +272,21 @@ class LeagueScreen(ctk.CTkFrame):
         entry.focus_set()
 
     def receive(self, kind, response):
+        if kind == "league_table" and response.get("league_unavailable") and self.code == self.pending_code:
+            self.select(None)
+            return
         if not response["ok"]:
             self.status.configure(text=response.get("error", "הבקשה נכשלה"), text_color="#FFB0A8")
             if self.dialog is not None and self.dialog.winfo_exists():
                 self.form_status.configure(text=response.get("error", "הבקשה נכשלה"))
             return
         self.status.configure(text="")
+        if kind in ("rename_league", "remove_league_member", "delete_league"):
+            self.close_dialog()
+            self.select(None if kind == "delete_league" else self.code)
+            return
         if kind in ("create_league", "join_league"):
-            if self.dialog is not None and self.dialog.winfo_exists():
-                self.dialog.destroy()
-            self.dialog = None
+            self.close_dialog()
             self.select(response["league"]["invite_code"])
         elif kind == "list_leagues":
             if self.menu is None:
@@ -211,8 +307,15 @@ class LeagueScreen(ctk.CTkFrame):
         self.code = self.pending_code
         self.offset = self.pending_offset
         self.has_next = data["next_offset"] is not None
+        self.can_manage = bool(self.code and data.get("can_manage"))
+        self.removable_members = data.get("removable_members", [])
         self.set_busy(False)
         self.heading.configure(text=data["name"])
+        self.league_total.configure(text=f"{data['total_points']} נקודות לליגה" if self.code and "total_points" in data else "")
+        if self.can_manage:
+            self.settings_button.grid()
+        else:
+            self.settings_button.grid_remove()
         self.invite.configure(text=f"קוד הזמנה: {self.code}  |  העתקה" if self.code else "")
         viewer = data["viewer"]
         self.summary.configure(text=f"הדירוג שלי  #{viewer['rank']}    |    {viewer['points']} נקודות" if viewer else "")
@@ -236,6 +339,8 @@ class LeagueScreen(ctk.CTkFrame):
                 podium_cards[row["username"]] = card
                 self.label(card, f"#{row['rank']}   {row['team_name']}", 17, color, True).pack(anchor="e", padx=12, pady=(8, 0))
                 self.label(card, row["username"], 13, self.MUTED).pack(anchor="e", padx=12)
+                if row.get("is_manager"):
+                    self.label(card, "מנהל הליגה", 13, self.MANAGER_GREEN, True).pack(anchor="e", padx=12)
                 self.label(card, str(row["points"]), 28, color, True).pack(anchor="w", padx=14)
                 self.label(card, "נקודות מצטברות", 12, self.MUTED).pack(anchor="w", padx=14, pady=(0, 6))
         self.table_row(("פער מהמוביל", "סה״כ נקודות", "קבוצה ומאמן", "דירוג"), heading=True)
@@ -260,6 +365,8 @@ class LeagueScreen(ctk.CTkFrame):
                 identity.grid(row=0, column=index, sticky="ew", padx=12, pady=10)
                 self.label(identity, value, 19, bold=True, anchor="e", wraplength=330).pack(fill="x")
                 self.label(identity, f"מאמן: {row['username']}   ▾", 13, self.MUTED, anchor="e").pack(fill="x")
+                if row.get("is_manager"):
+                    self.label(identity, "מנהל הליגה", 13, self.MANAGER_GREEN, True, anchor="e").pack(fill="x")
             else:
                 self.label(line, value, 13 if heading else 19,
                            self.MUTED if heading else self.ACID if index in (1, 3) else self.WHITE,

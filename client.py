@@ -171,6 +171,15 @@ class Client:
     def join_league(self, code):
         return self._team_request("join_league", code=code, token=self._token)
 
+    def rename_league(self, code, name):
+        return self._team_request("rename_league", code=code, name=name, token=self._token)
+
+    def remove_league_member(self, code, username, reason):
+        return self._team_request("remove_league_member", code=code, username=username, reason=reason, token=self._token)
+
+    def delete_league(self, code):
+        return self._team_request("delete_league", code=code, token=self._token)
+
     def list_leagues(self, offset=0):
         return self._team_request("list_leagues", offset=offset, token=self._token)
 

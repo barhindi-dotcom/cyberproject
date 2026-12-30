@@ -582,7 +582,8 @@ class App(ctk.CTk):
                 response = self.client.load_team()
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
-            elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league"):
+            elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league",
+                          "rename_league", "remove_league_member", "delete_league"):
                 response = getattr(self.client, kind)(*args)
             else:
                 response = self.client.logout()
