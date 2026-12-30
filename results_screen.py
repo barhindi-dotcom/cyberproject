@@ -311,7 +311,7 @@ class ResultsScreen(ctk.CTkFrame):
         if stats.get("appearances"):
             events.append(f"{stats.get('minutes', 0)} דקות")
         for key, label, value in (
-            ("bonus_60", "בונוס 60", 1), ("bonus_90", "בונוס 90", 2),
+            ("bonus_60", "60–89 דקות", 1), ("bonus_90", "90 דקות", 2),
             ("goals", "שער", 3), ("assists", "בישול", 2), ("yellow_cards", "צהוב", -1),
             ("red_cards", "אדום", -5), ("own_goals", "שער עצמי", -2),
         ):
@@ -320,7 +320,12 @@ class ResultsScreen(ctk.CTkFrame):
                 events.append(f"{label} ×{count} ({count * value:+d})")
         if stats.get("second_yellow"):
             events.append("הרחקה בצהוב שני")
-        for key, label in (("hat_trick_bonus", "שלושער"), ("clean_sheet_bonus", "שער נקי")):
+        for key, label in (
+            ("hat_trick_bonus", "שלושער"), ("clean_sheet_bonus", "שער נקי"),
+            ("win_points", "בונוס ניצחון"), ("save_points", "הצלות"),
+            ("penalty_won_points", "סחיטת פנדל"), ("rating_points", "דירוג משחק"),
+            ("conceded_points", "ספיגות"),
+        ):
             if stats.get(key):
-                events.append(f"{label} (+{stats[key]})")
+                events.append(f"{label} ({stats[key]:+d})")
         return events

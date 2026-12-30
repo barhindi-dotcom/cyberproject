@@ -12,6 +12,7 @@ from time import time
 
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
+from match_minutes import minutes_bonus
 from player_identity import normalize_name, verified_lineup_pairs
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 
@@ -1820,13 +1821,16 @@ class Database:
                     active_count += 1
                     stats["appearances"] += 1
                     stats["minutes"] += event.get("minutes", 0)
-                bonus = event.get("minutes_bonus", 0)
+                minutes = event.get("minutes")
+                bonus = minutes_bonus(minutes) if type(minutes) is int else event.get("minutes_bonus", 0)
                 if bonus == 1:
                     stats["bonus_60"] += 1
                 elif bonus == 2:
                     stats["bonus_90"] += 1
                 for field in ("goals", "assists", "own_goals", "yellow_cards", "red_cards",
-                              "second_yellow", "hat_trick_bonus", "clean_sheet_bonus"):
+                              "second_yellow", "hat_trick_bonus", "clean_sheet_bonus",
+                              "win_points", "save_points", "penalty_won_points",
+                              "rating_points", "conceded_points"):
                     if event.get(field):
                         stats[field] += event[field]
             active_counts[fixture_id] = active_count

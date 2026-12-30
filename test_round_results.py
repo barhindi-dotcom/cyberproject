@@ -87,6 +87,15 @@ class RoundResultsTests(unittest.TestCase):
         self.assertEqual(self.db.round_score(self.alpha, self.season, 14)["total_points"], 8)
         self.assertEqual(self.db.pending_score_fixtures(self.season), ["pending"])
 
+    def test_full_match_minutes_and_win_bonus_are_separate(self):
+        player = self.players[1]
+        self.db.record_fixture("match", self.season, 14, {player: 3}, {
+            player: {"appeared": True, "minutes": 90, "minutes_bonus": 2, "win_points": 1},
+        })
+        row = self.db.round_results(self.alpha, self.season, 14)["players"][1]
+        self.assertEqual(row["points"], 3)
+        self.assertEqual(row["stats"], {"appearances": 1, "minutes": 90, "bonus_90": 1, "win_points": 1})
+
     def test_default_round_switches_at_lock_before_kickoff(self):
         fixtures = [
             ("previous", self.season, 13, 100, "Home", "Away", "FINISHED", 1, 0),
