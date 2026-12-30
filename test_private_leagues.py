@@ -49,6 +49,11 @@ class PrivateLeagueTests(unittest.TestCase):
         self.db.record_fixture("match1", self.season, 1, {"p0": 3, "p1": 3})
         self.db.join_league(gamma, code)
         self.assertEqual(reopened.league_table(gamma, code)["total_points"], 34)
+        statistics = reopened.league_table(gamma, code)["statistics"]
+        self.assertEqual(statistics["founder"], "alpha")
+        self.assertEqual([(row["round"], row["total"], row["leader_points"]) for row in statistics["rounds"]],
+                         [(1, 18, 9), (2, 16, 8)])
+        self.assertEqual({row["username"] for row in statistics["rounds"][0]["leaders"]}, {"alpha", "beta"})
         self.db.lock_round("2027/2028", 1)
         self.db.record_fixture("future", "2027/2028", 1, {"p0": 100})
         self.assertEqual(self.ranks(reopened.league_table(gamma, code)), [
@@ -118,6 +123,33 @@ class PrivateLeagueTests(unittest.TestCase):
         table = self.db.league_table(alpha, code)
         self.assertEqual(table["member_count"], 10)
         self.assertEqual(len(table["removable_members"]), 9)
+
+    def test_shared_management_and_persistent_removal_notice(self):
+        alpha, beta, gamma = self.users.values()
+        code = self.db.create_league(alpha, "Friends", self.season)["invite_code"]
+        self.db.join_league(beta, code)
+        with self.assertRaises(ValueError):
+            self.db.set_league_manager(beta, code, "beta", True)
+        self.db.set_league_manager(alpha, code, "beta", True)
+        self.db.set_league_manager(beta, code, "alpha", False)
+        with self.assertRaises(ValueError):
+            self.db.set_league_manager(beta, code, "beta", False)
+        self.db.rename_league(beta, code, "Renamed", now=100)
+        with self.assertRaises(ValueError):
+            self.db.delete_league(alpha, code)
+        self.db.remove_league_member(beta, code, "alpha", "Optional reason", now=200)
+        reopened = Database(self.path)
+        self.assertEqual(reopened.league_table(beta, code)["statistics"]["founder"], "alpha")
+        notice, = reopened.league_notices(alpha)
+        self.assertEqual((notice["league_name"], notice["reason"], notice["rejoin_at"]),
+                         ("Renamed", "Optional reason", 86600))
+        self.assertEqual(reopened.league_notices(gamma, notice["id"]), [])
+        self.assertEqual(reopened.league_notices(alpha), [notice])
+        reopened.join_league(alpha, code, now=86600)
+        self.assertFalse(reopened.league_table(alpha, code)["can_manage"])
+        reopened.delete_league(beta, code)
+        self.assertEqual(reopened.league_notices(alpha), [notice])
+        self.assertEqual(reopened.league_notices(alpha, notice["id"]), [])
 
     def test_global_standings_include_all_accounts_and_only_current_season(self):
         alpha, beta, gamma = self.users.values()

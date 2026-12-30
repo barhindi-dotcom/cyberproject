@@ -180,6 +180,14 @@ class Client:
     def delete_league(self, code):
         return self._team_request("delete_league", code=code, token=self._token)
 
+    def set_league_manager(self, code, username, is_manager):
+        return self._team_request("set_league_manager", code=code, username=username, is_manager=is_manager,
+                                  token=self._token)
+
+    def league_notices(self, acknowledged=None):
+        fields = {} if acknowledged is None else {"acknowledged": acknowledged}
+        return self._team_request("league_notices", token=self._token, **fields)
+
     def list_leagues(self, offset=0):
         return self._team_request("list_leagues", offset=offset, token=self._token)
 

@@ -1,9 +1,11 @@
 """Desktop sign-in and registration screen for Fantasy XI."""
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
+from tkinter import messagebox
 
 import customtkinter as ctk
 
@@ -55,10 +57,56 @@ class App(ctk.CTk):
         self._closing = False
         self._logged_in = False
         self._login_name = ""
+        self._notice_ack = None
         self._results = Queue()
         self.protocol("WM_DELETE_WINDOW", self._close_window)
         self.bind("<Return>", lambda event: self._submit())
         self._build()
+        self.after(1000, self._poll_league_notices)
+
+    def _poll_league_notices(self):
+        if self._closing:
+            return
+        if not self._logged_in or self._busy or self.grab_current() is not None:
+            self.after(2000, self._poll_league_notices)
+            return
+        client = self.client
+        token = client._token
+        acknowledged = self._notice_ack[1] if self._notice_ack and self._notice_ack[0] == token else None
+        result = Queue()
+
+        def fetch():
+            try:
+                result.put(client.league_notices(acknowledged))
+            except (OSError, ValueError):
+                result.put({"ok": False})
+
+        def receive():
+            if self._closing:
+                return
+            try:
+                response = result.get_nowait()
+            except Empty:
+                self.after(100, receive)
+                return
+            delay = 30000
+            if response.get("ok") and self._logged_in and self.client is client and client._token == token:
+                self._notice_ack = None
+                if response["notices"]:
+                    notice = response["notices"][0]
+                    if not self._busy and self.grab_current() is None:
+                        deadline = datetime.fromtimestamp(notice["rejoin_at"]).strftime("%d/%m/%Y %H:%M")
+                        message = f"הוסרת מהליגה {notice['league_name']}."
+                        if notice["reason"]:
+                            message += f"\nסיבת ההוצאה: {notice['reason']}"
+                        message += f"\nאפשר להצטרף שוב החל מ־{deadline} לפי שעון המכשיר."
+                        messagebox.showinfo("עדכון מהליגה", message, parent=self)
+                        self._notice_ack = (token, notice["id"])
+                    delay = 1000
+            self.after(delay, self._poll_league_notices)
+
+        Thread(target=fetch, daemon=True).start()
+        self.after(100, receive)
 
     def _build(self):
         self.grid_columnconfigure(0, weight=1, uniform="columns")
@@ -583,7 +631,7 @@ class App(ctk.CTk):
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league",
-                          "rename_league", "remove_league_member", "delete_league"):
+                          "rename_league", "remove_league_member", "delete_league", "set_league_manager"):
                 response = getattr(self.client, kind)(*args)
             else:
                 response = self.client.logout()

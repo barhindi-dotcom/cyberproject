@@ -168,6 +168,19 @@ class Database:
                     reason TEXT NOT NULL,
                     PRIMARY KEY (league_id, user_id)
                 );
+                CREATE TABLE IF NOT EXISTS league_manager_overrides (
+                    league_id INTEGER NOT NULL REFERENCES private_leagues(id) ON DELETE CASCADE,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    is_manager INTEGER NOT NULL CHECK (is_manager IN (0, 1)),
+                    PRIMARY KEY (league_id, user_id)
+                );
+                CREATE TABLE IF NOT EXISTS league_removal_notices (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    league_name TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    rejoin_at REAL NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS login_attempts (
                     username TEXT PRIMARY KEY,
                     failures INTEGER NOT NULL,
@@ -1027,18 +1040,57 @@ class Database:
         return name
 
     @staticmethod
-    def _owned_league(connection, user_id, code):
-        row = connection.execute("SELECT id, name FROM private_leagues WHERE invite_code=? AND owner_id=?",
-                                 (code, user_id)).fetchone()
+    def _managed_league(connection, user_id, code):
+        row = connection.execute("""
+            SELECT l.id, l.name FROM private_leagues l
+            JOIN league_members m ON m.league_id=l.id
+            LEFT JOIN league_manager_overrides o ON o.league_id=l.id AND o.user_id=m.user_id
+            WHERE l.invite_code=? AND m.user_id=? AND COALESCE(o.is_manager, m.user_id=l.owner_id)
+        """, (code, user_id)).fetchone()
         if row is None:
             raise ValueError("רק מנהל הליגה יכול לבצע את הפעולה.")
         return row
+
+    @staticmethod
+    def _league_manager_ids(connection, league_id):
+        return {row[0] for row in connection.execute("""
+            SELECT m.user_id FROM league_members m JOIN private_leagues l ON l.id=m.league_id
+            LEFT JOIN league_manager_overrides o ON o.league_id=l.id AND o.user_id=m.user_id
+            WHERE l.id=? AND COALESCE(o.is_manager, m.user_id=l.owner_id)
+        """, (league_id,))}
+
+    def set_league_manager(self, user_id, code, username, is_manager):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            league_id, _ = self._managed_league(connection, user_id, code)
+            member = connection.execute("""
+                SELECT m.user_id FROM league_members m JOIN users u ON u.id=m.user_id
+                WHERE m.league_id=? AND u.username=?
+            """, (league_id, username)).fetchone()
+            if member is None:
+                raise ValueError("המשתתף כבר אינו חבר בליגה.")
+            if not is_manager and self._league_manager_ids(connection, league_id) == {member[0]}:
+                raise ValueError("חייב להישאר לפחות מנהל אחד בליגה.")
+            connection.execute("INSERT OR REPLACE INTO league_manager_overrides VALUES (?, ?, ?)",
+                               (league_id, member[0], int(is_manager)))
+
+    def league_notices(self, user_id, acknowledged=None):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            if acknowledged is not None:
+                connection.execute("DELETE FROM league_removal_notices WHERE id=? AND user_id=?",
+                                   (acknowledged, user_id))
+            return [{"id": identifier, "league_name": name, "reason": reason, "rejoin_at": deadline}
+                    for identifier, name, reason, deadline in connection.execute("""
+                        SELECT id, league_name, reason, rejoin_at FROM league_removal_notices
+                        WHERE user_id=? ORDER BY id LIMIT 1
+                    """, (user_id,))]
 
     def rename_league(self, user_id, code, name, *, now=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
-            league_id, current = self._owned_league(connection, user_id, code)
+            league_id, current = self._managed_league(connection, user_id, code)
             if name.strip() == current:
                 raise ValueError("יש להזין שם חדש לליגה.")
             now = time() if now is None else now
@@ -1057,7 +1109,7 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
-            league_id, _ = self._owned_league(connection, user_id, code)
+            league_id, league_name = self._managed_league(connection, user_id, code)
             member = connection.execute("""
                 SELECT m.user_id FROM league_members m JOIN users u ON u.id=m.user_id
                 WHERE m.league_id=? AND u.username=? AND m.user_id!=?
@@ -1068,12 +1120,16 @@ class Database:
             connection.execute("DELETE FROM league_members WHERE league_id=? AND user_id=?", (league_id, member[0]))
             connection.execute("INSERT OR REPLACE INTO league_removals VALUES (?, ?, ?, ?)",
                                (league_id, member[0], now, reason))
+            connection.execute("INSERT OR REPLACE INTO league_manager_overrides VALUES (?, ?, 0)", (league_id, member[0]))
+            connection.execute("""
+                INSERT INTO league_removal_notices (user_id, league_name, reason, rejoin_at) VALUES (?, ?, ?, ?)
+            """, (member[0], league_name, reason, now + LEAGUE_COOLDOWN))
 
     def delete_league(self, user_id, code):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
-            league_id, _ = self._owned_league(connection, user_id, code)
+            league_id, _ = self._managed_league(connection, user_id, code)
             connection.execute("DELETE FROM league_members WHERE league_id=?", (league_id,))
             connection.execute("DELETE FROM private_leagues WHERE id=?", (league_id,))
 
@@ -1134,7 +1190,8 @@ class Database:
         }
 
     def league_table(self, user_id, code, offset=0, season=None):
-        owner_id = None
+        managers = set()
+        founder = None
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
             if code is None:
@@ -1153,6 +1210,8 @@ class Database:
                 if league is None:
                     raise ValueError("Join this private league before viewing its standings.")
                 league_id, name, season, owner_id = league
+                managers = self._league_manager_ids(connection, league_id)
+                founder = connection.execute("SELECT username FROM users WHERE id=?", (owner_id,)).fetchone()[0]
                 members = connection.execute("""
                     SELECT users.id, users.username, users.team_name FROM league_members AS member
                     JOIN users ON users.id = member.user_id WHERE member.league_id = ?
@@ -1190,7 +1249,7 @@ class Database:
                 "points": points, "round_points": played_rounds.get(latest_round),
                 "average_points": round(points / len(played_rounds), 2) if played_rounds else None,
                 "rounds_counted": len(played_rounds),
-                "is_manager": member_id == owner_id,
+                "is_manager": member_id in managers,
             }
             standings.append(row)
             if member_id == user_id:
@@ -1201,15 +1260,35 @@ class Database:
             "latest_round": latest_round,
             "next_offset": offset + LEAGUE_PAGE_SIZE if len(standings) > offset + LEAGUE_PAGE_SIZE else None,
             "viewer": viewer, "leader_points": standings[0]["points"] if standings else 0,
-            "can_manage": owner_id == user_id,
+            "can_manage": user_id in managers,
             "total_points": sum(totals.values()),
             "member_count": len(members),
             "member_limit": PRIVATE_LEAGUE_LIMIT if code else None,
             "removable_members": [
                 {"username": row["username"], "team_name": row["team_name"]}
-                for row in standings if not row["is_manager"]
-            ] if owner_id == user_id else [],
+                for row in standings if row is not viewer
+            ] if user_id in managers else [],
+            "management_members": [
+                {key: row[key] for key in ("username", "team_name", "is_manager")} for row in standings
+            ] if user_id in managers else [],
+            "statistics": self._private_league_statistics(founder, members, round_totals) if code else None,
         }
+
+    @staticmethod
+    def _private_league_statistics(founder, members, round_totals):
+        by_round = defaultdict(list)
+        for member_id, username, team_name in members:
+            for number, points in round_totals.get(member_id, {}).items():
+                by_round[number].append((points, team_name or username, username))
+        rounds = []
+        for number, results in sorted(by_round.items()):
+            highest = max(points for points, _, _ in results)
+            rounds.append({
+                "round": number, "total": sum(points for points, _, _ in results), "leader_points": highest,
+                "leaders": [{"team_name": name, "username": username}
+                            for points, name, username in sorted(results) if points == highest],
+            })
+        return {"founder": founder, "rounds": rounds}
 
     def _league_round_totals(self, teams, round_fixtures):
         totals = defaultdict(dict)

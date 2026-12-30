@@ -28,6 +28,8 @@ class LeagueScreen(ctk.CTkFrame):
         self.dialog = None
         self.can_manage = False
         self.removable_members = []
+        self.management_members = []
+        self.statistics = None
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(3, weight=1)
         header = ctk.CTkFrame(self, fg_color="#0B111E", corner_radius=0)
@@ -49,6 +51,7 @@ class LeagueScreen(ctk.CTkFrame):
         self.heading = self.label(title, "הליגה הכללית", 29, self.WHITE, True, wraplength=340)
         title.grid_columnconfigure((0, 2), weight=1, uniform="league_title")
         self.heading.grid(row=0, column=1, padx=12, pady=12)
+        self.heading.bind("<Button-1>", lambda _event: self.open_statistics())
         links = ctk.CTkFrame(title, fg_color="transparent")
         links.grid(row=0, column=0, sticky="w")
         self.button(links, "הליגות שלי  ▾", self.open_menu, accent=True).pack(side="left", padx=14)
@@ -175,6 +178,7 @@ class LeagueScreen(ctk.CTkFrame):
         for title, command in (
             ("שינוי שם הליגה", self.rename_form),
             ("הסרת שחקנים", self.removal_list),
+            ("ניהול מנהלים", self.manager_list),
             ("מחיקת הליגה", self.delete_confirmation),
             ("סגירה", self.close_dialog),
         ):
@@ -204,6 +208,29 @@ class LeagueScreen(ctk.CTkFrame):
         for member in self.removable_members:
             self.button(members, f"{member['team_name']} ({member['username']})",
                         lambda selected=member: self.removal_confirmation(selected)).pack(fill="x", pady=3)
+
+    def manager_list(self):
+        self.settings_panel("ניהול מנהלים")
+        self.button(self.dialog, "חזרה", self.settings_menu).pack(side="bottom", pady=4)
+        members = ctk.CTkScrollableFrame(self.dialog, fg_color=self.INK)
+        members.pack(fill="both", expand=True, padx=14, pady=4)
+        for member in self.management_members:
+            row = ctk.CTkFrame(members, fg_color=self.PANEL)
+            row.pack(fill="x", pady=3)
+            self.label(row, f"{member['team_name']} ({member['username']})", 13, wraplength=205).pack(side="right", padx=7)
+            title = "הסר ניהול" if member["is_manager"] else "הוסף מנהל"
+            self.button(row, title, lambda selected=member: self.manager_confirmation(selected)).pack(side="left", padx=4)
+
+    def manager_confirmation(self, member):
+        grant = not member["is_manager"]
+        self.settings_panel("הוספת מנהל" if grant else "הסרת הרשאת מנהל")
+        self.label(self.dialog, member["team_name"], 16, bold=True).pack(pady=5)
+        description = ("למנהל החדש תהיה גישה לכל פעולות הניהול, כולל שינוי הרשאות והסרת משתתפים."
+                       if grant else "המשתתף יישאר בליגה.")
+        self.label(self.dialog, description, 14, self.MUTED, wraplength=355, justify="right").pack(pady=10)
+        self.button(self.dialog, "אישור",
+                    lambda: self.submit_setting("set_league_manager", member["username"], grant), True).pack(pady=4)
+        self.button(self.dialog, "ביטול", self.manager_list).pack(pady=4)
 
     def removal_confirmation(self, member):
         self.settings_panel("הסרת משתתף מהליגה")
@@ -281,7 +308,7 @@ class LeagueScreen(ctk.CTkFrame):
                 self.form_status.configure(text=response.get("error", "הבקשה נכשלה"))
             return
         self.status.configure(text="")
-        if kind in ("rename_league", "remove_league_member", "delete_league"):
+        if kind in ("rename_league", "remove_league_member", "delete_league", "set_league_manager"):
             self.close_dialog()
             self.select(None if kind == "delete_league" else self.code)
             return
@@ -309,8 +336,11 @@ class LeagueScreen(ctk.CTkFrame):
         self.has_next = data["next_offset"] is not None
         self.can_manage = bool(self.code and data.get("can_manage"))
         self.removable_members = data.get("removable_members", [])
+        self.management_members = data.get("management_members", [])
+        self.statistics = data.get("statistics")
         self.set_busy(False)
         self.heading.configure(text=data["name"])
+        self.heading.configure(cursor="hand2" if self.statistics else "")
         self.league_total.configure(text=f"{data['total_points']} נקודות לליגה" if self.code and "total_points" in data else "")
         if self.can_manage:
             self.settings_button.grid()
@@ -352,6 +382,92 @@ class LeagueScreen(ctk.CTkFrame):
                 self.bind_row(podium_cards[row["username"]], lambda event, line=line, row=row: self.toggle_details(line, row))
         if not rows:
             self.label(self.body, "אין משתתפים להצגה", 16, self.MUTED).pack(pady=30)
+
+    def open_statistics(self):
+        if self.busy or not self.statistics or self.dialog is not None:
+            return
+        self.dialog = ctk.CTkToplevel(self)
+        self.dialog.title("סטטיסטיקות הליגה")
+        self.dialog.geometry("790x660")
+        self.dialog.transient(self.winfo_toplevel())
+        self.dialog.protocol("WM_DELETE_WINDOW", self.close_dialog)
+        self.dialog.bind("<Escape>", lambda _event: self.close_dialog())
+        self.label(self.dialog, self.heading.cget("text"), 24, bold=True).pack(pady=(12, 5))
+        self.button(self.dialog, "סגור", self.close_dialog).pack(side="bottom", pady=8)
+        body = ctk.CTkScrollableFrame(self.dialog, fg_color=self.INK)
+        body.pack(fill="both", expand=True, padx=12, pady=6)
+        rounds = self.statistics["rounds"]
+
+        def extreme(select):
+            if not rounds:
+                return "—"
+            points = select(row["total"] for row in rounds)
+            numbers = ", ".join(str(row["round"]) for row in rounds if row["total"] == points)
+            return f"{numbers} ({points} נק׳)"
+
+        summary = ctk.CTkFrame(body, fg_color=self.PANEL)
+        summary.pack(fill="x", pady=(0, 8))
+        for column, (label, value) in enumerate((
+            ("המחזור החלש ביותר", extreme(min)), ("המחזור הטוב ביותר", extreme(max)),
+            ("מייסד הליגה", self.statistics["founder"]),
+        )):
+            summary.grid_columnconfigure(column, weight=1, uniform="league_stats")
+            self.label(summary, label, 13, self.MUTED).grid(row=0, column=column, pady=(8, 0), padx=6)
+            self.label(summary, value, 16, self.ACID, True, wraplength=210).grid(row=1, column=column, pady=(0, 8), padx=6)
+        self.label(body, "הנתונים לפי ההרכבים שננעלו למשתתפים הנוכחיים ולפי התוצאות שנקלטו.", 13, self.MUTED).pack(pady=4)
+        if rounds:
+            self.statistics_chart(body, rounds, "מקום ראשון בכל מחזור", "leader_points")
+            self.statistics_chart(body, rounds, "סך נקודות הליגה בכל מחזור", "total")
+        else:
+            self.label(body, "עדיין אין מחזורים עם ניקוד לליגה", 15, self.MUTED).pack(pady=26)
+        self.dialog.grab_set()
+
+    def statistics_chart(self, parent, rounds, title, metric):
+        card = ctk.CTkFrame(parent, fg_color=self.PANEL)
+        card.pack(fill="x", pady=5)
+        self.label(card, title, 17, self.WHITE, True).pack(anchor="e", padx=14, pady=5)
+        graph = tk.Canvas(card, bg=self.PANEL, height=150, highlightthickness=0)
+        graph.pack(fill="x", padx=10)
+        detail = self.label(card, "", 13, self.MUTED, wraplength=680)
+        detail.pack(pady=(2, 6))
+
+        def select(row):
+            leaders = " · ".join(f"{item['team_name']} ({item['username']})" for item in row["leaders"])
+            text = f"מחזור {row['round']} · {row[metric]} נקודות"
+            if metric == "leader_points":
+                text += f" · {leaders}"
+            detail.configure(text=text)
+
+        def draw(event):
+            graph.delete("all")
+            width, height = event.width, event.height
+            values = [row[metric] for row in rounds]
+            low, high = min(0, *values), max(0, *values)
+            chart_height = height - 45
+            first, last = rounds[0]["round"], rounds[-1]["round"]
+            coords = [
+                (width / 2 if first == last else 28 + (width - 56) * (row["round"] - first) / (last - first),
+                 15 + chart_height * (high - row[metric]) / max(1, high - low))
+                for row in rounds
+            ]
+            zero = 15 + chart_height * high / max(1, high - low)
+            graph.create_line(24, zero, width - 24, zero, fill=self.LINE)
+            color = "#73C6FF" if metric == "leader_points" else self.ACID
+            for (x1, y1), (x2, y2), previous, following in zip(coords, coords[1:], rounds, rounds[1:]):
+                if following["round"] == previous["round"] + 1:
+                    graph.create_line(x1, y1, x2, y2, fill=color, width=2)
+            stride = max(1, (len(rounds) + 15) // 16)
+            for index, ((x, y), row) in enumerate(zip(coords, rounds)):
+                tag = f"round-{index}"
+                graph.create_oval(x - 5, y - 5, x + 5, y + 5, fill=color, outline=self.INK, tags=tag)
+                if index % stride == 0:
+                    graph.create_text(x, height - 13, text=str(row["round"]), fill=self.MUTED, tags=tag)
+                    graph.create_text(x, y - 11, text=str(row[metric]), fill=color, tags=tag)
+                graph.tag_bind(tag, "<Button-1>", lambda _event, selected=row: select(selected))
+                graph.tag_bind(tag, "<Enter>", lambda _event, selected=row: select(selected))
+
+        graph.bind("<Configure>", draw)
+        select(rounds[-1])
 
     def table_row(self, values, heading=False, own=False, row=None):
         line = ctk.CTkFrame(self.body, fg_color=self.INK if heading else self.PANEL,

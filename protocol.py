@@ -36,6 +36,8 @@ REQUEST_FIELDS = {
     "rename_league": ({"token": str, "code": str, "name": str}, {}),
     "remove_league_member": ({"token": str, "code": str, "username": str, "reason": str}, {}),
     "delete_league": ({"token": str, "code": str}, {}),
+    "set_league_manager": ({"token": str, "code": str, "username": str, "is_manager": bool}, {}),
+    "league_notices": ({"token": str}, {"acknowledged": int}),
     "list_leagues": ({"token": str}, {"offset": int}),
     "global_table": ({"token": str}, {"offset": int}),
     "league_table": ({"token": str, "code": str}, {"offset": int}),
