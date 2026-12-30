@@ -73,5 +73,5 @@ class SeasonScoring:
             own, opponent = scores.get(event.get("team_side"), (None, None))
             if own is None or opponent is None:
                 own, opponent = event.get("team_score"), event.get("opponent_score")
-            result[player] = rescore_player(event, position, own, opponent, extras)
+            result[player] = rescore_player({**event, "position": position}, position, own, opponent, extras)
         return result

@@ -77,11 +77,15 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.button(footer, "סגור", close).pack(side="left", padx=(9, 4), pady=10)
         self.refresh_button = self.button(footer, "רענון נתונים", refresh)
         self.refresh_button.pack(side="left", padx=4, pady=10)
+        self.round_points = None
+        self.points_button = self.button(footer, "ניקוד במחזור", self.show_round_points)
+        self.points_button.configure(state="disabled")
         self.action_buttons = []
         for index, (title, command) in enumerate(actions):
             button = self.button(footer, title, command, accent=index == 0)
             button.pack(side="right", padx=4, pady=10)
             self.action_buttons.append(button)
+        self.points_button.pack(side="left", expand=True, padx=4, pady=10)
         self.set_loading(True)
         self.render_statistics({}, [])
 
@@ -126,6 +130,51 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         return Button(parent, text=text, command=command, width=95, height=36, corner_radius=3,
                              fg_color=self.ACID if accent else self.LINE, hover_color="#BCCB38" if accent else "#495A70",
                              text_color=self.INK if accent else self.WHITE, font=("Segoe UI", 13, "bold"))
+
+    def show_round_points(self):
+        data = self.round_points
+        if not data:
+            return
+        dialog = ctk.CTkToplevel(self)
+        dialog.title(f"ניקוד מחזור {data['round']}")
+        dialog.geometry("550x600")
+        dialog.transient(self)
+        dialog.configure(fg_color=self.INK)
+        total = data["total"]
+        heading = f"{total:+d} נקודות" if total else ("0 נקודות" if total == 0 else "—")
+        self.label(dialog, heading, 34, self.ACID, True).pack(pady=(16, 2))
+        subtitle = f"מחזור {data['round']} · לפני כפל קפטן"
+        if data["pending_verification"]:
+            subtitle += " · חלק מהנתונים ממתינים לאימות" if total is not None else " · ממתין לאימות"
+        elif total is None:
+            subtitle += " · עדיין אין ניקוד זמין"
+        self.label(dialog, subtitle, 14, self.MUTED).pack(pady=(0, 12))
+        if data["rows"]:
+            table = ctk.CTkScrollableFrame(dialog, fg_color=self.PANEL)
+            table.pack(fill="both", expand=True, padx=16)
+            table.grid_columnconfigure(2, weight=1)
+            for column, title in enumerate(("נקודות", "כמות", "סיבה")):
+                self.label(table, title, 15, self.WHITE, True).grid(
+                    row=0, column=column, padx=12, pady=8, sticky="e" if column == 2 else "")
+            for index, item in enumerate(data["rows"], 1):
+                value = item["points"]
+                quantity = item["quantity"]
+                color = self.ACID if value > 0 else ("#FF928A" if value < 0 else self.MUTED)
+                for column, text in enumerate((f"{value:+d}" if value else "0",
+                                               str(quantity) if quantity is not None else "—", item["reason"])):
+                    self.label(table, text, 14, color, bool(value)).grid(
+                        row=index, column=column, padx=12, pady=4, sticky="e" if column == 2 else "")
+
+        def close():
+            dialog.destroy()
+            if self.winfo_exists():
+                self.grab_set()
+
+        self.button(dialog, "סגור", close).pack(pady=10)
+        dialog.protocol("WM_DELETE_WINDOW", close)
+        dialog.bind("<Escape>", lambda _: close())
+        dialog.wait_visibility()
+        dialog.grab_set()
 
     def show_recommendation_calculation(self, _event=None):
         calculation = self.recommendation_calculation
@@ -306,6 +355,9 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         profile = response["profile"]
         if profile["player_id"] != self.player_id:
             return
+        self.round_points = profile.get("round_points")
+        if self.round_points:
+            self.points_button.configure(text=f"ניקוד מחזור {self.round_points['round']}", state="normal")
         record = profile.get("recommendation")
         self.recommendation_score = record["score"] if record else None
         self.recommendation_calculation = record.get("calculation") if record else None

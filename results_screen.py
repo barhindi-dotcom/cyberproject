@@ -317,7 +317,8 @@ class ResultsScreen(ctk.CTkFrame):
         ):
             count = stats.get(key, 0)
             if count:
-                events.append(f"{label} ×{count} ({count * value:+d})")
+                points = count * value + stats.get(f"{key}_points_adjustment", 0)
+                events.append(f"{label} ×{count} ({points:+d})")
         if stats.get("second_yellow"):
             events.append("הרחקה בצהוב שני")
         for key, label in (

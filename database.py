@@ -13,6 +13,7 @@ from time import time
 from protocol import LEAGUE_PAGE_SIZE
 from fantasy_team import FantasyTeam
 from match_minutes import minutes_bonus
+from scoring_rules import POINT_REASONS, match_point_items
 from player_identity import normalize_name, verified_lineup_pairs
 from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 
@@ -1733,6 +1734,85 @@ class Database:
                 WHERE season = ? AND status = 'FINISHED' AND home_score IS NOT NULL AND away_score IS NOT NULL
             """, (season,)).fetchall()
 
+    @staticmethod
+    def _display_round(connection, season, now, fallback):
+        window_check_at = None
+        has_windows = connection.execute(
+            "SELECT 1 FROM transfer_windows WHERE season = ? LIMIT 1", (season,)
+        ).fetchone()
+        active = connection.execute("""
+            SELECT round_number, reopen_at FROM transfer_windows
+            WHERE season = ? AND lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
+            ORDER BY lock_at DESC, round_number DESC LIMIT 1
+        """, (season, now, now)).fetchone()
+        if active:
+            window_check_at = active[1] if active[1] is not None else now + 60
+        else:
+            window_check_at = connection.execute(
+                "SELECT MIN(lock_at) FROM transfer_windows WHERE season = ? AND lock_at > ?",
+                (season, now),
+            ).fetchone()[0]
+        completed = connection.execute("""
+            SELECT round_number FROM scheduled_fixtures WHERE season = ?
+            GROUP BY round_number HAVING SUM(status != 'FINISHED') = 0
+            ORDER BY MAX(kickoff) DESC, round_number DESC LIMIT 1
+        """, (season,)).fetchone()
+        selected = active or completed
+        if not has_windows:
+            selected = connection.execute("""
+                SELECT MAX(round_number) FROM (
+                    SELECT round_number FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
+                    UNION SELECT round_number FROM scored_fixtures WHERE season = ?
+                )
+            """, (season, now, season)).fetchone()
+        return (selected[0] if selected and selected[0] is not None else fallback), window_check_at
+
+    def round_player_points(self, season, player_id=None, now=None):
+        """Base player points for the round selected by the transfer window."""
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.execute("BEGIN")
+            number, deadline = self._display_round(connection, season, now, 1)
+            fixtures = connection.execute("""
+                SELECT f.fixture_id, s.player_points, COALESCE(s.player_details, p.details)
+                FROM scheduled_fixtures f
+                LEFT JOIN scored_fixtures s USING (fixture_id)
+                LEFT JOIN profile_fixture_scores p USING (fixture_id)
+                WHERE f.season=? AND f.round_number=? AND f.status='FINISHED'
+            """, (season, number)).fetchall()
+            disputed = set(connection.execute("""
+                SELECT q.fixture_id, q.player_id
+                FROM pending_score_verification q JOIN scheduled_fixtures f USING (fixture_id)
+                WHERE f.season=? AND f.round_number=?
+            """, (season, number)))
+        totals = defaultdict(int)
+        quantities = dict.fromkeys(POINT_REASONS, 0)
+        points = quantities.copy()
+        for fixture, saved, raw_details in fixtures:
+            details = json.loads(raw_details) if raw_details else {}
+            scores = json.loads(saved) if saved is not None else {
+                key: row["total_points"] for key, row in details.items() if "total_points" in row
+            }
+            if player_id is None:
+                for key, score in scores.items():
+                    if (fixture, key) not in disputed:
+                        totals[key] += score
+            elif player_id in scores and (fixture, player_id) not in disputed:
+                totals[player_id] += scores[player_id]
+                if player_id in details:
+                    for key, (quantity, value) in match_point_items(details[player_id]).items():
+                        quantities[key] += quantity
+                        points[key] += value
+        if player_id is None:
+            return {"round": number, "points": dict(totals), "window_check_at": deadline}
+        total = totals.get(player_id)
+        rows = [{"reason": label, "quantity": quantities[key], "points": points[key]}
+                for key, label in POINT_REASONS.items()]
+        if total is not None and (difference := total - sum(points.values())):
+            rows.append({"reason": "נקודות ללא פירוט מאומת", "quantity": None, "points": difference})
+        return {"round": number, "total": total, "rows": rows if total is not None else [],
+                "pending_verification": any(key == player_id for _, key in disputed)}
+
     def round_results(self, user_id, season, round_number=None, now=None):
         now = time() if now is None else now
         window_check_at = None
@@ -1744,35 +1824,8 @@ class Database:
                 ORDER BY round_number
             """, (season, season))]
             if round_number is None:
-                has_windows = connection.execute(
-                    "SELECT 1 FROM transfer_windows WHERE season = ? LIMIT 1", (season,)
-                ).fetchone()
-                active = connection.execute("""
-                    SELECT round_number, reopen_at FROM transfer_windows
-                    WHERE season = ? AND lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
-                    ORDER BY lock_at DESC, round_number DESC LIMIT 1
-                """, (season, now, now)).fetchone()
-                if active:
-                    window_check_at = active[1] if active[1] is not None else now + 60
-                else:
-                    window_check_at = connection.execute(
-                        "SELECT MIN(lock_at) FROM transfer_windows WHERE season = ? AND lock_at > ?",
-                        (season, now),
-                    ).fetchone()[0]
-                completed = connection.execute("""
-                    SELECT round_number FROM scheduled_fixtures WHERE season = ?
-                    GROUP BY round_number HAVING SUM(status != 'FINISHED') = 0
-                    ORDER BY MAX(kickoff) DESC, round_number DESC LIMIT 1
-                """, (season,)).fetchone()
-                selected = active or completed
-                if not has_windows:
-                    selected = connection.execute("""
-                        SELECT MAX(round_number) FROM (
-                            SELECT round_number FROM scheduled_fixtures WHERE season = ? AND kickoff <= ?
-                            UNION SELECT round_number FROM scored_fixtures WHERE season = ?
-                        )
-                    """, (season, now, season)).fetchone()
-                round_number = (selected[0] if selected else None) or (rounds[0] if rounds else 1)
+                round_number, window_check_at = self._display_round(
+                    connection, season, now, rounds[0] if rounds else 1)
             validate_round(season, round_number)
             fixtures = connection.execute("""
                 SELECT fixture_id, kickoff, home, away, status, home_score, away_score
@@ -1827,6 +1880,11 @@ class Database:
                     stats["bonus_60"] += 1
                 elif bonus == 2:
                     stats["bonus_90"] += 1
+                items = match_point_items(event)
+                for key, old_unit in (("goals", 3), ("assists", 2)):
+                    quantity, points = items[key]
+                    if correction := points - quantity * old_unit:
+                        stats[f"{key}_points_adjustment"] += correction
                 for field in ("goals", "assists", "own_goals", "yellow_cards", "red_cards",
                               "second_yellow", "hat_trick_bonus", "clean_sheet_bonus",
                               "win_points", "save_points", "penalty_won_points",

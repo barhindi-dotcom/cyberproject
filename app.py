@@ -407,7 +407,7 @@ class App(ctk.CTk):
         if not self._busy and self._logged_in:
             self._start_request("load_squad")
 
-    def _refresh_market(self):
+    def _refresh_market(self, *, points_only=False):
         if self._busy or not self._logged_in or self._market_refresh is not None or self.client is None:
             return
         client, squad, revision = self.client, self.squad, self._market_revision
@@ -418,7 +418,7 @@ class App(ctk.CTk):
         def fetch():
             try:
                 response = client.load_team()
-                if response["ok"]:
+                if response["ok"] and not points_only:
                     response["market_statistics"], response["recommendations"] = client.market_statistics(
                         include_recommendations=True)
             except (OSError, ValueError, KeyError, TypeError):

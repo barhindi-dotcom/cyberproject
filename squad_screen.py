@@ -5,6 +5,7 @@ import tkinter as tk
 from collections import Counter
 from pathlib import Path
 from random import choice, sample
+from time import time
 
 import customtkinter as ctk
 
@@ -394,6 +395,8 @@ class SquadScreen(ctk.CTkFrame):
         self._load_statistics = load_statistics
         self._busy = False
         self._dialog = None
+        self._round_points = {}
+        self._round_points_timer = None
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
         self._build_header(username, go_home, logout, open_leagues, open_results)
@@ -500,6 +503,8 @@ class SquadScreen(ctk.CTkFrame):
             fg_color=self.INK, button_color=self.LINE, button_hover_color=self.LINE,
         )
         self.formation.pack(side="right", padx=7)
+        self.points_round = self._label(lineup_controls, "", 13, self.MUTED)
+        self.points_round.pack(side="right", padx=7)
         self.formation.set(self.draft.formation)
         self.budget = self._label(budget_controls, "", 17, self.ACID, True)
         self.budget.pack(side="left", padx=(10, 3))
@@ -563,7 +568,10 @@ class SquadScreen(ctk.CTkFrame):
         canvas.create_rectangle(x-label_width/2, y+size*.8, x+label_width/2, y+size*.8+19,
                                 fill=self.INK, outline=self.LINE, tags=tag)
         canvas.create_text(x, y+size*.8+9, text=name, fill="white", font=("Segoe UI", 9, "bold"), tags=tag)
-        canvas.create_text(x, y+size*.8+27, text=f"{player['price_millions']}M", fill="white",
+        score = self._round_points.get(key)
+        score_label = f"{score:+d}" if score else ("0" if score == 0 else "—")
+        canvas.create_text(x, y+size*.8+27, text=f"{player['price_millions']}M  |  {score_label}",
+                           fill=self.ACID if score is not None else "white",
                            font=("Segoe UI", 9, "bold"), tags=tag)
         if key == self.draft.captain_id:
             canvas.create_oval(x-size-8, y-size-8, x-size+12, y-size+12, fill=self.ACID, outline=self.INK, tags=tag)
@@ -706,6 +714,7 @@ class SquadScreen(ctk.CTkFrame):
     def render_team(self, team, market=None):
         if market is not None:
             self.draft.apply_market(market)
+            self._apply_round_points(market)
         try:
             self.draft.load(team)
         except ValueError as error:
@@ -724,9 +733,26 @@ class SquadScreen(ctk.CTkFrame):
 
     def apply_market(self, market):
         self.draft.apply_market(market)
+        self._apply_round_points(market)
         self._refresh()
         if isinstance(self._dialog, TransferMarket) and self._dialog.winfo_exists():
             self._dialog._render()
+
+    def _apply_round_points(self, market):
+        if data := market.get("round_player_points"):
+            self._round_points = data["points"]
+            self.points_round.configure(text=f"נקודות מחזור {data['round']}")
+            if self._round_points_timer is not None:
+                self.after_cancel(self._round_points_timer)
+            deadline = data.get("window_check_at")
+            delay = min(60000, max(1000, int((deadline - time()) * 1000) + 250)) if deadline else 60000
+            self._round_points_timer = self.after(delay, self._refresh_round_points)
+
+    def _refresh_round_points(self):
+        self._round_points_timer = None
+        if self.refresh_market is not None and self.winfo_viewable():
+            self._round_points_timer = self.after(60000, self._refresh_round_points)
+            self.refresh_market(points_only=True)
 
     def show_error(self, error):
         self.status.configure(text=error, text_color="#FFB0A8")

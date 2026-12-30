@@ -521,6 +521,7 @@ class Server:
                 raise
         if action == "load_team":
             return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True),
+                    "round_player_points": self.database.round_player_points(self.season),
                     "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
         if action == "market_prices":
             return {"ok": True, **self.database.market_state(None, self.fantasy_team.catalog),
@@ -577,6 +578,7 @@ class Server:
         if action == "player_profile":
             player = message["player_id"]
             profile = self.player_profile(player)
+            profile["round_points"] = self.database.round_player_points(self.season, player)
             profile["recommendation"] = self._public_recommendation(
                 player, self.database.ai_recommendations(self.season), details=True)
             return {"ok": True, "profile": profile}

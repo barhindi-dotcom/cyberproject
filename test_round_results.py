@@ -105,11 +105,26 @@ class RoundResultsTests(unittest.TestCase):
                                         9000, fixtures=fixtures)
         self.assertEqual(self.db.round_results(self.alpha, self.season, now=9999)["round"], 13)
         self.assertEqual(self.db.round_results(self.alpha, self.season, now=10000)["round"], 14)
+        self.assertEqual(self.db.round_player_points(self.season, now=9999)["round"], 13)
+        self.assertEqual(self.db.round_player_points(self.season, now=10000)["round"], 14)
         self.assertEqual(self.db.round_results(self.alpha, self.season, 13, now=10000)["round"], 13)
         fixtures[1] = ("upcoming", self.season, 14, 11000, "Home", "Away", "FINISHED", 2, 0)
         self.db.update_transfer_windows(self.season, [(14, 10000, True, 15000), (15, 30000, False, None)],
                                         15000, fixtures=fixtures)
         self.assertEqual(self.db.round_results(self.alpha, self.season, now=22200)["round"], 14)
+
+    def test_round_points_show_actual_awards_before_captain_multiplier(self):
+        player = self.players[0]
+        self.db.record_fixture("match", self.season, 14, {player: 7}, {
+            player: {"position": "DEF", "legacy_total_points": 5, "minutes": 90,
+                     "minutes_bonus": 2, "goals": 1, "win_points": 1, "total_points": 7},
+        })
+        self.assertEqual(self.db.round_player_points(self.season, now=200000)["points"], {player: 7})
+        detail = self.db.round_player_points(self.season, player, now=200000)
+        self.assertEqual(detail["total"], 7)
+        self.assertEqual(sum(row["points"] for row in detail["rows"]), 7)
+        self.assertEqual([row["points"] for row in detail["rows"][:3]], [0, 2, 4])
+        self.assertEqual(self.db.round_results(self.alpha, self.season, 14)["players"][0]["points"], 14)
 
     def test_imported_round_before_schedule_sync_is_visible_and_consistent(self):
         self.db.lock_round(self.season, 16)

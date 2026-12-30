@@ -1,8 +1,50 @@
 """Current Fantasy XI scoring adjustments for verified match records."""
 
+from match_minutes import minutes_bonus
+
 CLEAN_SHEET = {"GK": 3, "DEF": 2, "MID": 1, "FWD": 0}
 GOAL_POINTS = {"GK": 5, "DEF": 4, "MID": 3, "FWD": 3}
 ASSIST_POINTS = {"GK": 3, "DEF": 3, "MID": 2, "FWD": 2}
+
+POINT_REASONS = {
+    "minutes_60": "60–89 דקות", "minutes_90": "90 דקות",
+    "goals": "שערים", "assists": "בישולים", "clean_sheet": "שערים נקיים",
+    "win": "ניצחונות עם 60 דקות לפחות", "saves": "שלשות הצלות",
+    "penalties": "פנדלים שסחט", "rating": "משחקים עם בונוס או קנס דירוג",
+    "hat_trick": "שלושער", "yellow": "צהובים", "red": "אדומים",
+    "own_goals": "שערים עצמיים", "conceded": "משחקים עם קנס ספיגות",
+}
+
+
+def match_point_items(event):
+    """Return (quantity, points) for every scoring rule in one match."""
+    minutes = event.get("minutes")
+    tier = minutes_bonus(minutes) if type(minutes) is int else event.get("minutes_bonus", 0)
+    position = event.get("position")
+    current = "legacy_total_points" in event
+    goals, assists = event.get("goals", 0), event.get("assists", 0)
+    yellows, reds = event.get("yellow_cards", 0), event.get("red_cards", 0)
+    own_goals = event.get("own_goals", 0)
+    clean, win = event.get("clean_sheet_bonus", 0), event.get("win_points", 0)
+    saves, penalties = event.get("save_points", 0), event.get("penalty_won_points", 0)
+    rating, conceded = event.get("rating_points", 0), event.get("conceded_points", 0)
+    hat_trick = event.get("hat_trick_bonus", 0)
+    return {
+        "minutes_60": (int(tier == 1), int(tier == 1)),
+        "minutes_90": (int(tier == 2), 2 * int(tier == 2)),
+        "goals": (goals, goals * (GOAL_POINTS.get(position, 3) if current else 3)),
+        "assists": (assists, assists * (ASSIST_POINTS.get(position, 2) if current else 2)),
+        "clean_sheet": (int(bool(clean)), clean),
+        "win": (win, win),
+        "saves": (saves, saves),
+        "penalties": (penalties // 2, penalties),
+        "rating": (int(bool(rating)), rating),
+        "hat_trick": (int(bool(hat_trick)), hat_trick),
+        "yellow": (yellows, -yellows),
+        "red": (reds, -5 * reds),
+        "own_goals": (own_goals, -2 * own_goals),
+        "conceded": (int(bool(conceded)), conceded),
+    }
 
 
 def rescore_player(event, position, own_score, opponent_score, statistics):
