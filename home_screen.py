@@ -12,6 +12,7 @@ from hebrew_ui import Button, Label
 from PIL import Image, ImageOps, ImageTk
 
 from client import player_name, read_players
+from game_guide import GameGuide
 
 
 class HomeScreen(ctk.CTkFrame):
@@ -27,6 +28,7 @@ class HomeScreen(ctk.CTkFrame):
         self._player_names = {player["player_id"]: player_name(player) for player in read_players()}
         self._refresh = refresh
         self._window = None
+        self._guide = None
         self._last_poll = monotonic()
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
@@ -93,8 +95,11 @@ class HomeScreen(ctk.CTkFrame):
         feature.grid(row=0, column=1, sticky="nsew", padx=22, pady=10)
         feature.grid_columnconfigure((0, 1, 2), weight=1, uniform="stats")
         self._label(feature, "הקבוצה שלי", 46, self.WHITE, bold=True).grid(
-            row=0, column=0, columnspan=3, sticky="e"
+            row=0, column=1, columnspan=2, sticky="e"
         )
+        Button(feature, text="חוקי המשחק", command=self._open_guide, width=106, height=34, corner_radius=3,
+               fg_color=self.ACID, hover_color="#C9DA30", text_color=self.INK,
+               font=("Segoe UI", 14, "bold")).grid(row=0, column=0, sticky="w")
         self.round_line = self._label(feature, "מחזור —", 18, self.ACID, bold=True)
         self.round_line.grid(row=1, column=2, sticky="e", pady=(0, 8))
         self.import_line = self._label(feature, "", 13, self.MUTED)
@@ -121,6 +126,12 @@ class HomeScreen(ctk.CTkFrame):
         self.leagues = self._section(bottom, 0, "הליגות שלי")
         self.stars = self._section(bottom, 1, "מצטייני המחזור")
         self.fixtures = self._section(bottom, 2, "לקראת המחזור הבא")
+
+    def _open_guide(self):
+        if self._guide is not None and self._guide.winfo_exists():
+            self._guide.focus_set()
+            return
+        self._guide = GameGuide(self.winfo_toplevel())
 
     def _label(self, parent, text, size, color, bold=False, italic=False):
         font = ctk.CTkFont(family="Segoe UI", size=size, weight="bold" if bold else "normal",
