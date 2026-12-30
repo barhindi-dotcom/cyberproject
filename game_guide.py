@@ -18,9 +18,15 @@ class GameGuide(ctk.CTkToplevel):
     def __init__(self, parent):
         super().__init__(parent)
         self.title("חוקי המשחק | Fantasy XI")
-        self.geometry("790x650")
-        self.minsize(560, 420)
         self.transient(parent)
+        scale = self._get_window_scaling()
+        screen_width, screen_height = self.winfo_screenwidth(), self.winfo_screenheight()
+        width = min(790, int((screen_width - 32) / scale))
+        height = min(650, int((screen_height - 100) / scale))
+        self.minsize(min(560, width), min(420, height))
+        x = max(0, int((screen_width - width * scale) / 2))
+        y = max(0, int((screen_height - height * scale - 48) / 2))
+        self.geometry(f"{width}x{height}+{x}+{y}")
         self.configure(fg_color=self.INK)
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         self.bind("<Escape>", lambda _event: self.destroy())
@@ -33,16 +39,18 @@ class GameGuide(ctk.CTkToplevel):
         navigation = ctk.CTkFrame(self, fg_color="transparent")
         navigation.pack(fill="x", padx=14, pady=8)
         self.tabs = []
-        for title, render in (
+        navigation.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="guide_tabs")
+        for index, (title, render) in enumerate((
             ("איך משחקים", self.show_intro),
             ("הרכב והעברות", self.show_lineup),
             ("טבלת ניקוד", self.show_scoring),
             ("ליגות ותוצאות", self.show_leagues),
-        ):
+        )):
             button = self.button(navigation, title, lambda page=render: self.select(page))
-            button.pack(side="right", expand=True, fill="x", padx=3)
+            button.grid(row=0, column=3 - index, sticky="ew", padx=3)
             self.tabs.append((button, render))
-        self.body = None
+        self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, scrollbar_button_color=self.LINE)
+        self.body.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         self.select(self.show_intro)
         self.wait_visibility()
         self.grab_set()
@@ -56,16 +64,15 @@ class GameGuide(ctk.CTkToplevel):
                      text_color=color or self.TEXT, **kwargs)
 
     def select(self, page):
-        if self.body is not None:
-            self.body.destroy()
+        for child in self.body.winfo_children():
+            child.destroy()
         for button, render in self.tabs:
             active = render == page
             button.configure(fg_color=self.ACCENT if active else self.PANEL,
                              hover_color="#C9DA30" if active else self.LINE,
                              text_color=self.INK if active else self.TEXT)
-        self.body = ctk.CTkScrollableFrame(self, fg_color=self.INK, scrollbar_button_color=self.LINE)
-        self.body.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         page()
+        self.body._parent_canvas.yview_moveto(0)
 
     def section(self, title, *paragraphs):
         card = ctk.CTkFrame(self.body, fg_color=self.PANEL, corner_radius=6)
