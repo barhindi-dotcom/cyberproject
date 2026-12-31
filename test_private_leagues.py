@@ -229,3 +229,19 @@ class PrivateLeagueTests(unittest.TestCase):
         self.assertIsNone(old.get_team_name(1))
         self.assertEqual(old.set_team_name(1, "Legacy FC"), "Legacy FC")
         self.assertEqual(Database(old_path).get_team_name(1), "Legacy FC")
+
+    def test_account_roles_default_to_user_for_existing_and_new_accounts(self):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("ALTER TABLE users DROP COLUMN role")
+        migrated = Database(self.path)
+        migrated.create_user("new", b"salt", b"hash")
+        migrated.create_google_user("google", "subject", "google@example.com")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            self.assertEqual(connection.execute("SELECT DISTINCT role FROM users").fetchall(), [("user",)])
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute("UPDATE users SET role='invalid' WHERE username='alpha'")
+            connection.execute("UPDATE users SET role='admin' WHERE username='alpha'")
+        Database(self.path)
+        with closing(sqlite3.connect(self.path)) as connection:
+            self.assertEqual(connection.execute("SELECT role FROM users WHERE username='alpha'").fetchone(),
+                             ("admin",))

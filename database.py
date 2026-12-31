@@ -54,7 +54,8 @@ class Database:
                     email TEXT COLLATE NOCASE,
                     registration_pending INTEGER NOT NULL DEFAULT 0,
                     google_sub TEXT,
-                    password_enabled INTEGER NOT NULL DEFAULT 1
+                    password_enabled INTEGER NOT NULL DEFAULT 1,
+                    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))
                 )
             """)
             user_columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
@@ -62,6 +63,7 @@ class Database:
                 ("team_name", "TEXT"), ("email", "TEXT COLLATE NOCASE"),
                 ("registration_pending", "INTEGER NOT NULL DEFAULT 0"),
                 ("google_sub", "TEXT"), ("password_enabled", "INTEGER NOT NULL DEFAULT 1"),
+                ("role", "TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))"),
             ):
                 if column not in user_columns:
                     connection.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
