@@ -11,7 +11,8 @@ class StatisticsSync:
     DISCOVERY_INTERVAL = 6 * 3600
     PLAYER_INTERVAL = 7 * 86400
     MATCH_INTERVAL = 30 * 86400
-    DAILY_LIMIT = 75  # Leave 25 of the 100 daily requests for match-scoring fallback.
+    DAILY_LIMIT = 100
+    MATCH_DAY_RESERVE = 25
 
     def __init__(self, database, api, season, mapping_path=None):
         self.database = database
@@ -34,7 +35,10 @@ class StatisticsSync:
         now = time() if now is None else now
         self.player_ids.update(row["sports_id"] for row in self.database.catalog_players(self.season) if row["sports_id"] is not None)
         self.database.signal_finished_statistics_matches(self.season_id, self.season, now)
-        job = self.database.claim_statistics_job(self.season_id, now, self.DAILY_LIMIT)
+        daily_limit = self.DAILY_LIMIT
+        if self.database.has_fixture_on_quota_day(self.season, now):
+            daily_limit -= self.MATCH_DAY_RESERVE
+        job = self.database.claim_statistics_job(self.season_id, now, daily_limit)
         if job is None:
             return None
         kind, target = job

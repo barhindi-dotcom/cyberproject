@@ -2,6 +2,7 @@ import json
 import sqlite3
 import unittest
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
@@ -86,6 +87,33 @@ class StatisticsSyncTests(unittest.TestCase):
             self.assertIsNotNone(db.claim_statistics_job(96740, now, daily_limit=1))
             self.assertIsNone(Database(path).claim_statistics_job(96740, now + 12, daily_limit=1))
             self.assertIsNotNone(Database(path).claim_statistics_job(96740, now + 86400, daily_limit=1))
+
+    def test_reserve_applies_only_to_quota_days_with_league_fixtures(self):
+        with TemporaryDirectory() as directory:
+            db = Database(Path(directory) / "test.sqlite3")
+            api = Mock(SEASON_ID=96740)
+            api.finished_matches.return_value = []
+            sync = StatisticsSync(db, api, "2026/2027")
+            start = datetime(2026, 12, 31, tzinfo=timezone.utc)
+            now = start.timestamp()
+            db.enqueue_statistics_jobs(96740, "discovery", [0], now)
+            with closing(sqlite3.connect(db.path)) as connection, connection:
+                connection.execute("INSERT INTO scheduled_fixtures VALUES (?,?,?,?,?,?,?,?,?)",
+                                   ("fixture", "2026/2027", 16, now + 3600, "Home", "Away", "SCHEDULED", None, None))
+                connection.execute("INSERT INTO sports_statistics_budget VALUES (1, ?, 75, ?)",
+                                   (start.date().isoformat(), now))
+            self.assertIsNone(sync.step(now))
+            api.finished_matches.assert_not_called()
+            with closing(sqlite3.connect(db.path)) as connection, connection:
+                connection.execute("UPDATE scheduled_fixtures SET status='FINISHED'")
+            self.assertIsNone(sync.step(now + 7200))
+            with closing(sqlite3.connect(db.path)) as connection, connection:
+                connection.execute("UPDATE scheduled_fixtures SET status='POSTPONED'")
+            self.assertEqual(sync.step(now + 7212), "discovery")
+            api.finished_matches.assert_called_once_with(0)
+            with closing(sqlite3.connect(db.path)) as connection, connection:
+                connection.execute("UPDATE sports_statistics_budget SET requests=100")
+            self.assertIsNone(sync.step(now + 30000))
 
     def test_finished_goal_match_triggers_discovery_before_periodic_refresh(self):
         with TemporaryDirectory() as directory:

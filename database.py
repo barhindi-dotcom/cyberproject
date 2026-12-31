@@ -353,6 +353,17 @@ class Database:
                 WHERE season_id=? AND kind='discovery' AND target_id=0
             """, (now, season_id))
 
+    def has_fixture_on_quota_day(self, season, now):
+        """Check the league schedule for the provider's UTC quota day."""
+        day_start = int(now // 86400) * 86400
+        with closing(sqlite3.connect(self.path)) as connection:
+            return connection.execute("""
+                SELECT 1 FROM scheduled_fixtures
+                WHERE season=? AND kickoff>=? AND kickoff<?
+                  AND status NOT IN ('POSTPONED', 'CANCELLED', 'CANCELED')
+                LIMIT 1
+            """, (season, day_start, day_start + 86400)).fetchone() is not None
+
     def claim_statistics_job(self, season_id, now, daily_limit=75):
         """Reserve a request and a job in one transaction, including across restarts."""
         day = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
