@@ -77,6 +77,7 @@ class Server:
         self._ratings = {}
         self._rating_snapshot = ({}, {})
         self.sessions = {}
+        self._admin_confirmations = {}
         self._sessions_lock = Lock()
         self._standings_lock = Lock()
         self._standings = []
@@ -410,7 +411,7 @@ class Server:
         return {"ok": True, "token": token, "username": self.database.account_username(user_id),
                 "team_name": self.database.get_team_name(user_id), "role": self.database.account_role(user_id)}
 
-    def _register_account(self, message, source_ip, *, admin_id=None):
+    def _register_account(self, message, source_ip, *, admin_id=None, role="user"):
         username, password = self._username(message["username"]), message["password"]
         password_bytes = self._password_bytes(password)
         if password_bytes is None:
@@ -418,16 +419,62 @@ class Server:
         if not any(character.isalpha() for character in password) or not any(character.isdecimal() for character in password):
             raise ValueError("Password must contain at least one letter and one digit.")
         salt = secrets.token_bytes(16)
-        if not self.database.create_user(username, salt, hash_password(password_bytes, salt),
-                                         role="user" if admin_id is None else "admin"):
+        if not self.database.create_user(username, salt, hash_password(password_bytes, salt), role=role):
             if admin_id is None:
                 self.security_log.record("duplicate_registration", source_ip=source_ip, username=username)
             raise ValueError("Username already exists.")
         if admin_id is None:
             self.security_log.record("registration_succeeded", source_ip=source_ip, username=username)
         else:
-            self.security_log.record("admin_account_created", source_ip=source_ip, user_id=admin_id, username=username)
+            event = "admin_account_created" if role == "admin" else "player_account_created"
+            self.security_log.record(event, source_ip=source_ip, user_id=admin_id, username=username)
         return {"ok": True}
+
+    def _admin_request(self, action, message, user_id, source_ip):
+        if action in ("create_admin", "admin_create_user"):
+            return self._register_account(message, source_ip, admin_id=user_id,
+                                          role="admin" if action == "create_admin" else "user")
+        if action == "admin_accounts":
+            search, offset = message["search"].strip().lower(), message["offset"]
+            if len(search) > 32 or not 0 <= offset <= 1_000_000:
+                raise ValueError("פרטי החיפוש אינם תקינים.")
+            return {"ok": True, **self.database.admin_accounts(search, offset)}
+        if action == "admin_team_market":
+            username = self._username(message["username"])
+            account, _, saved, _ = self.database.admin_delete_snapshot(username, "user")
+            if saved is not None:
+                raise ValueError("כבר יש למשתמש הרכב שמור.")
+            return {"ok": True, **self.database.market_state(account, self.fantasy_team.catalog),
+                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+        if action == "admin_create_team":
+            username = self._username(message["username"])
+            self.fantasy_team.validate(message["player_ids"], message["captain_id"], check_budget=False)
+            self.database.admin_create_team(username, message["name"], message["player_ids"],
+                                            message["captain_id"], self.fantasy_team.catalog)
+            return {"ok": True}
+        session_token = message["token"]
+        if action == "admin_prepare_delete":
+            username, target = self._username(message["username"]), message["target"]
+            if target not in ("user", "team"):
+                raise ValueError("סוג המחיקה אינו מוכר.")
+            snapshot = self.database.admin_delete_snapshot(username, target)
+            confirmation = secrets.token_urlsafe(24)
+            with self._sessions_lock:
+                now = monotonic()
+                self._admin_confirmations = {key: item for key, item in self._admin_confirmations.items() if item[0] > now}
+                self._admin_confirmations[session_token] = (now + 120, confirmation, username, target, snapshot)
+            return {"ok": True, "confirmation": confirmation, "username": username, "target": target}
+        with self._sessions_lock:
+            pending = self._admin_confirmations.get(session_token)
+            if pending is None or pending[0] <= monotonic() or pending[1] != message["confirmation"]:
+                raise ValueError("אישור המחיקה אינו תקין או שפג תוקפו.")
+            del self._admin_confirmations[session_token]
+        _, _, username, target, snapshot = pending
+        removed_id = self.database.admin_delete(username, target, snapshot, self.fantasy_team.catalog)
+        if target == "user":
+            with self._sessions_lock:
+                self.sessions = {key: session for key, session in self.sessions.items() if session[0] != removed_id}
+        return {"ok": True, "target": target}
 
     def _authenticate(self, action, message, source_ip=None):
         if action == "register":
@@ -467,6 +514,7 @@ class Server:
             self.security_log.record("invalid_request", source_ip=source_ip)
             raise
         action = message["action"]
+        admin_action = action == "create_admin" or action.startswith("admin_")
         if action in ("register", "login"):
             return self._authenticate(action, message, source_ip)
         if action in ("google_begin", "google_finish", "google_create", "google_link"):
@@ -483,7 +531,7 @@ class Server:
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
                       "team_statistics_round", "scout_chat", "real_league_table",
                       "rename_league", "remove_league_member", "delete_league", "set_league_manager", "league_notices",
-                      "create_admin"):
+                      "create_admin") or admin_action:
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -492,14 +540,14 @@ class Server:
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
             admin = self.database.account_role(user_id) == "admin"
-            if (action == "create_admin") != admin:
+            if admin_action != admin:
                 self.security_log.record("role_access_denied", source_ip=source_ip, user_id=user_id)
                 raise ValueError("הפעולה אינה זמינה לסוג החשבון הזה.")
             if not self._account_limits.allow(user_id):
                 self.security_log.record("account_request_limit", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Too many requests. Please wait a moment and try again.")
-        if action == "create_admin":
-            return self._register_account(message, source_ip, admin_id=user_id)
+        if admin_action:
+            return self._admin_request(action, message, user_id, source_ip)
         if action == "set_team_name":
             return {"ok": True, "team_name": self.database.set_team_name(user_id, message["name"])}
         if action == "create_league":

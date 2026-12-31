@@ -11,6 +11,7 @@ import customtkinter as ctk
 
 from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton
 
+from admin_users_screen import AdminUsersScreen
 from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
@@ -40,6 +41,7 @@ class App(ctk.CTk):
         self.scout_button = None
         self.home = None
         self.admin = None
+        self.admin_users = None
         self.squad = None
         self.leagues = None
         self.results = None
@@ -381,6 +383,21 @@ class App(ctk.CTk):
         Button(header, text="התנתקות", command=self._logout).pack(side="left", padx=18)
         form = ctk.CTkFrame(self.admin, fg_color=self.PANEL)
         form.pack(pady=34, ipadx=20, ipady=12)
+
+        def show_home():
+            if not self._busy:
+                self.admin_users.pack_forget()
+                form.pack(pady=34, ipadx=20, ipady=12)
+
+        def show_users():
+            if not self._busy and self.admin_users is None:
+                self.admin_users = AdminUsersScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
+            if not self._busy:
+                form.pack_forget()
+                self.admin_users.pack(fill="both", expand=True)
+                self.admin_users.load()
+
+        Button(header, text="ניהול משתמשים", command=show_users).pack(side="right", padx=10)
         Label(form, text=f"מחובר כמנהל מערכת · {self._login_name}", text_color=self.MUTED).pack(pady=(10, 4))
         Label(form, text="יצירת מנהל נוסף", font=("Segoe UI", 22, "bold")).pack(pady=8)
         self.admin_username = Entry(form, width=300, placeholder_text="שם משתמש חדש")
@@ -595,6 +612,7 @@ class App(ctk.CTk):
         if self.admin is not None:
             self.admin.destroy()
             self.admin = None
+            self.admin_users = None
         for widget in (self.scout, self.scout_button):
             if widget is not None:
                 widget.destroy()
@@ -668,6 +686,10 @@ class App(ctk.CTk):
                 response = self.client.load_team()
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
+            elif kind == "admin_team_market":
+                response = self.client.admin_team_market(**args[0])
+            elif kind.startswith("admin_"):
+                response = self.client.admin_request(kind, **args[0])
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league",
                           "rename_league", "remove_league_member", "delete_league", "set_league_manager", "create_admin"):
                 response = getattr(self.client, kind)(*args)
@@ -716,6 +738,8 @@ class App(ctk.CTk):
                 self.admin_username.delete(0, "end")
             self.admin_status.configure(text="חשבון המנהל נוצר." if response["ok"] else response.get("error", "יצירת החשבון נכשלה."),
                                         text_color=self.ACCENT if response["ok"] else self.ERROR)
+        elif kind.startswith("admin_") and self.admin_users is not None:
+            self.admin_users.receive(kind, response)
         elif kind == "set_team_name":
             if response["ok"]:
                 self._close_team_name()

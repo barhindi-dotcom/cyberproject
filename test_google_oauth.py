@@ -5,6 +5,7 @@ import sqlite3
 import unittest
 from contextlib import closing
 from pathlib import Path
+from random import Random
 from tempfile import TemporaryDirectory
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
@@ -12,6 +13,7 @@ from urllib.request import urlopen
 from unittest.mock import Mock, patch
 
 from database import Database, hash_password
+from fantasy_team import FantasyTeam
 from google_callback import receive_google_code
 from google_oauth import GoogleOAuth
 from load_limits import RateLimiter
@@ -118,6 +120,54 @@ class GoogleOAuthTests(unittest.TestCase):
             self.assertEqual(linked["role"], "admin")
             self.assertEqual(request("google_finish", state="state", code="code")["role"], "admin")
         self.assertEqual(server.database.league_table(0, None, season=server.season)["standings"], [])
+
+    def test_admin_user_and_team_management_requires_confirmation(self):
+        server = Server.__new__(Server)
+        server.database = Database(self.path / "management.sqlite3")
+        server.security_log = Mock()
+        server.sessions = {}
+        server._admin_confirmations = {}
+        server._sessions_lock = Lock()
+        server._account_limits = RateLimiter(60, 2)
+        server.season = "2026/2027"
+        server.fantasy_team = FantasyTeam()
+        def request(action, **fields):
+            return json.loads(server._reply((json.dumps({"action": action, **fields}) + "\n").encode()))
+
+        credentials = {"username": "admin", "password": "Good1234"}
+        self.assertTrue(request("register", **credentials)["ok"])
+        server.database.bootstrap_admin("admin", b"Good1234")
+        auth = {"token": request("login", **credentials)["token"]}
+        user = {"username": "player", "password": "Demo1234"}
+        self.assertTrue(request("admin_create_user", **auth, **user)["ok"])
+        login = request("login", **user)
+        self.assertEqual(login["role"], "user")
+        self.assertFalse(request("admin_accounts", token=login["token"], search="", offset=0)["ok"])
+        from client import read_players
+        from squad_screen import SquadDraft
+        draft = SquadDraft(read_players())
+        with patch("squad_screen.sample", Random(16).sample):
+            draft.generate_random()
+        team = {"username": "player", "name": "Team", "player_ids": draft.player_ids, "captain_id": draft.captain_id}
+        self.assertTrue(request("admin_create_team", **auth, **team)["ok"])
+        self.assertFalse(request("admin_create_team", **auth, **team)["ok"])
+        user_id = server.database.find_user("player")[0]
+        server.database.lock_round(server.season, 1)
+        server.database.record_fixture("fixture", server.season, 1, {draft.captain_id: 3})
+        self.assertFalse(request("admin_confirm_delete", **auth, confirmation="unprepared")["ok"])
+        prepared = request("admin_prepare_delete", **auth, username="player", target="team")
+        self.assertIsNotNone(server.database.load_team(user_id))
+        self.assertFalse(request("admin_confirm_delete", token=login["token"], confirmation=prepared["confirmation"])["ok"])
+        self.assertTrue(request("admin_confirm_delete", **auth, confirmation=prepared["confirmation"])["ok"])
+        self.assertFalse(request("admin_confirm_delete", **auth, confirmation=prepared["confirmation"])["ok"])
+        self.assertIsNone(server.database.load_team(user_id))
+        self.assertEqual(server.database.round_score(user_id, server.season, 1)["total_points"], 6)
+        prepared = request("admin_prepare_delete", **auth, username="player", target="user")
+        self.assertTrue(request("admin_confirm_delete", **auth, confirmation=prepared["confirmation"])["ok"])
+        self.assertFalse(request("login", **user)["ok"])
+        self.assertFalse(request("load_team", token=login["token"])["ok"])
+        self.assertIsNone(server.database.find_user("player"))
+        self.assertEqual(request("admin_accounts", **auth, search="", offset=0)["accounts"][0]["username"], "admin")
 
     def test_google_accounts_and_linking_require_explicit_password(self):
         path = self.path / "test.sqlite3"

@@ -11,6 +11,12 @@ LEAGUE_PAGE_SIZE = 10
 REQUEST_FIELDS = {
     "register": ({"username": str, "password": str}, {}),
     "create_admin": ({"token": str, "username": str, "password": str}, {}),
+    "admin_create_user": ({"token": str, "username": str, "password": str}, {}),
+    "admin_accounts": ({"token": str, "search": str, "offset": int}, {}),
+    "admin_create_team": ({"token": str, "username": str, "name": str, "player_ids": list, "captain_id": str}, {}),
+    "admin_team_market": ({"token": str, "username": str}, {}),
+    "admin_prepare_delete": ({"token": str, "username": str, "target": str}, {}),
+    "admin_confirm_delete": ({"token": str, "confirmation": str}, {}),
     "google_begin": ({"port": int}, {}),
     "google_finish": ({"state": str, "code": str}, {}),
     "google_create": ({"ticket": str, "username": str}, {}),

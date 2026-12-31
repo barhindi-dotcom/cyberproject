@@ -62,6 +62,12 @@ class Client:
     def create_admin(self, username, password):
         return self._team_request("create_admin", token=self._token, username=username, password=password)
 
+    def admin_request(self, action, **fields):
+        return self._team_request(action, token=self._token, **fields)
+
+    def admin_team_market(self, username):
+        return self._with_catalog(self.admin_request("admin_team_market", username=username))
+
     def _accept_session(self, response):
         if response["ok"] and "token" in response:
             self.username = response["username"]

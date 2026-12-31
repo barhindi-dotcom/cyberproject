@@ -64,6 +64,7 @@ class Database:
                 ("registration_pending", "INTEGER NOT NULL DEFAULT 0"),
                 ("google_sub", "TEXT"), ("password_enabled", "INTEGER NOT NULL DEFAULT 1"),
                 ("role", "TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))"),
+                ("deleted_at", "REAL"),
             ):
                 if column not in user_columns:
                     connection.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
@@ -951,10 +952,103 @@ class Database:
 
     def account_role(self, user_id):
         with closing(sqlite3.connect(self.path)) as connection:
-            row = connection.execute("SELECT role FROM users WHERE id=?", (user_id,)).fetchone()
+            row = connection.execute("SELECT role FROM users WHERE id=? AND deleted_at IS NULL", (user_id,)).fetchone()
         if row is None:
             raise ValueError("Account not found.")
         return row[0]
+
+    def admin_accounts(self, search, offset):
+        with closing(sqlite3.connect(self.path)) as connection:
+            rows = connection.execute("""
+                SELECT u.username, u.role, u.team_name, t.user_id IS NOT NULL
+                FROM users u LEFT JOIN user_teams t ON t.user_id=u.id
+                WHERE u.deleted_at IS NULL AND instr(u.username, ?) > 0
+                ORDER BY u.username LIMIT 21 OFFSET ?
+            """, (search, offset)).fetchall()
+        return {"accounts": [{"username": name, "role": role, "team_name": team, "has_team": bool(saved)}
+                             for name, role, team, saved in rows[:20]],
+                "next_offset": offset + 20 if len(rows) > 20 else None}
+
+    @staticmethod
+    def _managed_player_account(connection, username):
+        row = connection.execute("""
+            SELECT u.id, u.team_name, t.player_ids, t.captain_id FROM users u
+            LEFT JOIN user_teams t ON t.user_id=u.id
+            WHERE u.username=? AND u.role='user' AND u.deleted_at IS NULL
+        """, (username,)).fetchone()
+        if row is None:
+            raise ValueError("אפשר לבצע את הפעולה רק בחשבון שחקן קיים.")
+        return row
+
+    def admin_delete_snapshot(self, username, target):
+        with closing(sqlite3.connect(self.path)) as connection:
+            account = self._managed_player_account(connection, username)
+        if target == "team" and account[2] is None and account[1] is None:
+            raise ValueError("למשתמש אין קבוצה למחיקה.")
+        return account
+
+    def admin_create_team(self, username, name, player_ids, captain_id, catalog):
+        name = name.strip()
+        if not 1 <= len(name) <= 30 or not name.isprintable():
+            raise ValueError("שם הקבוצה חייב להכיל בין 1 ל־30 תווים.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            user_id, _, saved, _ = self._managed_player_account(connection, username)
+            if saved is not None:
+                raise ValueError("כבר יש למשתמש הרכב שמור.")
+            self._lock_due_rounds(connection, time())
+            prices, _, cash = self._market(connection, user_id, catalog)
+            remaining = cash - sum(prices[player] for player in player_ids)
+            if remaining < 0:
+                raise ValueError("ההרכב חורג מהתקציב הזמין במחירים הנוכחיים.")
+            connection.execute("UPDATE users SET team_name=? WHERE id=?", (name, user_id))
+            connection.execute("INSERT INTO user_teams VALUES (?, ?, ?)", (user_id, json.dumps(player_ids), captain_id))
+            connection.execute("""
+                INSERT INTO team_wallets VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET cash_units=excluded.cash_units
+            """, (user_id, remaining))
+
+    def admin_delete(self, username, target, snapshot, catalog):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            account = self._managed_player_account(connection, username)
+            if account != snapshot:
+                raise ValueError("החשבון או ההרכב השתנה. יש לאשר מחדש את המחיקה.")
+            user_id = account[0]
+            self._lock_due_rounds(connection, time())
+            if target == "team":
+                prices, owned, cash = self._market(connection, user_id, catalog)
+                refund = sum(prices.get(player, 0) for player in owned)
+                connection.execute("""
+                    INSERT INTO team_wallets VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET cash_units=excluded.cash_units
+                """, (user_id, cash + refund))
+                connection.execute("UPDATE users SET team_name=NULL WHERE id=?", (user_id,))
+            else:
+                leagues = [row[0] for row in connection.execute("SELECT league_id FROM league_members WHERE user_id=?",
+                                                               (user_id,))]
+                connection.execute("DELETE FROM league_members WHERE user_id=?", (user_id,))
+                for league_id in leagues:
+                    if self._league_manager_ids(connection, league_id):
+                        continue
+                    remaining = connection.execute("""
+                        SELECT m.user_id FROM league_members m JOIN users u ON u.id=m.user_id
+                        WHERE m.league_id=? AND u.role='user' AND u.deleted_at IS NULL ORDER BY m.user_id LIMIT 1
+                    """, (league_id,)).fetchone()
+                    if remaining:
+                        connection.execute("INSERT OR REPLACE INTO league_manager_overrides VALUES (?, ?, 1)",
+                                           (league_id, remaining[0]))
+                    else:
+                        connection.execute("DELETE FROM private_leagues WHERE id=? AND NOT EXISTS "
+                                           "(SELECT 1 FROM league_members WHERE league_id=?)", (league_id, league_id))
+                for table in ("team_wallets", "league_removal_notices", "league_removals", "league_manager_overrides"):
+                    connection.execute(f"DELETE FROM {table} WHERE user_id=?", (user_id,))
+                connection.execute("DELETE FROM login_attempts WHERE username=?", (username,))
+                connection.execute("""
+                    UPDATE users SET username=?, team_name=NULL, email=NULL, google_sub=NULL,
+                        salt=?, password_hash=?, password_enabled=0, deleted_at=? WHERE id=?
+                """, (f"~deleted-{user_id}", secrets.token_bytes(16), secrets.token_bytes(32), time(), user_id))
+            connection.execute("DELETE FROM user_teams WHERE user_id=?", (user_id,))
+            return user_id
 
     def bootstrap_admin(self, username, password):
         """Locally promote one authenticated account when no system admin exists."""
@@ -1233,11 +1327,11 @@ class Database:
             connection.execute("BEGIN")
             if code is None:
                 name = "הליגה הכללית"
-                members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user'").fetchall()
+                members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user' AND deleted_at IS NULL").fetchall()
                 teams = connection.execute("""
                     SELECT t.user_id, t.round_number, t.player_ids, t.captain_id
                     FROM round_teams t JOIN users u ON u.id=t.user_id
-                    WHERE t.season=? AND u.role='user'
+                    WHERE t.season=? AND u.role='user' AND u.deleted_at IS NULL
                 """, (season,)).fetchall()
             else:
                 league = connection.execute("""
@@ -1249,7 +1343,10 @@ class Database:
                     raise ValueError("Join this private league before viewing its standings.")
                 league_id, name, season, owner_id = league
                 managers = self._league_manager_ids(connection, league_id)
-                founder = connection.execute("SELECT username FROM users WHERE id=?", (owner_id,)).fetchone()[0]
+                founder = connection.execute(
+                    "SELECT username FROM users WHERE id=? AND deleted_at IS NULL", (owner_id,)
+                ).fetchone()
+                founder = founder[0] if founder else "משתמש שנמחק"
                 members = connection.execute("""
                     SELECT users.id, users.username, users.team_name FROM league_members AS member
                     JOIN users ON users.id = member.user_id WHERE member.league_id = ? AND users.role='user'
@@ -1338,11 +1435,11 @@ class Database:
     def team_statistics(self, user_id, season):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
-            members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user'").fetchall()
+            members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user' AND deleted_at IS NULL").fetchall()
             teams = connection.execute("""
                 SELECT t.user_id, t.round_number, t.player_ids, t.captain_id
                 FROM round_teams t JOIN users u ON u.id=t.user_id
-                WHERE t.season=? AND u.registration_pending=0 AND u.role='user'
+                WHERE t.season=? AND u.registration_pending=0 AND u.role='user' AND u.deleted_at IS NULL
             """, (season,)).fetchall()
             fixtures = connection.execute("""
                 SELECT s.round_number, s.player_points, s.player_details, f.home_score, f.away_score
@@ -1750,6 +1847,8 @@ class Database:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
             if enforce_window:
+                if not connection.execute("SELECT 1 FROM users WHERE id=? AND role='user' AND deleted_at IS NULL", (user_id,)).fetchone():
+                    return "The player account is unavailable."
                 current_time = time() if now is None else now
                 self._lock_due_rounds(connection, current_time)
                 refreshed = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id = 1").fetchone()
