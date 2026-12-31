@@ -1867,15 +1867,18 @@
       "goal_player_id": "cms1b5pcvamnfkw06r1wk6lmh",
       "name": "Ahmad Hamam",
       "club": "Hapoel Haifa",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2672182
-      ],
+      "sports_player_id": 1518140,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
       "goal_observed_in_lineup": true,
-      "season_lineup_confirmed": true
+      "season_lineup_confirmed": true,
+      "lineup_match_ids": [
+        16364255
+      ],
+      "sports_name": "Ahmad Haman",
+      "identity_evidence": "same birthdate, club, shirt and bench role in the paired fixture",
+      "sports_observed_in_lineup": true
     },
     {
       "goal_player_id": "cmri8zju9ehg4lb07s4u78wal",
@@ -4669,15 +4672,19 @@
       "goal_player_id": "cmsvbmmm1e9tbpg07lb64nxoh",
       "name": "Ran Haliva",
       "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2681817
-      ],
+      "sports_player_id": 2670240,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
       "goal_observed_in_lineup": true,
-      "season_lineup_confirmed": true
+      "season_lineup_confirmed": true,
+      "lineup_match_ids": [
+        16364229,
+        16364240
+      ],
+      "sports_name": "Ran Haliwa",
+      "identity_evidence": "matching unique shirt and bench role across two paired fixtures",
+      "sports_observed_in_lineup": true
     },
     {
       "goal_player_id": "cmri8zk52ehlelb072wnydo2x",
@@ -4772,12 +4779,18 @@
       "goal_player_id": "cmu3pvims59jeob070gyfbloa",
       "name": "Bar Nawi",
       "club": "Ironi Tiberias",
-      "sports_player_id": null,
-      "status": "unverified",
+      "sports_player_id": 1005584,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
       "goal_observed_in_lineup": true,
-      "season_lineup_confirmed": true
+      "season_lineup_confirmed": true,
+      "lineup_match_ids": [
+        16364241
+      ],
+      "sports_name": "Bar Nawi",
+      "identity_evidence": "matching name, unique shirt and bench role in the paired fixture",
+      "sports_observed_in_lineup": true
     },
     {
       "goal_player_id": "cmri8zn9deii7lb07wjtoedpy",
@@ -5921,15 +5934,18 @@
       "goal_player_id": "cmu2aftdm3ac5ob0773nm46nf",
       "name": "Itay Shwartzman",
       "club": "Maccabi Netanya",
-      "sports_player_id": null,
-      "status": "unverified",
-      "candidate_ids": [
-        2758816
-      ],
+      "sports_player_id": 2758816,
+      "status": "verified",
       "goal_current_squad": true,
       "goal_active_flag": true,
       "goal_observed_in_lineup": true,
-      "season_lineup_confirmed": true
+      "season_lineup_confirmed": true,
+      "lineup_match_ids": [
+        16364247
+      ],
+      "sports_name": "Itay Shwartzman",
+      "identity_evidence": "matching name, unique shirt and bench role in the paired fixture",
+      "sports_observed_in_lineup": true
     },
     {
       "goal_player_id": "cmri8zkg3ehr4lb07jsm4ngpo",
@@ -7626,6 +7642,22 @@
         ]
       }
     ],
-    "paired_matches": 30
+    "paired_matches": 30,
+    "unresolved_lineup_identity_conflicts": [
+      {
+        "sports_player_id": 2536324,
+        "goal_player_ids": [
+          "cmtyvhrih4bx4pf07q741oknq",
+          "cmtyvhl0u2rxvpf07uttwqyxt"
+        ],
+        "lineup_match_ids": [
+          16364263,
+          16364267,
+          16364279,
+          16367239
+        ],
+        "evidence": "Both GOAL player IDs appear as bench player number 45 in different paired matches for Maccabi Tel Aviv. SportsAPIPro uses one player ID in all four matches; the existing verified mapping is retained pending independent evidence."
+      }
+    ]
   }
 }
