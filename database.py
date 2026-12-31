@@ -949,6 +949,22 @@ class Database:
             raise ValueError("Account not found.")
         return row[0]
 
+    def bootstrap_admin(self, username, password):
+        """Locally promote one authenticated account when no system admin exists."""
+        user_id, _ = self.authenticate_user(username, password)
+        if user_id is None:
+            raise ValueError("Could not verify a password-enabled account. Check the credentials or try again later.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute("SELECT 1 FROM users WHERE role='admin' LIMIT 1").fetchone():
+                raise ValueError("A system administrator already exists.")
+            result = connection.execute("""
+                UPDATE users SET role='admin'
+                WHERE id=? AND username=? AND role='user' AND password_enabled=1 AND registration_pending=0
+            """, (user_id, username))
+            if result.rowcount != 1:
+                raise ValueError("The account is no longer eligible for promotion.")
+
     def google_account(self, subject):
         with closing(sqlite3.connect(self.path)) as connection:
             row = connection.execute("SELECT id FROM users WHERE google_sub = ?", (subject,)).fetchone()

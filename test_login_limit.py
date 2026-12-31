@@ -1,5 +1,7 @@
 import unittest
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -25,6 +27,28 @@ class LoginLimitTests(unittest.TestCase):
         self.assertEqual(self.db.authenticate_user("alpha", self.password, now=403), (None, True))
         self.assertIsNotNone(self.db.authenticate_user("beta", self.password, now=403)[0])
         self.assertIsNotNone(self.db.authenticate_user("alpha", self.password, now=404)[0])
+
+    def test_only_one_authenticated_local_account_can_become_first_admin(self):
+        with self.assertRaisesRegex(ValueError, "Could not verify"):
+            self.db.bootstrap_admin("alpha", b"Wrong123")
+        self.db.create_google_user("google", "subject", "google@example.com")
+        with self.assertRaisesRegex(ValueError, "Could not verify"):
+            self.db.bootstrap_admin("google", self.password)
+        with closing(sqlite3.connect(self.path)) as connection:
+            self.assertEqual(connection.execute("SELECT DISTINCT role FROM users").fetchall(), [("user",)])
+
+        def attempt(username):
+            try:
+                self.db.bootstrap_admin(username, self.password)
+            except ValueError as error:
+                self.assertIn("already exists", str(error))
+                return False
+            return True
+
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            self.assertEqual(sum(workers.map(attempt, ("alpha", "beta"))), 1)
+        with closing(sqlite3.connect(self.path)) as connection:
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone(), (1,))
 
     def test_success_clears_counter_and_unknown_username_has_same_limit(self):
         for _ in range(4):
