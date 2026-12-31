@@ -408,26 +408,32 @@ class Server:
             self.sessions[token] = (user_id, now + 900)
         self.security_log.record("login_succeeded", source_ip=source_ip, user_id=user_id)
         return {"ok": True, "token": token, "username": self.database.account_username(user_id),
-                "team_name": self.database.get_team_name(user_id)}
+                "team_name": self.database.get_team_name(user_id), "role": self.database.account_role(user_id)}
+
+    def _register_account(self, message, source_ip, *, admin_id=None):
+        username, password = self._username(message["username"]), message["password"]
+        password_bytes = self._password_bytes(password)
+        if password_bytes is None:
+            raise ValueError("Use a password of 8 to 12 valid characters.")
+        if not any(character.isalpha() for character in password) or not any(character.isdecimal() for character in password):
+            raise ValueError("Password must contain at least one letter and one digit.")
+        salt = secrets.token_bytes(16)
+        if not self.database.create_user(username, salt, hash_password(password_bytes, salt),
+                                         role="user" if admin_id is None else "admin"):
+            if admin_id is None:
+                self.security_log.record("duplicate_registration", source_ip=source_ip, username=username)
+            raise ValueError("Username already exists.")
+        if admin_id is None:
+            self.security_log.record("registration_succeeded", source_ip=source_ip, username=username)
+        else:
+            self.security_log.record("admin_account_created", source_ip=source_ip, user_id=admin_id, username=username)
+        return {"ok": True}
 
     def _authenticate(self, action, message, source_ip=None):
-        username = self._username(message["username"])
-        password = message["password"]
         if action == "register":
-            password_bytes = self._password_bytes(password)
-            if password_bytes is None:
-                raise ValueError("Use a password of 8 to 12 valid characters.")
-            if not any(character.isalpha() for character in password) or not any(
-                character.isdecimal() for character in password
-            ):
-                raise ValueError("Password must contain at least one letter and one digit.")
-            salt = secrets.token_bytes(16)
-            if not self.database.create_user(username, salt, hash_password(password_bytes, salt)):
-                self.security_log.record("duplicate_registration", source_ip=source_ip, username=username)
-                raise ValueError("Username already exists.")
-            self.security_log.record("registration_succeeded", source_ip=source_ip, username=username)
-            return {"ok": True}
-        return self._session_response(self._password_account(username, password, source_ip), source_ip)
+            return self._register_account(message, source_ip)
+        username = self._username(message["username"])
+        return self._session_response(self._password_account(username, message["password"], source_ip), source_ip)
 
     def _google_authenticate(self, action, message, source_ip):
         try:
@@ -476,7 +482,8 @@ class Server:
         if action in ("load_team", "save_team", "round_score", "round_results", "home_overview", "player_profile", "market_statistics", "team_statistics",
                       "create_league", "join_league", "list_leagues", "league_table", "global_table", "set_team_name",
                       "team_statistics_round", "scout_chat", "real_league_table",
-                      "rename_league", "remove_league_member", "delete_league", "set_league_manager", "league_notices"):
+                      "rename_league", "remove_league_member", "delete_league", "set_league_manager", "league_notices",
+                      "create_admin"):
             token = message.get("token")
             with self._sessions_lock:
                 session = self.sessions.get(token) if isinstance(token, str) else None
@@ -484,9 +491,15 @@ class Server:
                 self.security_log.record("unauthorized_request", source_ip=source_ip)
                 raise ValueError("Please log in to access your team.")
             user_id = session[0]
+            admin = self.database.account_role(user_id) == "admin"
+            if (action == "create_admin") != admin:
+                self.security_log.record("role_access_denied", source_ip=source_ip, user_id=user_id)
+                raise ValueError("הפעולה אינה זמינה לסוג החשבון הזה.")
             if not self._account_limits.allow(user_id):
                 self.security_log.record("account_request_limit", source_ip=source_ip, user_id=user_id)
                 raise ValueError("Too many requests. Please wait a moment and try again.")
+        if action == "create_admin":
+            return self._register_account(message, source_ip, admin_id=user_id)
         if action == "set_team_name":
             return {"ok": True, "team_name": self.database.set_team_name(user_id, message["name"])}
         if action == "create_league":

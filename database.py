@@ -933,18 +933,25 @@ class Database:
                 total = max(total, goal_total)
         return {"finished_matches": total, "received_matches": received, "advanced_matches": advanced}
 
-    def create_user(self, username, salt, password_hash):
+    def create_user(self, username, salt, password_hash, *, role="user"):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             result = connection.execute(
-                "INSERT INTO users (username, salt, password_hash) VALUES (?, ?, ?) "
+                "INSERT INTO users (username, salt, password_hash, role) VALUES (?, ?, ?, ?) "
                 "ON CONFLICT(username) DO NOTHING",
-                (username, salt, password_hash),
+                (username, salt, password_hash, role),
             )
             return result.rowcount == 1
 
     def account_username(self, user_id):
         with closing(sqlite3.connect(self.path)) as connection:
             row = connection.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()
+        if row is None:
+            raise ValueError("Account not found.")
+        return row[0]
+
+    def account_role(self, user_id):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("SELECT role FROM users WHERE id=?", (user_id,)).fetchone()
         if row is None:
             raise ValueError("Account not found.")
         return row[0]
@@ -1084,6 +1091,7 @@ class Database:
     def _league_manager_ids(connection, league_id):
         return {row[0] for row in connection.execute("""
             SELECT m.user_id FROM league_members m JOIN private_leagues l ON l.id=m.league_id
+            JOIN users u ON u.id=m.user_id AND u.role='user'
             LEFT JOIN league_manager_overrides o ON o.league_id=l.id AND o.user_id=m.user_id
             WHERE l.id=? AND COALESCE(o.is_manager, m.user_id=l.owner_id)
         """, (league_id,))}
@@ -1225,10 +1233,11 @@ class Database:
             connection.execute("BEGIN")
             if code is None:
                 name = "הליגה הכללית"
-                members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending = 0").fetchall()
+                members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user'").fetchall()
                 teams = connection.execute("""
-                    SELECT user_id, round_number, player_ids, captain_id
-                    FROM round_teams WHERE season = ?
+                    SELECT t.user_id, t.round_number, t.player_ids, t.captain_id
+                    FROM round_teams t JOIN users u ON u.id=t.user_id
+                    WHERE t.season=? AND u.role='user'
                 """, (season,)).fetchall()
             else:
                 league = connection.execute("""
@@ -1243,7 +1252,7 @@ class Database:
                 founder = connection.execute("SELECT username FROM users WHERE id=?", (owner_id,)).fetchone()[0]
                 members = connection.execute("""
                     SELECT users.id, users.username, users.team_name FROM league_members AS member
-                    JOIN users ON users.id = member.user_id WHERE member.league_id = ?
+                    JOIN users ON users.id = member.user_id WHERE member.league_id = ? AND users.role='user'
                 """, (league_id,)).fetchall()
                 teams = connection.execute("""
                     SELECT team.user_id, team.round_number, team.player_ids, team.captain_id
@@ -1329,11 +1338,11 @@ class Database:
     def team_statistics(self, user_id, season):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
-            members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0").fetchall()
+            members = connection.execute("SELECT id, username, team_name FROM users WHERE registration_pending=0 AND role='user'").fetchall()
             teams = connection.execute("""
                 SELECT t.user_id, t.round_number, t.player_ids, t.captain_id
                 FROM round_teams t JOIN users u ON u.id=t.user_id
-                WHERE t.season=? AND u.registration_pending=0
+                WHERE t.season=? AND u.registration_pending=0 AND u.role='user'
             """, (season,)).fetchall()
             fixtures = connection.execute("""
                 SELECT s.round_number, s.player_points, s.player_details, f.home_score, f.away_score
@@ -1634,7 +1643,9 @@ class Database:
         totals = dict.fromkeys(player_ids, 0)
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN")
-            teams = connection.execute("SELECT player_ids FROM user_teams").fetchall()
+            teams = connection.execute("""
+                SELECT t.player_ids FROM user_teams t JOIN users u ON u.id=t.user_id WHERE u.role='user'
+            """).fetchall()
             fixtures = connection.execute("""
                 SELECT f.fixture_id, p.details, h.player_details, s.player_points
                 FROM scheduled_fixtures f
@@ -1793,7 +1804,8 @@ class Database:
             return None
         result = connection.execute("""
             INSERT INTO round_teams (season, round_number, user_id, player_ids, captain_id)
-            SELECT ?, ?, user_id, player_ids, captain_id FROM user_teams
+            SELECT ?, ?, t.user_id, t.player_ids, t.captain_id
+            FROM user_teams t JOIN users u ON u.id=t.user_id WHERE u.role='user'
         """, (season, round_number))
         return result.rowcount
 

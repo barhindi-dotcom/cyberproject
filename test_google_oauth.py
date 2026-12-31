@@ -14,6 +14,7 @@ from unittest.mock import Mock, patch
 from database import Database, hash_password
 from google_callback import receive_google_code
 from google_oauth import GoogleOAuth
+from load_limits import RateLimiter
 from server import Server
 
 
@@ -84,6 +85,39 @@ class GoogleOAuthTests(unittest.TestCase):
         with patch("google_callback.webbrowser.open", side_effect=open_browser):
             result = receive_google_code(begin)
         self.assertEqual(result, {"ok": True, "state": "valid", "code": "example"})
+
+    def test_admin_accounts_use_existing_sign_in_and_do_not_play(self):
+        server = Server.__new__(Server)
+        server.database = Database(self.path / "test.sqlite3")
+        server.google_oauth = self.oauth
+        server.security_log = Mock()
+        server.sessions = {}
+        server._sessions_lock = Lock()
+        server._account_limits = RateLimiter(30, 2)
+        server.season = "2026/2027"
+
+        def request(action, **fields):
+            return json.loads(server._reply((json.dumps({"action": action, **fields}) + "\n").encode()))
+
+        credentials = {"username": "founder", "password": "Good1234"}
+        self.assertTrue(request("register", **credentials)["ok"])
+        player = request("login", **credentials)
+        self.assertEqual(player["role"], "user")
+        new = {"username": "newadmin", "password": "Demo1234"}
+        self.assertFalse(request("create_admin", token=player["token"], **new)["ok"])
+        self.assertFalse(request("create_admin", token="invalid", **new)["ok"])
+        server.database.bootstrap_admin("founder", b"Good1234")
+        admin = request("login", **credentials)
+        self.assertEqual(admin["role"], "admin")
+        self.assertFalse(request("load_team", token=admin["token"])["ok"])
+        self.assertTrue(request("create_admin", token=admin["token"], **new)["ok"])
+        self.assertFalse(request("create_admin", token=admin["token"], **new)["ok"])
+        with patch.object(self.oauth, "finish", return_value=("admin-google", "admin@example.com")):
+            setup = request("google_finish", state="state", code="code")
+            linked = request("google_link", ticket=setup["setup_ticket"], **new)
+            self.assertEqual(linked["role"], "admin")
+            self.assertEqual(request("google_finish", state="state", code="code")["role"], "admin")
+        self.assertEqual(server.database.league_table(0, None, season=server.season)["standings"], [])
 
     def test_google_accounts_and_linking_require_explicit_password(self):
         path = self.path / "test.sqlite3"

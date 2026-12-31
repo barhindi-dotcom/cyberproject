@@ -10,6 +10,7 @@ LEAGUE_PAGE_SIZE = 10
 # Each operation defines the required and optional JSON fields.
 REQUEST_FIELDS = {
     "register": ({"username": str, "password": str}, {}),
+    "create_admin": ({"token": str, "username": str, "password": str}, {}),
     "google_begin": ({"port": int}, {}),
     "google_finish": ({"state": str, "code": str}, {}),
     "google_create": ({"ticket": str, "username": str}, {}),

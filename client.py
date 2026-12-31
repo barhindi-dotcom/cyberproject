@@ -19,6 +19,7 @@ class Client:
         self._token = None
         self.team_name = None
         self.username = None
+        self.role = None
 
     def _exchange(self, request, timeout=5):
         if len(request) > MAX_MESSAGE_BYTES:
@@ -58,11 +59,15 @@ class Client:
     def register(self, username, password):
         return self._team_request("register", username=username, password=password)
 
+    def create_admin(self, username, password):
+        return self._team_request("create_admin", token=self._token, username=username, password=password)
+
     def _accept_session(self, response):
         if response["ok"] and "token" in response:
             self.username = response["username"]
             self._token = response["token"]
             self.team_name = response.get("team_name")
+            self.role = response.get("role", "user")
         return response
 
     def login(self, username, password):
@@ -93,6 +98,7 @@ class Client:
             self._token = None
             self.team_name = None
             self.username = None
+            self.role = None
         return response
 
     def set_team_name(self, name):

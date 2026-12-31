@@ -39,6 +39,7 @@ class App(ctk.CTk):
         self.scout = None
         self.scout_button = None
         self.home = None
+        self.admin = None
         self.squad = None
         self.leagues = None
         self.results = None
@@ -67,7 +68,7 @@ class App(ctk.CTk):
     def _poll_league_notices(self):
         if self._closing:
             return
-        if not self._logged_in or self._busy or self.grab_current() is not None:
+        if not self._logged_in or self._page == "admin" or self._busy or self.grab_current() is not None:
             self.after(2000, self._poll_league_notices)
             return
         client = self.client
@@ -367,6 +368,40 @@ class App(ctk.CTk):
             self.scout_button.place(relx=1, rely=1, x=-16, y=-16, anchor="se")
         self._raise_scout()
 
+    def _show_admin(self):
+        self.brand.grid_remove()
+        self.card.grid_remove()
+        self._page = "admin"
+        self.admin = ctk.CTkFrame(self, fg_color=self.BACKGROUND, corner_radius=0)
+        self.admin.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        header = ctk.CTkFrame(self.admin, fg_color=self.PANEL, corner_radius=0)
+        header.pack(fill="x")
+        Label(header, text="ניהול מערכת", font=("Segoe UI", 27, "bold"), text_color=self.ACCENT).pack(
+            side="right", padx=22, pady=15)
+        Button(header, text="התנתקות", command=self._logout).pack(side="left", padx=18)
+        form = ctk.CTkFrame(self.admin, fg_color=self.PANEL)
+        form.pack(pady=34, ipadx=20, ipady=12)
+        Label(form, text=f"מחובר כמנהל מערכת · {self._login_name}", text_color=self.MUTED).pack(pady=(10, 4))
+        Label(form, text="יצירת מנהל נוסף", font=("Segoe UI", 22, "bold")).pack(pady=8)
+        self.admin_username = Entry(form, width=300, placeholder_text="שם משתמש חדש")
+        self.admin_username.pack(pady=5)
+        self.admin_password = Entry(form, width=300, placeholder_text="סיסמה חדשה", show="•")
+        self.admin_password.pack(pady=5)
+        Label(form, text="סיסמה באורך 8 עד 12 תווים, עם אות וספרה לפחות.", text_color=self.MUTED).pack(pady=5)
+        Label(form, text="כדי להיכנס עם Google, בוחרים ״Link existing״ בכניסה הראשונה ומזינים את פרטי חשבון המנהל.",
+              wraplength=315, justify="right", text_color=self.MUTED).pack(pady=5)
+        self.admin_status = Label(form, text="", wraplength=315)
+        self.admin_status.pack(pady=5)
+
+        def submit():
+            if not self._busy:
+                self.admin_status.configure(text="יוצר חשבון מנהל…", text_color=self.MUTED)
+                self._start_request("create_admin", self.admin_username.get().strip(), self.admin_password.get())
+
+        Button(form, text="יצירת מנהל", command=submit, fg_color=self.ACCENT, text_color=self.BACKGROUND,
+               hover_color="#C9DA30").pack(pady=9)
+        self.admin_username.focus_set()
+
     def _raise_scout(self):
         if self.scout is not None and self.scout.winfo_manager():
             self.scout.lift()
@@ -557,6 +592,9 @@ class App(ctk.CTk):
                 self._refresh_player_profile()
 
     def _show_login(self):
+        if self.admin is not None:
+            self.admin.destroy()
+            self.admin = None
         for widget in (self.scout, self.scout_button):
             if widget is not None:
                 widget.destroy()
@@ -607,7 +645,7 @@ class App(ctk.CTk):
             if kind == "login":
                 ok, error = self.client.login(*args)
                 response = {"ok": ok, "error": error, "team_name": self.client.team_name,
-                            "username": self.client.username}
+                            "username": self.client.username, "role": getattr(self.client, "role", "user")}
             elif kind in ("register", "google_login", "google_create", "google_link"):
                 response = getattr(self.client, kind)(*args)
             elif kind == "set_team_name":
@@ -631,7 +669,7 @@ class App(ctk.CTk):
             elif kind == "save_squad":
                 response = self.client.save_team(*args)
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league",
-                          "rename_league", "remove_league_member", "delete_league", "set_league_manager"):
+                          "rename_league", "remove_league_member", "delete_league", "set_league_manager", "create_admin"):
                 response = getattr(self.client, kind)(*args)
             else:
                 response = self.client.logout()
@@ -665,11 +703,19 @@ class App(ctk.CTk):
             self._login_name = response["username"]
             self.password.delete(0, "end")
             if not self._closing:
-                if response["team_name"]:
+                if response.get("role") == "admin":
+                    self._show_admin()
+                elif response["team_name"]:
                     self._show_home()
                     self._refresh_home()
                 else:
                     self._ask_team_name()
+        elif kind == "create_admin" and self.admin is not None:
+            self.admin_password.delete(0, "end")
+            if response["ok"]:
+                self.admin_username.delete(0, "end")
+            self.admin_status.configure(text="חשבון המנהל נוצר." if response["ok"] else response.get("error", "יצירת החשבון נכשלה."),
+                                        text_color=self.ACCENT if response["ok"] else self.ERROR)
         elif kind == "set_team_name":
             if response["ok"]:
                 self._close_team_name()
