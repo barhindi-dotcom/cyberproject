@@ -1,7 +1,6 @@
 """Desktop sign-in and registration screen for Fantasy XI."""
 
 import argparse
-import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from queue import Empty, Queue
@@ -14,6 +13,7 @@ from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton, rtl_text
 
 from admin_users_screen import AdminUsersScreen
 from admin_game_screen import AdminGameScreen
+from admin_theme import ADMIN_BACKGROUND, ADMIN_PANEL, draw_admin_background
 from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
@@ -380,29 +380,16 @@ class App(ctk.CTk):
         self.brand.grid_remove()
         self.card.grid_remove()
         self._page = "admin"
-        self.admin = ctk.CTkFrame(self, fg_color=self.BACKGROUND, corner_radius=0)
+        self.admin = ctk.CTkFrame(self, fg_color=ADMIN_BACKGROUND, corner_radius=0)
         self.admin.grid(row=0, column=0, columnspan=2, sticky="nsew")
-        header = ctk.CTkFrame(self.admin, fg_color=self.PANEL, corner_radius=0)
+        header = ctk.CTkFrame(self.admin, fg_color=ADMIN_PANEL, corner_radius=0)
         header.pack(fill="x")
         Label(header, text="ניהול מערכת", font=("Segoe UI", 27, "bold"), text_color=self.ACCENT).pack(
             side="right", padx=22, pady=15)
         Button(header, text="התנתקות", command=self._logout).pack(side="left", padx=18)
-        dashboard = ctk.CTkFrame(self.admin, fg_color="#10221C")
+        dashboard = ctk.CTkFrame(self.admin, fg_color=ADMIN_BACKGROUND)
         dashboard.pack(fill="both", expand=True, padx=14, pady=(0, 14))
-        pitch = tk.Canvas(dashboard, bg="#10221C", highlightthickness=0)
-        pitch.place(relwidth=1, relheight=1)
-
-        def draw_pitch(event):
-            w, h = event.width, event.height
-            pitch.delete("all")
-            color = "#2D453C"
-            pitch.create_rectangle(w*.035, h*.05, w*.965, h*.95, outline=color)
-            pitch.create_line(w/2, h*.05, w/2, h*.95, fill=color)
-            pitch.create_oval(w/2-h*.16, h*.34, w/2+h*.16, h*.66, outline=color)
-            for x1, x2 in ((w*.035, w*.17), (w*.83, w*.965)):
-                pitch.create_rectangle(x1, h*.27, x2, h*.73, outline=color)
-
-        pitch.bind("<Configure>", draw_pitch)
+        draw_admin_background(dashboard)
 
         def show_home():
             if not self._busy:

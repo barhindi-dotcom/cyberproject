@@ -5,6 +5,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from admin_theme import ADMIN_BACKGROUND, ADMIN_PANEL, ADMIN_SURFACE, draw_admin_background
 from hebrew_ui import Button, Entry, Label, OptionMenu, SegmentedButton, rtl_text
 
 
@@ -14,7 +15,8 @@ class AdminGameScreen(ctk.CTkFrame):
     MODES = {"auto": "לפי לוח המשחקים", "open": "פתוח ידנית", "closed": "סגור ידנית"}
 
     def __init__(self, parent, request, back, *, busy):
-        super().__init__(parent, fg_color="#101626")
+        super().__init__(parent, fg_color=ADMIN_BACKGROUND)
+        draw_admin_background(self)
         self.request = request
         self.busy = busy
         self.panel = None
@@ -40,7 +42,7 @@ class AdminGameScreen(ctk.CTkFrame):
         self.status.configure(text="")
         if self.panel is not None:
             self.panel.destroy()
-        self.panel = ctk.CTkFrame(self, fg_color="#182435")
+        self.panel = ctk.CTkFrame(self, fg_color=ADMIN_PANEL)
         self.panel.pack(fill="both", expand=True, padx=16)
         if tab == self.TABS[0]:
             self.show_players()
@@ -63,7 +65,7 @@ class AdminGameScreen(ctk.CTkFrame):
 
         query.bind("<Return>", lambda _event: search())
         Button(bar, text="חיפוש", width=80, command=search).pack(side="right")
-        self.rows = ctk.CTkScrollableFrame(self.panel, fg_color="#101626")
+        self.rows = ctk.CTkScrollableFrame(self.panel, fg_color=ADMIN_SURFACE)
         self.rows.pack(fill="both", expand=True, padx=12)
         nav = ctk.CTkFrame(self.panel, fg_color="transparent")
         nav.pack(fill="x", padx=12, pady=8)
@@ -85,7 +87,7 @@ class AdminGameScreen(ctk.CTkFrame):
             Label(self.rows, text="לא נמצאו שחקנים").pack(pady=16)
         for player in data["players"]:
             position = next(name for name, key in self.POSITIONS.items() if key == player["position"])
-            row = ctk.CTkFrame(self.rows, fg_color="#182435")
+            row = ctk.CTkFrame(self.rows, fg_color=ADMIN_PANEL)
             row.pack(fill="x", padx=3, pady=3)
             Label(row, text=f"{player['name']} · {player['club']} · {position} · {player['price_units'] / 10:.1f}M").pack(
                 side="right", padx=10, pady=6)
@@ -103,7 +105,8 @@ class AdminGameScreen(ctk.CTkFrame):
     def edit_player(self, player):
         if self.busy() or self.editor is not None:
             return
-        self.editor = ctk.CTkToplevel(self)
+        self.editor = ctk.CTkToplevel(self, fg_color=ADMIN_BACKGROUND)
+        draw_admin_background(self.editor)
         self.editor.title(player["name"])
         self.editor.geometry("390x280")
         self.editor.transient(self.winfo_toplevel())

@@ -5,13 +5,15 @@ from tkinter import messagebox
 import customtkinter as ctk
 
 from client import player_name, read_players
+from admin_theme import ADMIN_BACKGROUND, ADMIN_PANEL, ADMIN_SURFACE, draw_admin_background
 from hebrew_ui import Button, Entry, Label, OptionMenu, rtl_text
 from squad_screen import FORMATIONS, SquadDraft, search_text
 
 
 class AdminUsersScreen(ctk.CTkFrame):
     def __init__(self, parent, request, back, *, busy, role="user", open_managers=None):
-        super().__init__(parent, fg_color="#101626")
+        super().__init__(parent, fg_color=ADMIN_BACKGROUND)
+        draw_admin_background(self)
         self.request = request
         self.busy = busy
         self.role = role
@@ -29,7 +31,7 @@ class AdminUsersScreen(ctk.CTkFrame):
         self.query.pack(side="right", padx=8)
         self.query.bind("<Return>", lambda _event: self.load(0, self.query.get()))
         Button(toolbar, text="חיפוש", width=70, command=lambda: self.load(0, self.query.get())).pack(side="right")
-        self.rows = ctk.CTkScrollableFrame(self, fg_color="#182435")
+        self.rows = ctk.CTkScrollableFrame(self, fg_color=ADMIN_PANEL)
         self.rows.pack(fill="both", expand=True, padx=16)
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.pack(fill="x", padx=16, pady=8)
@@ -48,7 +50,8 @@ class AdminUsersScreen(ctk.CTkFrame):
             self.request("admin_accounts", {"offset": offset, "search": self.search, "role": self.role})
 
     def modal(self, title, geometry):
-        self.dialog = ctk.CTkToplevel(self)
+        self.dialog = ctk.CTkToplevel(self, fg_color=ADMIN_BACKGROUND)
+        draw_admin_background(self.dialog)
         self.dialog.title(title)
         self.dialog.geometry(geometry)
         self.dialog.transient(self.winfo_toplevel())
@@ -122,7 +125,7 @@ class AdminUsersScreen(ctk.CTkFrame):
         if not response["accounts"]:
             Label(self.rows, text="לא נמצאו משתמשים").pack(pady=20)
         for account in response["accounts"]:
-            row = ctk.CTkFrame(self.rows, fg_color="#101626")
+            row = ctk.CTkFrame(self.rows, fg_color=ADMIN_SURFACE)
             row.pack(fill="x", pady=4, padx=4)
             role = "מנהל מערכת" if account["role"] == "admin" else account["team_name"] or "ללא קבוצה"
             Label(row, text=f"{account['username']} · {role}").pack(side="right", padx=10, pady=8)
@@ -161,9 +164,9 @@ class AdminUsersScreen(ctk.CTkFrame):
         editor.pack(expand=True, fill="both", padx=12)
         editor.grid_columnconfigure((0, 1), weight=1, uniform="editor")
         editor.grid_rowconfigure(0, weight=1)
-        selected = ctk.CTkScrollableFrame(editor, label_text="הרכב וקפטן")
+        selected = ctk.CTkScrollableFrame(editor, label_text="הרכב וקפטן", fg_color=ADMIN_PANEL)
         selected.grid(row=0, column=0, sticky="nsew", padx=3)
-        available = ctk.CTkScrollableFrame(editor, label_text="שחקנים פנויים")
+        available = ctk.CTkScrollableFrame(editor, label_text="שחקנים פנויים", fg_color=ADMIN_PANEL)
         available.grid(row=0, column=1, sticky="nsew", padx=3)
         self.form_status = Label(dialog, text="", text_color="#FFB0A8", wraplength=660)
         self.form_status.pack(pady=4)
