@@ -1,6 +1,8 @@
 """Synchronize GOAL API league fixtures and control transfer windows."""
 
+import json
 from datetime import datetime
+from pathlib import Path
 from time import time
 
 
@@ -11,6 +13,21 @@ def utc_timestamp(value):
     if timestamp.utcoffset() is None:
         raise ValueError("Fixture timestamp has no UTC offset.")
     return timestamp.timestamp()
+
+
+def apply_confirmed_postponements(fixtures):
+    notice = json.loads(Path(__file__).with_name("confirmed_postponements.json").read_text(encoding="utf-8"))
+    normalized = []
+    for row in fixtures:
+        original = notice["original_kickoffs"].get(row.get("id"))
+        if (original and row.get("leagueYear") == notice["season"]
+                and str(row.get("matchRound")) == str(notice["round"])):
+            status, kickoff = row.get("matchStatus"), row.get("kickoffUtc")
+            if status == "POSTPONED" or (status == "SCHEDULED" and
+                                         (not kickoff or utc_timestamp(kickoff) == utc_timestamp(original))):
+                row = {**row, "matchStatus": "POSTPONED", "kickoffUtc": None}
+        normalized.append(row)
+    return normalized
 
 
 def round_windows(fixtures, season, now):
@@ -40,6 +57,9 @@ def round_windows(fixtures, season, now):
             status = match.get("matchStatus")
             if not isinstance(status, str) or not status:
                 raise ValueError("Fixture status is missing.")
+            if status == "POSTPONED":
+                complete = False
+                continue
             if match.get("kickoffUtc"):
                 kickoffs.append(utc_timestamp(match["kickoffUtc"]))
             elif status != "POSTPONED":
@@ -51,7 +71,7 @@ def round_windows(fixtures, season, now):
             else:
                 complete = False
         if not kickoffs:
-            raise ValueError("No kickoff available for the round.")
+            continue
         reported_finish = None
         if complete and len(final_observations) == len(matches):
             reported_finish = max(max(kickoffs), max(final_observations))
@@ -94,6 +114,7 @@ class RoundSchedule:
         else:
             raise ValueError("Season fixture pagination limit reached.")
         now = time()
+        fixtures = apply_confirmed_postponements(fixtures)
         windows = round_windows(fixtures, self.season, now)
         schedule = [
             (row["id"], self.season, int(row["matchRound"]),

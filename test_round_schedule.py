@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from database import Database
-from round_schedule import round_windows
+from round_schedule import apply_confirmed_postponements, round_windows
 
 
 class TransferWindowTests(unittest.TestCase):
@@ -78,3 +78,26 @@ class TransferWindowTests(unittest.TestCase):
         self.assertEqual(windows[-1], (26, deadline, False, None))
         with self.assertRaisesRegex(ValueError, "seven fixtures"):
             round_windows(fixtures[:-1], self.season, now)
+
+    def test_full_postponement_reopens_transfers_and_locks_the_new_lineup(self):
+        self.sync(999, 1000)
+        self.assertIsNone(self.save(999, self.first, "p0"))
+        self.db.advance_transfer_windows(1000)
+        self.assertIsNotNone(self.save(1000, self.changed, "p1"))
+        postponed = [(f"match-{i}", self.season, 15, None, "Home", "Away", "POSTPONED") for i in range(7)]
+        self.db.update_transfer_windows(self.season, [], 1100, fixtures=postponed)
+        self.assertIsNone(self.db.round_score(self.user_id, self.season, 15))
+        self.assertIsNone(self.save(1101, self.changed, "p1"))
+        self.assertTrue(all(match["status"] == "POSTPONED"
+                            for match in self.db.round_results(self.user_id, self.season, 15)["matches"]))
+        self.sync(1200, 2000)
+        self.db.advance_transfer_windows(2000)
+        self.assertEqual(self.db.round_score(self.user_id, self.season, 15)["captain_id"], "p1")
+
+    def test_confirmed_postponement_ignores_only_the_original_kickoff(self):
+        scheduled = {"id": "cmu75jw2v4drdkm08t4akq5xn", "leagueYear": self.season, "matchRound": 17,
+                     "matchStatus": "SCHEDULED", "kickoffUtc": "2027-01-02T13:00:00.000Z"}
+        updated = {**scheduled, "kickoffUtc": "2027-01-12T13:00:00.000Z"}
+        first, second = apply_confirmed_postponements([scheduled, updated])
+        self.assertEqual((first["matchStatus"], first["kickoffUtc"]), ("POSTPONED", None))
+        self.assertEqual(second, updated)

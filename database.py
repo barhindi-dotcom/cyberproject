@@ -1927,6 +1927,22 @@ class Database:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
+            if fixtures is not None:
+                statuses = defaultdict(list)
+                for row in fixtures:
+                    statuses[row[2]].append(row[6])
+                for number, states in statuses.items():
+                    if len(states) != 7 or any(state != "POSTPONED" for state in states):
+                        continue
+                    # Keep the original snapshot if the round already had any play.
+                    played = connection.execute("""
+                        SELECT 1 FROM scheduled_fixtures WHERE season=? AND round_number=?
+                        AND status NOT IN ('SCHEDULED','POSTPONED','CANCELLED','CANCELED')
+                        UNION ALL SELECT 1 FROM scored_fixtures WHERE season=? AND round_number=?
+                    """, (season, number, season, number)).fetchone()
+                    if not played:
+                        for table in ("transfer_windows", "round_teams", "scoring_rounds"):
+                            connection.execute(f"DELETE FROM {table} WHERE season=? AND round_number=?", (season, number))
             self._lock_due_rounds(connection, now)
             for number, deadline, complete, reported_finish in rounds:
                 existing = connection.execute("""
