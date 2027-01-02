@@ -47,6 +47,8 @@ class Client:
             response = self._exchange(payload, timeout=15)
         elif action == "real_league_table":
             response = self._exchange(payload, timeout=25)
+        elif action == "admin_api_check":
+            response = self._exchange(payload, timeout=25)
         elif action == "scout_chat":
             response = self._exchange(payload, timeout=38)
         else:

@@ -27,7 +27,8 @@ from recommendation_rating import calculate_ratings, match_form, opponent_breakd
 from round_schedule import RoundSchedule
 from round_admin import import_cached_fixture, import_fixture, review_fixture, verified_fixture_scores
 from security_log import SecurityLog
-from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics
+from sports_api_pro import SportsAPIPro, SportsAPIProError, match_player_statistics, scoring_priority
+from api_monitor import observe_provider
 from sports_fixture_fallback import SportsFixtureFallback, TEAM_IDS, TEAM_NAMES
 from statistics_sync import StatisticsSync
 from discipline_sync import DisciplineSync
@@ -54,6 +55,9 @@ class Server:
         self.security_log = SecurityLog(log_path)
         catalog = json.loads(Path(__file__).with_name("players.json").read_text(encoding="utf-8"))
         self.season = catalog["season"]
+        self.gemini.observer = self._provider_observer("gemini")
+        self.sports_api.observer = self._provider_observer("sports")
+        self.sports_api.request_reserve = lambda now: self.database.sports_request_reserve(self.season, now)
         basic = json.loads(Path(__file__).with_name("historical_basic_profiles.json").read_text(encoding="utf-8"))
         self.historical_basic_profiles = basic["players"] if basic["season"] == self.season else {}
         self.goalkeeper_corrections = json.loads(Path(__file__).with_name('historical_goalkeeper_corrections.json').read_text(encoding='utf-8'))
@@ -432,6 +436,8 @@ class Server:
         return {"ok": True}
 
     def _admin_request(self, action, message, user_id, source_ip):
+        if action.startswith("admin_api_"):
+            return self._admin_api_request(action, message)
         if action.startswith("admin_game_"):
             return self._admin_game_request(action, message)
         if action in ("create_admin", "admin_create_user"):
@@ -481,6 +487,40 @@ class Server:
             with self._sessions_lock:
                 self.sessions = {key: session for key, session in self.sessions.items() if session[0] != removed_id}
         return {"ok": True, "target": target}
+
+    def _provider_observer(self, provider):
+        return lambda operation, state, code, quota: self.database.record_api_result(provider, operation, state, code, quota)
+
+    def _football_api(self, operation="request"):
+        observer = self._provider_observer("goal")
+        try:
+            api = FootballAPI()
+        except FootballAPIError:
+            with observe_provider(observer, operation, FootballAPIError):
+                raise
+        api.observer = observer
+        return api
+
+    def _admin_api_request(self, action, message):
+        if action == "admin_api_settings":
+            self.database.save_api_settings({key: value for key, value in message.items() if key not in ("action", "token")})
+        elif action == "admin_api_check":
+            provider = message["provider"]
+            try:
+                if provider == "goal":
+                    self._football_api("check").check_connection(self.round_schedule.league_id)
+                elif provider == "sports":
+                    self.sports_api.check_connection()
+                elif provider == "gemini":
+                    self.gemini.check_connection()
+                else:
+                    raise ValueError("ספק API לא מוכר.")
+            except (FootballAPIError, SportsAPIProError, GeminiError):
+                # The connection check already recorded a sanitized outcome.
+                pass
+        elif action != "admin_api_overview":
+            raise ValueError("Unknown API management request.")
+        return {"ok": True, **self.database.api_overview(self.season)}
 
     def _catalog_updates(self):
         dynamic = self.database.catalog_players(self.season)
@@ -792,7 +832,7 @@ class Server:
 
     def _refresh_league_standings(self):
         sources = (
-            ("GOAL API", lambda: goal_rows(FootballAPI().league_standings(self.round_schedule.league_id, self.season))),
+            ("GOAL API", lambda: goal_rows(self._football_api().league_standings(self.round_schedule.league_id, self.season))),
             ("SportsAPIPro", lambda: sports_rows(self.sports_api.league_standings())),
         )
         valid, read_at = {}, {}
@@ -845,7 +885,7 @@ class Server:
                 self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                 if monotonic() >= next_refresh:
                     next_refresh = monotonic() + 600
-                    self.round_schedule.refresh(FootballAPI())
+                    self.round_schedule.refresh(self._football_api())
                     self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                     print("Transfer schedule synchronized.", flush=True)
             except (FootballAPIError, ValueError, sqlite3.Error):
@@ -870,12 +910,16 @@ class Server:
                             league_id = self.round_schedule.league_id
                             if not import_cached_fixture(self.database, fixture_id, league_id):
                                 if api is None:
-                                    api = FootballAPI()
+                                    api = self._football_api()
                                     # Unmapped players can contribute to match events. Only verified
                                     # player IDs are returned for fantasy scoring.
                                     fallback = SportsFixtureFallback(self.sports_api, self.database, api, league_id,
                                                                      profile_only=True)
-                                import_fixture(self.database, api, fixture_id, league_id, fallback)
+                                priority = scoring_priority.set(True)
+                                try:
+                                    import_fixture(self.database, api, fixture_id, league_id, fallback)
+                                finally:
+                                    scoring_priority.reset(priority)
                             retry_at.pop(fixture_id, None)
                             self.database.update_player_prices(self.season, self.fantasy_team.catalog)
                             print("Finished fixture scoring imported.", flush=True)
@@ -887,7 +931,7 @@ class Server:
                 if chart_fixture is not None:
                     try:
                         if chart_fallback is None:
-                            chart_fallback = SportsFixtureFallback(self.sports_api, self.database, FootballAPI(),
+                            chart_fallback = SportsFixtureFallback(self.sports_api, self.database, self._football_api(),
                                                                    self.round_schedule.league_id, profile_only=True)
                         details, points = verified_fixture_scores(chart_fallback.goal_api, chart_fixture, chart_fallback)
                         if details.get("id") != chart_fixture or details.get("leagueYear") != self.season or details.get("leagueId") != self.round_schedule.league_id or not points:
@@ -904,11 +948,15 @@ class Server:
                     if review:
                         fixture, scope, players = review
                         try:
-                            api = FootballAPI()
+                            api = self._football_api()
                             fallback = SportsFixtureFallback(self.sports_api, self.database, api, self.round_schedule.league_id,
                                                             profile_only=bool(players) and scope == 'profile')
-                            review_fixture(self.database, api, fixture, self.round_schedule.league_id, self.season, scope,
-                                           fallback, pending_players=players)
+                            priority = scoring_priority.set(scope == "league")
+                            try:
+                                review_fixture(self.database, api, fixture, self.round_schedule.league_id, self.season, scope,
+                                               fallback, pending_players=players)
+                            finally:
+                                scoring_priority.reset(priority)
                             review_retry.pop(fixture, None)
                         except (FootballAPIError, SportsAPIProError, ValueError, KeyError, TypeError):
                             review_retry[fixture] = monotonic() + 3600
@@ -940,7 +988,7 @@ class Server:
                         duplicate = recheck.get("duplicate_removed", {}).get("alias_id")
                         if duplicate:
                             roster_aliases.add(duplicate)
-                        catalog_sync = CatalogSync(self.database, FootballAPI(), self._catalog_data,
+                        catalog_sync = CatalogSync(self.database, self._football_api(), self._catalog_data,
                                                    self.sports_api.SEASON_ID, mapping["players"], audited,
                                                    recheck.get("removed_players", []), roster_aliases)
                     catalog_sync.step()
@@ -953,7 +1001,7 @@ class Server:
                 if ready is not None:
                     try:
                         if discipline is None:
-                            discipline = DisciplineSync(self.database, FootballAPI(), self.sports_api,
+                            discipline = DisciplineSync(self.database, self._football_api(), self.sports_api,
                                                         self.season, self.round_schedule.league_id)
                         discipline.refresh(ready)
                         discipline_retry.pop(ready, None)

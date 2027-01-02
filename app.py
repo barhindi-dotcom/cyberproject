@@ -13,6 +13,7 @@ from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton, rtl_text
 
 from admin_users_screen import AdminUsersScreen
 from admin_game_screen import AdminGameScreen
+from admin_api_screen import AdminApiScreen
 from admin_theme import ADMIN_BACKGROUND, ADMIN_PANEL, draw_admin_background
 from client import Client
 from home_screen import HomeScreen
@@ -45,6 +46,7 @@ class App(ctk.CTk):
         self.admin = None
         self.admin_users = None
         self.admin_game = None
+        self.admin_api = None
         self.squad = None
         self.leagues = None
         self.results = None
@@ -393,7 +395,7 @@ class App(ctk.CTk):
 
         def show_home():
             if not self._busy:
-                for panel in (self.admin_users, self.admin_game):
+                for panel in (self.admin_users, self.admin_game, self.admin_api):
                     if panel is not None:
                         panel.pack_forget()
                 dashboard.pack(fill="both", expand=True, padx=14, pady=(0, 14))
@@ -404,6 +406,8 @@ class App(ctk.CTk):
             dashboard.pack_forget()
             if self.admin_game is not None:
                 self.admin_game.pack_forget()
+            if self.admin_api is not None:
+                self.admin_api.pack_forget()
             if self.admin_users is not None:
                 self.admin_users.destroy()
             back = show_home if role == "user" else show_accounts
@@ -422,8 +426,22 @@ class App(ctk.CTk):
             dashboard.pack_forget()
             if self.admin_users is not None:
                 self.admin_users.pack_forget()
+            if self.admin_api is not None:
+                self.admin_api.pack_forget()
             self.admin_game.pack(fill="both", expand=True)
             self.admin_game.select(self.admin_game.TABS[0])
+
+        def show_api():
+            if self._busy:
+                return
+            if self.admin_api is None:
+                self.admin_api = AdminApiScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
+            dashboard.pack_forget()
+            for panel in (self.admin_users, self.admin_game):
+                if panel is not None:
+                    panel.pack_forget()
+            self.admin_api.pack(fill="both", expand=True)
+            self.admin_api.load()
 
         Label(dashboard, text="FANTASY XI  ·  ADMIN", text_color="#9BBEB0",
               fg_color="#10221C", font=("Segoe UI", 15, "bold")).place(relx=.5, rely=.10, anchor="center")
@@ -432,7 +450,7 @@ class App(ctk.CTk):
         ctk.CTkFrame(dashboard, fg_color="#48DEAE", height=4, width=56).place(relx=.5, rely=.28, anchor="center")
         for label, icon, x, y, width, command in (
             ("ניהול משתמשים", "♙", .82, .48, .28, show_accounts),
-            ("API", "⌘", .50, .48, .28, None),
+            ("API", "⌘", .50, .48, .28, show_api),
             ("מערכת הלוגים", "▤", .18, .48, .28, None),
             ("ניהול המשחק", "⚽", .70, .78, .36, show_game),
             ("סטטיסטיקות", "▥", .30, .78, .36, None),
@@ -639,6 +657,7 @@ class App(ctk.CTk):
             self.admin = None
             self.admin_users = None
             self.admin_game = None
+            self.admin_api = None
         for widget in (self.scout, self.scout_button):
             if widget is not None:
                 widget.destroy()
@@ -762,6 +781,8 @@ class App(ctk.CTk):
                     self._ask_team_name()
         elif kind.startswith("admin_game_") and self.admin_game is not None:
             self.admin_game.receive(kind, response)
+        elif kind.startswith("admin_api_") and self.admin_api is not None:
+            self.admin_api.receive(kind, response)
         elif (kind == "create_admin" or kind.startswith("admin_")) and self.admin_users is not None:
             self.admin_users.receive(kind, response)
         elif kind == "set_team_name":

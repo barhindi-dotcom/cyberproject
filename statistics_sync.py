@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from time import time
 
-from sports_api_pro import SportsAPIProError, SportsAPIProRateLimit, match_player_statistics
+from sports_api_pro import SportsAPIProError, SportsAPIProRateLimit, SportsAPIProReserved, match_player_statistics
 
 
 class StatisticsSync:
@@ -12,7 +12,6 @@ class StatisticsSync:
     PLAYER_INTERVAL = 7 * 86400
     MATCH_INTERVAL = 30 * 86400
     DAILY_LIMIT = 100
-    MATCH_DAY_RESERVE = 25
 
     def __init__(self, database, api, season, mapping_path=None):
         self.database = database
@@ -35,9 +34,7 @@ class StatisticsSync:
         now = time() if now is None else now
         self.player_ids.update(row["sports_id"] for row in self.database.catalog_players(self.season) if row["sports_id"] is not None)
         self.database.signal_finished_statistics_matches(self.season_id, self.season, now)
-        daily_limit = self.DAILY_LIMIT
-        if self.database.has_fixture_on_quota_day(self.season, now):
-            daily_limit -= self.MATCH_DAY_RESERVE
+        daily_limit = self.DAILY_LIMIT - self.database.sports_request_reserve(self.season, now)
         job = self.database.claim_statistics_job(self.season_id, now, daily_limit)
         if job is None:
             return None
@@ -75,6 +72,9 @@ class StatisticsSync:
             self.database.pause_statistics_requests(retry_at)
             self.database.reschedule_statistics_job(self.season_id, kind, target, retry_at)
             return "rate_limited"
+        except SportsAPIProReserved:
+            self.database.reschedule_statistics_job(self.season_id, kind, target, now + 60)
+            return "reserved"
         except SportsAPIProError as error:
             retry_at = now + (self.PLAYER_INTERVAL if error.status_code == 404 and kind == "player" else 3600)
             if error.status_code in (401, 403):

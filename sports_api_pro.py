@@ -2,10 +2,18 @@
 
 import json
 import os
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from threading import Lock
+from time import time
+
+from api_monitor import observe_provider
+
+
+scoring_priority = ContextVar("sports_scoring_priority", default=False)
 
 
 class SportsAPIProError(Exception):
@@ -20,6 +28,10 @@ class SportsAPIProRateLimit(SportsAPIProError):
     def __init__(self, retry_at=None):
         super().__init__("SportsAPIPro request limit reached.", 429)
         self.retry_at = retry_at
+
+
+class SportsAPIProReserved(SportsAPIProError):
+    """Background work paused to keep requests available for scoring."""
 
 
 def match_player_statistics(lineup):
@@ -87,6 +99,10 @@ class SportsAPIPro:
     def __init__(self, timeout=10):
         self._timeout = timeout
         self._opener = build_opener(_NoRedirect())
+        self.observer = None
+        self.request_reserve = None
+        self._request_lock = Lock()
+        self._quota = None
 
     @classmethod
     def _api_key(cls):
@@ -107,7 +123,61 @@ class SportsAPIPro:
             raise ValueError("Invalid SportsAPIPro ID.")
         return value
 
+    @staticmethod
+    def _quota_values(remaining, limit, reset):
+        try:
+            if type(remaining) not in (int, str) or type(limit) not in (int, str):
+                return None
+            remaining, limit = int(remaining), int(limit)
+            if not 0 <= remaining <= limit or limit <= 0:
+                return None
+            timestamp = datetime.fromisoformat(reset.replace("Z", "+00:00"))
+            if timestamp.utcoffset() is None:
+                return None
+            return remaining, limit, timestamp.timestamp()
+        except (ValueError, TypeError, AttributeError, OverflowError, OSError):
+            return None
+
     def _get(self, path):
+        with self._request_lock:
+            now = time()
+            if self._quota and self._quota[2] <= now:
+                self._quota = None
+            if self.request_reserve is not None and path != "/status" and not scoring_priority.get():
+                reserve = self.request_reserve(now)
+                if reserve and self._quota is None:
+                    self._request("/status", "quota")
+                if reserve and (self._quota is None or self._quota[0] <= reserve):
+                    raise SportsAPIProReserved("SportsAPIPro requests are reserved for scoring.")
+            if path != "/status" and self._quota:
+                remaining, limit, reset = self._quota
+                self._quota = (max(0, remaining - 1), limit, reset)
+            return self._request(path, "check" if path == "/status" else "request")
+
+    def check_connection(self):
+        self._get("/status")
+
+    def _request(self, path, operation):
+        with observe_provider(self.observer, operation, SportsAPIProError) as result:
+            payload = self._read(path, result)
+            if path == "/status":
+                usage = payload.get("usage")
+                if not isinstance(usage, dict):
+                    raise SportsAPIProError("SportsAPIPro did not return its usage.")
+                result["quota"] = self._quota_values(usage.get("remaining"), usage.get("daily_limit"), usage.get("reset_at"))
+                if result["quota"] is None:
+                    raise SportsAPIProError("SportsAPIPro returned invalid quota fields.")
+                self._quota = result["quota"]
+            return payload
+
+    def _observe_headers(self, headers, result):
+        if headers is not None:
+            quota = self._quota_values(headers.get("x-ratelimit-remaining"), headers.get("x-ratelimit-limit"),
+                                       headers.get("x-ratelimit-reset"))
+            if quota is not None:
+                result["quota"] = self._quota = quota
+
+    def _read(self, path, result):
         request = Request(self.BASE_URL + path, headers={
             "x-api-key": self._api_key(),
             "User-Agent": "FantasyXI/1.0",
@@ -115,8 +185,10 @@ class SportsAPIPro:
         })
         try:
             with self._opener.open(request, timeout=self._timeout) as response:
+                self._observe_headers(getattr(response, "headers", None), result)
                 payload = json.load(response)
         except HTTPError as error:
+            self._observe_headers(error.headers, result)
             if error.code == 429:
                 retry_at = None
                 reset = error.headers.get("x-ratelimit-reset") if error.headers else None

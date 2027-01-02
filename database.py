@@ -20,6 +20,13 @@ from scout_chat import ACCOUNT_DAILY_LIMIT_MESSAGE, SHARED_DAILY_LIMIT_MESSAGE
 
 PRIVATE_LEAGUE_LIMIT = 10
 LEAGUE_COOLDOWN = 86400
+GEMINI_SHARED_CHAT_LIMIT = 440
+API_SETTINGS = {
+    "gemini_daily": (20, 0, GEMINI_SHARED_CHAT_LIMIT),
+    "gemini_interval": (15, 0, 86400),
+    "sports_match_reserve": (25, 0, 100),
+    "sports_no_match_reserve": (0, 0, 100),
+}
 
 
 def hash_password(password_bytes, salt):
@@ -255,6 +262,21 @@ class Database:
                     requests INTEGER NOT NULL,
                     next_request_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS provider_settings (
+                    name TEXT PRIMARY KEY, value INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS api_provider_status (
+                    provider TEXT PRIMARY KEY, state TEXT NOT NULL, observed_at REAL NOT NULL,
+                    checked_at REAL, remaining INTEGER, daily_limit INTEGER, reset_at REAL, quota_at REAL
+                );
+                CREATE TABLE IF NOT EXISTS api_provider_errors (
+                    id INTEGER PRIMARY KEY, provider TEXT NOT NULL, operation TEXT NOT NULL,
+                    occurred_at REAL NOT NULL, status_code INTEGER
+                );
+                CREATE TABLE IF NOT EXISTS scout_chat_daily_usage (
+                    day TEXT NOT NULL, user_id INTEGER NOT NULL, attempts INTEGER NOT NULL,
+                    last_attempt_at REAL NOT NULL, PRIMARY KEY (day, user_id)
+                );
                 CREATE TABLE IF NOT EXISTS sports_statistics_schedule_marker (
                     season_id INTEGER PRIMARY KEY,
                     finished_count INTEGER NOT NULL
@@ -393,6 +415,76 @@ class Database:
                   AND status NOT IN ('POSTPONED', 'CANCELLED', 'CANCELED')
                 LIMIT 1
             """, (season, day_start, day_start + 86400)).fetchone() is not None
+
+    @staticmethod
+    def _api_settings(connection):
+        settings = {key: limits[0] for key, limits in API_SETTINGS.items()}
+        settings.update(connection.execute("SELECT name, value FROM provider_settings"))
+        return settings
+
+    def api_settings(self):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return self._api_settings(connection)
+
+    def save_api_settings(self, settings):
+        if set(settings) != set(API_SETTINGS):
+            raise ValueError("הגדרות המכסה אינן שלמות.")
+        for key, (_, low, high) in API_SETTINGS.items():
+            value = settings[key]
+            if type(value) is not int or not low <= value <= high:
+                raise ValueError(f"ערך הגדרה לא תקין. הטווח המותר הוא {low} עד {high}.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.executemany("""
+                INSERT INTO provider_settings VALUES (?, ?)
+                ON CONFLICT(name) DO UPDATE SET value=excluded.value
+            """, settings.items())
+
+    def sports_request_reserve(self, season, now):
+        key = "sports_match_reserve" if self.has_fixture_on_quota_day(season, now) else "sports_no_match_reserve"
+        return self.api_settings()[key]
+
+    def record_api_result(self, provider, operation, state, status_code, quota=None):
+        now = time()
+        remaining, limit, reset = quota or (None, None, None)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""
+                INSERT INTO api_provider_status VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(provider) DO UPDATE SET state=excluded.state, observed_at=excluded.observed_at,
+                    checked_at=COALESCE(excluded.checked_at, api_provider_status.checked_at),
+                    remaining=COALESCE(excluded.remaining, api_provider_status.remaining),
+                    daily_limit=COALESCE(excluded.daily_limit, api_provider_status.daily_limit),
+                    reset_at=CASE WHEN excluded.quota_at IS NULL THEN api_provider_status.reset_at ELSE excluded.reset_at END,
+                    quota_at=COALESCE(excluded.quota_at, api_provider_status.quota_at)
+            """, (provider, state, now, now if operation == "check" else None,
+                  remaining, limit, reset, now if quota else None))
+            if state in ("limited", "failed"):
+                connection.execute("""
+                    INSERT INTO api_provider_errors (provider, operation, occurred_at, status_code) VALUES (?, ?, ?, ?)
+                """, (provider, operation, now, status_code))
+                connection.execute("""
+                    DELETE FROM api_provider_errors WHERE id IN (
+                        SELECT id FROM api_provider_errors ORDER BY id DESC LIMIT -1 OFFSET 200
+                    )
+                """)
+
+    def api_overview(self, season, now=None):
+        now = time() if now is None else now
+        day = datetime.fromtimestamp(now).date().isoformat()
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            states = {row["provider"]: dict(row) for row in connection.execute("SELECT * FROM api_provider_status")}
+            errors = [dict(row) for row in connection.execute("""
+                SELECT provider, operation, occurred_at, status_code FROM api_provider_errors ORDER BY id DESC LIMIT 40
+            """)]
+            usage = connection.execute(
+                "SELECT COALESCE(SUM(attempts), 0) FROM scout_chat_daily_usage WHERE day=?", (day,)
+            ).fetchone()[0]
+            settings = self._api_settings(connection)
+        return {"settings": settings, "providers": states, "errors": errors,
+                "gemini_local_remaining": max(0, GEMINI_SHARED_CHAT_LIMIT - usage),
+                "sports_active_reserve": settings["sports_match_reserve" if self.has_fixture_on_quota_day(season, now)
+                                                  else "sports_no_match_reserve"]}
 
     def claim_statistics_job(self, season_id, now, daily_limit=75):
         """Reserve a request and a job in one transaction, including across restarts."""
@@ -1842,21 +1934,19 @@ class Database:
         day = datetime.fromtimestamp(now).date().isoformat()
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
-            connection.execute("""CREATE TABLE IF NOT EXISTS scout_chat_daily_usage (
-                day TEXT NOT NULL, user_id INTEGER NOT NULL, attempts INTEGER NOT NULL,
-                last_attempt_at REAL NOT NULL, PRIMARY KEY (day, user_id))""")
+            settings = self._api_settings(connection)
             total = connection.execute(
                 "SELECT COALESCE(SUM(attempts), 0) FROM scout_chat_daily_usage WHERE day = ?", (day,)
             ).fetchone()[0]
-            if total >= 440:
+            if total >= GEMINI_SHARED_CHAT_LIMIT:
                 raise ValueError(SHARED_DAILY_LIMIT_MESSAGE)
             account = connection.execute(
                 "SELECT attempts, last_attempt_at FROM scout_chat_daily_usage WHERE day = ? AND user_id = ?",
                 (day, user_id),
             ).fetchone()
-            if account and account[0] >= 20:
+            if (account[0] if account else 0) >= settings["gemini_daily"]:
                 raise ValueError(ACCOUNT_DAILY_LIMIT_MESSAGE)
-            if account and account[1] > now - 15:
+            if account and account[1] > now - settings["gemini_interval"]:
                 return False
             connection.execute("""
                 INSERT INTO scout_chat_daily_usage VALUES (?, ?, 1, ?)

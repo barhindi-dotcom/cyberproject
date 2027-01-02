@@ -9,12 +9,17 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from api_monitor import observe_provider
 from match_minutes import MatchMinutesError, minutes_bonus, reconstruct_minutes
 from match_scoring import MatchScoringError, score_match
 
 
 class FootballAPIError(Exception):
     """A provider failure that can be reported without revealing request details."""
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -25,12 +30,13 @@ class _NoRedirect(HTTPRedirectHandler):
 class FootballAPI:
     BASE_URL = "https://api.goal-api.com/v1"
 
-    def __init__(self, timeout=10):
+    def __init__(self, timeout=10, observer=None):
         self._key = os.environ.get("GOAL_API_KEY", "").strip()
         if not self._key:
             raise FootballAPIError("GOAL_API_KEY is missing from the server environment.")
         self._timeout = timeout
         self._opener = build_opener(_NoRedirect())
+        self.observer = observer
 
     @staticmethod
     def _id(value):
@@ -38,7 +44,14 @@ class FootballAPI:
             raise ValueError("Invalid GOAL API ID.")
         return str(value)
 
-    def _get(self, path, params=None):
+    def _get(self, path, params=None, *, operation="request"):
+        with observe_provider(self.observer, operation, FootballAPIError):
+            return self._read(path, params)
+
+    def check_connection(self, league_id):
+        self._get(f"/leagues/{self._id(league_id)}/teams", operation="check")
+
+    def _read(self, path, params):
         url = self.BASE_URL + path
         if params:
             url += "?" + urlencode(params)
@@ -52,8 +65,8 @@ class FootballAPI:
         except HTTPError as error:
             error.close()
             if error.code == 429:
-                raise FootballAPIError("GOAL API request limit reached.") from None
-            raise FootballAPIError(f"GOAL API returned HTTP {error.code}.") from None
+                raise FootballAPIError("GOAL API request limit reached.", 429) from None
+            raise FootballAPIError(f"GOAL API returned HTTP {error.code}.", error.code) from None
         except (OSError, HTTPException) as error:
             if isinstance(error, TimeoutError) or (
                 isinstance(error, URLError) and isinstance(error.reason, TimeoutError)
