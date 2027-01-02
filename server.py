@@ -66,7 +66,8 @@ class Server:
                     self.chart_evidence[key] = {fixture: self.database.scoring.apply(connection, fixture, scores)
                                                 for fixture, scores in self.chart_evidence[key].items()}
         self.database.clear_official_score_verifications(self.chart_evidence.get("official_scores", {}))
-        self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season))
+        self.fantasy_team = FantasyTeam(dynamic_players=lambda: self.database.catalog_players(self.season),
+                                      position_overrides=lambda: self.database.player_position_overrides(self.season))
         if catalog.get("initial_price_model"):
             self.database.rebase_opening_prices(self.fantasy_team.catalog, STARTING_PRICES, catalog["initial_price_model"])
         self._catalog_data = catalog
@@ -431,6 +432,8 @@ class Server:
         return {"ok": True}
 
     def _admin_request(self, action, message, user_id, source_ip):
+        if action.startswith("admin_game_"):
+            return self._admin_game_request(action, message)
         if action in ("create_admin", "admin_create_user"):
             return self._register_account(message, source_ip, admin_id=user_id,
                                           role="admin" if action == "create_admin" else "user")
@@ -445,12 +448,12 @@ class Server:
             if saved is not None:
                 raise ValueError("כבר יש למשתמש הרכב שמור.")
             return {"ok": True, **self.database.market_state(account, self.fantasy_team.catalog),
-                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+                    "catalog_next_offset": 0 if self._catalog_updates() else None}
         if action == "admin_create_team":
             username = self._username(message["username"])
             self.fantasy_team.validate(message["player_ids"], message["captain_id"], check_budget=False)
             self.database.admin_create_team(username, message["name"], message["player_ids"],
-                                            message["captain_id"], self.fantasy_team.catalog)
+                                            message["captain_id"], self.fantasy_team.catalog, season=self.season)
             return {"ok": True}
         session_token = message["token"]
         if action == "admin_prepare_delete":
@@ -475,6 +478,49 @@ class Server:
             with self._sessions_lock:
                 self.sessions = {key: session for key, session in self.sessions.items() if session[0] != removed_id}
         return {"ok": True, "target": target}
+
+    def _catalog_updates(self):
+        dynamic = self.database.catalog_players(self.season)
+        if not hasattr(self, "_catalog_data"):
+            return dynamic
+        positions = self.database.player_position_overrides(self.season)
+        rows = {row["player_id"]: row for row in dynamic}
+        for row in self._catalog_data["players"]:
+            if row["player_id"] in positions:
+                rows[row["player_id"]] = row
+        return [{**row, "position": positions.get(player, row["position"])} for player, row in sorted(rows.items())]
+
+    def _admin_game_request(self, action, message):
+        if action == "admin_game_players":
+            search, offset = message["search"].strip().casefold(), message["offset"]
+            if len(search) > 80 or not 0 <= offset <= 1_000_000:
+                raise ValueError("פרטי החיפוש אינם תקינים.")
+            catalog = self.fantasy_team.catalog
+            market = self.database.market_state(None, catalog)
+            metadata = {row["player_id"]: row for row in
+                        (*self.database.catalog_players(self.season), *self._catalog_data["players"])}
+            rows = []
+            for player_id, (base, _, position) in catalog.items():
+                player = metadata[player_id]
+                if search in " ".join(player.get(key) or "" for key in ("name", "name_he", "club", "club_he")).casefold():
+                    rows.append({"id": player_id, "name": player.get("name_he") or player["name"],
+                                 "club": player.get("club_he") or player["club"], "position": position,
+                                 "price_units": market["price_units"].get(player_id, round(base * 10))})
+            rows.sort(key=lambda row: (row["name"], row["id"]))
+            return {"ok": True, "players": rows[offset:offset + 20],
+                    "next_offset": offset + 20 if len(rows) > offset + 20 else None}
+        if action == "admin_game_update_player":
+            self.database.admin_update_player(self.season, message["player_id"], message["price_units"],
+                                              message["position"], self.fantasy_team.catalog)
+            return {"ok": True}
+        if action == "admin_game_rounds":
+            return {"ok": True, "rounds": self.database.admin_transfer_rounds(self.season)}
+        if action == "admin_game_window":
+            self.database.admin_set_transfer_window(self.season, message["round"], message["mode"])
+            return {"ok": True, "rounds": self.database.admin_transfer_rounds(self.season)}
+        if action == "admin_game_broadcast":
+            return {"ok": True, "recipients": self.database.admin_broadcast(message["message"])}
+        raise ValueError("Unknown management request.")
 
     def _authenticate(self, action, message, source_ip=None):
         if action == "register":
@@ -599,10 +645,10 @@ class Server:
         if action == "load_team":
             return {"ok": True, **self.database.market_state(user_id, self.fantasy_team.catalog, include_team=True),
                     "round_player_points": self.database.round_player_points(self.season),
-                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+                    "catalog_next_offset": 0 if self._catalog_updates() else None}
         if action == "market_prices":
             return {"ok": True, **self.database.market_state(None, self.fantasy_team.catalog),
-                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+                    "catalog_next_offset": 0 if self._catalog_updates() else None}
         if action == "market_statistics":
             offset = message.get("offset", 0)
             if not 0 <= offset <= 1_000_000:
@@ -626,7 +672,7 @@ class Server:
             offset = message.get("offset", 0)
             if not 0 <= offset <= 1_000_000:
                 raise ValueError("Invalid page offset.")
-            rows = self.database.catalog_players(self.season)
+            rows = self._catalog_updates()
             public = [{key: value for key, value in row.items() if key != "sports_id"} for row in rows[offset:offset+30]]
             return {"ok": True, "players": public, "next_offset": offset + 30 if offset + 30 < len(rows) else None}
         if action == "home_overview":
@@ -643,12 +689,12 @@ class Server:
                     "name": table["name"], "rank": table["viewer"]["rank"],
                     "points": table["viewer"]["points"],
                 })
-            return {"ok": True, "overview": overview, "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+            return {"ok": True, "overview": overview, "catalog_next_offset": 0 if self._catalog_updates() else None}
         if action == "real_league_table":
             return self.real_league_table()
         if action == "round_results":
             return {"ok": True, "results": self.database.round_results(user_id, self.season, message.get("round")),
-                    "catalog_next_offset": 0 if self.database.catalog_players(self.season) else None}
+                    "catalog_next_offset": 0 if self._catalog_updates() else None}
         if action == "round_score":
             score = self.database.round_score(user_id, message.get("season"), message.get("round"))
             return {"ok": True, "score": score}
@@ -656,6 +702,7 @@ class Server:
             player = message["player_id"]
             profile = self.player_profile(player)
             profile["round_points"] = self.database.round_player_points(self.season, player)
+            profile["position"] = self.fantasy_team.catalog[player][2]
             profile["recommendation"] = self._public_recommendation(
                 player, self.database.ai_recommendations(self.season), details=True)
             return {"ok": True, "profile": profile}
@@ -666,7 +713,7 @@ class Server:
         captain_id = message.get("captain_id")
         total = self.fantasy_team.validate(player_ids, captain_id, check_budget=False)
         if action == "save_team":
-            error = self.database.save_team(user_id, player_ids, captain_id, enforce_window=True, catalog=self.fantasy_team.catalog)
+            error = self.database.save_team(user_id, player_ids, captain_id, enforce_window=True, catalog=self.fantasy_team.catalog, season=self.season)
             if error:
                 raise ValueError(error)
             market = self.database.market_state(user_id, self.fantasy_team.catalog)

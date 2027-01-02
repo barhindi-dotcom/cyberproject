@@ -57,6 +57,10 @@ class SeasonScoring:
         dynamic = {player: (json.loads(metadata)["position"], sports) for player, metadata, sports in connection.execute(
             "SELECT player_id, metadata, sports_id FROM season_catalog_players WHERE season=?", (self.season,)
         )}
+        positions_at_kickoff = dict(connection.execute("""
+            SELECT player_id, position FROM admin_player_positions
+            WHERE season=? AND effective_at<=? ORDER BY effective_at
+        """, (self.season, kickoff)))
         aliases = self.evidence.get("goal_roster_aliases", {}).get(fixture, {})
         overrides = self.evidence.get("sports_player_overrides", {}).get(fixture, {})
         result = {}
@@ -65,6 +69,7 @@ class SeasonScoring:
             if player != original and player in details:
                 continue
             position, sports = dynamic.get(player, (self.positions.get(player, event.get("position")), self.identities.get(player)))
+            position = positions_at_kickoff.get(player, position)
             sports = overrides.get(player, sports)
             extras = stats.get(sports, {})
             if match == self.correction["sports_match_id"] and self.correction["season_id"] == self.season_id:

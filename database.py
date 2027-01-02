@@ -127,6 +127,33 @@ class Database:
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     refreshed_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS transfer_window_overrides (
+                    season TEXT NOT NULL, round_number INTEGER NOT NULL,
+                    mode TEXT NOT NULL CHECK (mode IN ('open', 'closed')), changed_at REAL NOT NULL,
+                    PRIMARY KEY (season, round_number)
+                );
+                CREATE VIEW IF NOT EXISTS effective_transfer_windows AS
+                    SELECT w.* FROM transfer_windows w
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM transfer_window_overrides o
+                        WHERE o.season=w.season AND o.round_number=w.round_number
+                    )
+                    UNION ALL
+                    SELECT season, round_number, changed_at, NULL
+                    FROM transfer_window_overrides WHERE mode='closed';
+                CREATE TABLE IF NOT EXISTS admin_player_positions (
+                    season TEXT NOT NULL, player_id TEXT NOT NULL, effective_at REAL NOT NULL,
+                    position TEXT NOT NULL CHECK (position IN ('GK','DEF','MID','FWD')),
+                    PRIMARY KEY (season, player_id, effective_at)
+                );
+                CREATE TABLE IF NOT EXISTS player_broadcasts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS player_broadcast_recipients (
+                    broadcast_id INTEGER NOT NULL REFERENCES player_broadcasts(id) ON DELETE CASCADE,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    PRIMARY KEY (user_id, broadcast_id)
+                );
                 CREATE TABLE IF NOT EXISTS scheduled_fixtures (
                     fixture_id TEXT PRIMARY KEY,
                     season TEXT NOT NULL,
@@ -957,6 +984,108 @@ class Database:
             raise ValueError("Account not found.")
         return row[0]
 
+    @staticmethod
+    def _player_positions_at(connection, season, timestamp):
+        return dict(connection.execute("""
+            SELECT player_id, position FROM admin_player_positions
+            WHERE season=? AND effective_at<=? ORDER BY effective_at
+        """, (season, timestamp)))
+
+    def player_position_overrides(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return self._player_positions_at(connection, season, time())
+
+    def admin_update_player(self, season, player_id, price_units, position, catalog, *, now=None):
+        if player_id not in catalog or position not in FantasyTeam.POSITION_LIMITS:
+            raise ValueError("שחקן או עמדה אינם תקינים.")
+        if not 1 <= price_units <= FantasyTeam.MAX_PLAYER_PRICE_MILLIONS * 10:
+            raise ValueError("המחיר חייב להיות בין 0.1 ל־20 מיליון.")
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            positions = self._player_positions_at(connection, season, now)
+            current = positions.get(player_id, catalog[player_id][2])
+            if position != current:
+                positions[player_id] = position
+                updated = {key: (price, club, positions.get(key, previous))
+                           for key, (price, club, previous) in catalog.items()}
+                for lineup, captain in connection.execute("""
+                    SELECT player_ids, captain_id FROM user_teams
+                    WHERE EXISTS (SELECT 1 FROM json_each(player_ids) WHERE value=?)
+                """, (player_id,)):
+                    try:
+                        FantasyTeam.validate_lineup(updated, json.loads(lineup), captain, check_budget=False)
+                    except ValueError as error:
+                        raise ValueError("שינוי העמדה ייצור הרכב לא חוקי בקבוצה קיימת.") from error
+                connection.execute("INSERT INTO admin_player_positions VALUES (?, ?, ?, ?)",
+                                   (season, player_id, now, position))
+            connection.execute("""
+                INSERT INTO player_prices VALUES (?, ?, 0)
+                ON CONFLICT(player_id) DO UPDATE SET price_units=excluded.price_units
+            """, (player_id, price_units))
+            connection.execute("INSERT OR IGNORE INTO recommendation_player_queue VALUES (?, ?)", (season, player_id))
+
+    def admin_transfer_rounds(self, season):
+        with closing(sqlite3.connect(self.path)) as connection:
+            return [{"round": number, "mode": mode} for number, mode in connection.execute("""
+                SELECT DISTINCT f.round_number, COALESCE(o.mode, 'auto') FROM scheduled_fixtures f
+                LEFT JOIN transfer_window_overrides o
+                  ON o.season=f.season AND o.round_number=f.round_number
+                WHERE f.season=? ORDER BY f.round_number
+            """, (season,))]
+
+    def admin_set_transfer_window(self, season, number, mode, *, now=None):
+        if mode not in ("auto", "open", "closed"):
+            raise ValueError("מצב חלון ההעברות אינו תקין.")
+        now = time() if now is None else now
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("BEGIN IMMEDIATE")
+            fixtures = connection.execute("""
+                SELECT status, kickoff FROM scheduled_fixtures WHERE season=? AND round_number=?
+            """, (season, number)).fetchall()
+            if not fixtures:
+                raise ValueError("המחזור לא נמצא בלוח המשחקים.")
+            played = any(status not in ("SCHEDULED", "POSTPONED", "CANCELLED", "CANCELED")
+                         or (status == "SCHEDULED" and kickoff is not None and kickoff <= now)
+                         for status, kickoff in fixtures)
+            played = played or connection.execute(
+                "SELECT 1 FROM scored_fixtures WHERE season=? AND round_number=? LIMIT 1", (season, number)
+            ).fetchone()
+            if mode == "closed":
+                if all(status == "FINISHED" for status, _ in fixtures):
+                    raise ValueError("אי אפשר לנעול מחזור שהסתיים.")
+                if played and not connection.execute(
+                    "SELECT 1 FROM scoring_rounds WHERE season=? AND round_number=?", (season, number)
+                ).fetchone():
+                    raise ValueError("המחזור כבר התחיל ואין לו הרכב שננעל.")
+            if mode == "auto":
+                connection.execute("DELETE FROM transfer_window_overrides WHERE season=? AND round_number=?", (season, number))
+                if played:
+                    connection.execute("INSERT OR IGNORE INTO scoring_rounds VALUES (?, ?)", (season, number))
+            else:
+                connection.execute("""
+                    INSERT INTO transfer_window_overrides VALUES (?, ?, ?, ?)
+                    ON CONFLICT(season, round_number) DO UPDATE SET mode=excluded.mode, changed_at=excluded.changed_at
+                """, (season, number, mode, now))
+            if not played and (mode == "open" or (mode == "auto" and
+                                                  all(status == "POSTPONED" for status, _ in fixtures))):
+                for table in ("round_teams", "scoring_rounds"):
+                    connection.execute(f"DELETE FROM {table} WHERE season=? AND round_number=?", (season, number))
+            self._lock_due_rounds(connection, now)
+
+    def admin_broadcast(self, message):
+        message = message.strip()
+        if not 1 <= len(message) <= 600 or not all(c.isprintable() or c == "\n" for c in message):
+            raise ValueError("יש להזין הודעה באורך 1 עד 600 תווים.")
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            broadcast_id = connection.execute("INSERT INTO player_broadcasts (message) VALUES (?)", (message,)).lastrowid
+            result = connection.execute("""
+                INSERT INTO player_broadcast_recipients
+                SELECT ?, id FROM users WHERE role='user' AND deleted_at IS NULL AND registration_pending=0
+            """, (broadcast_id,))
+            return result.rowcount
+
     def admin_accounts(self, search, offset):
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("""
@@ -987,7 +1116,7 @@ class Database:
             raise ValueError("למשתמש אין קבוצה למחיקה.")
         return account
 
-    def admin_create_team(self, username, name, player_ids, captain_id, catalog):
+    def admin_create_team(self, username, name, player_ids, captain_id, catalog, *, season=None):
         name = name.strip()
         if not 1 <= len(name) <= 30 or not name.isprintable():
             raise ValueError("שם הקבוצה חייב להכיל בין 1 ל־30 תווים.")
@@ -996,6 +1125,8 @@ class Database:
             user_id, _, saved, _ = self._managed_player_account(connection, username)
             if saved is not None:
                 raise ValueError("כבר יש למשתמש הרכב שמור.")
+            if season is not None:
+                self._validate_transfer_lineup(connection, season, catalog, player_ids, captain_id)
             self._lock_due_rounds(connection, time())
             prices, _, cash = self._market(connection, user_id, catalog)
             remaining = cash - sum(prices[player] for player in player_ids)
@@ -1040,7 +1171,8 @@ class Database:
                     else:
                         connection.execute("DELETE FROM private_leagues WHERE id=? AND NOT EXISTS "
                                            "(SELECT 1 FROM league_members WHERE league_id=?)", (league_id, league_id))
-                for table in ("team_wallets", "league_removal_notices", "league_removals", "league_manager_overrides"):
+                for table in ("team_wallets", "league_removal_notices", "league_removals", "league_manager_overrides",
+                              "player_broadcast_recipients"):
                     connection.execute(f"DELETE FROM {table} WHERE user_id=?", (user_id,))
                 connection.execute("DELETE FROM login_attempts WHERE username=?", (username,))
                 connection.execute("""
@@ -1208,14 +1340,24 @@ class Database:
 
     def league_notices(self, user_id, acknowledged=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
-            if acknowledged is not None:
+            if acknowledged is not None and acknowledged < 0:
+                connection.execute("DELETE FROM player_broadcast_recipients WHERE user_id=? AND broadcast_id=?",
+                                   (user_id, -acknowledged))
+            elif acknowledged is not None:
                 connection.execute("DELETE FROM league_removal_notices WHERE id=? AND user_id=?",
                                    (acknowledged, user_id))
-            return [{"id": identifier, "league_name": name, "reason": reason, "rejoin_at": deadline}
+            notices = [{"id": identifier, "league_name": name, "reason": reason, "rejoin_at": deadline}
                     for identifier, name, reason, deadline in connection.execute("""
                         SELECT id, league_name, reason, rejoin_at FROM league_removal_notices
                         WHERE user_id=? ORDER BY id LIMIT 1
                     """, (user_id,))]
+            if notices:
+                return notices
+            return [{"id": -identifier, "message": message} for identifier, message in connection.execute("""
+                SELECT b.id, b.message FROM player_broadcast_recipients r
+                JOIN player_broadcasts b ON b.id=r.broadcast_id
+                WHERE r.user_id=? ORDER BY b.id LIMIT 1
+            """, (user_id,))]
 
     def rename_league(self, user_id, code, name, *, now=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -1528,8 +1670,9 @@ class Database:
                 SELECT round_number, player_points FROM scored_fixtures WHERE season = ?
             """, (season,)).fetchall()
             refresh = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id = 1").fetchone()
+            manual = self._manual_transfer_available(connection, season, now)
             window = connection.execute("""
-                SELECT round_number, lock_at, reopen_at FROM transfer_windows
+                SELECT round_number, lock_at, reopen_at FROM effective_transfer_windows
                 WHERE season = ? AND (reopen_at IS NULL OR reopen_at > ?)
                 ORDER BY lock_at LIMIT 1
             """, (season, now)).fetchone()
@@ -1579,7 +1722,7 @@ class Database:
             "season_points": season_points,
             "matches_imported": len(round_fixtures.get(latest_round, [])),
             "top_players": top_players,
-            "schedule_fresh": refresh is not None and now - refresh[0] <= 1200,
+            "schedule_fresh": manual or (refresh is not None and now - refresh[0] <= 1200),
             "next_round": window[0] if window else None,
             "lock_at": window[1] if window else None,
             "transfers_locked": locked,
@@ -1842,7 +1985,23 @@ class Database:
                 connection.execute("INSERT INTO priced_rounds VALUES (?, ?)", (season, number))
                 number += 1
 
-    def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None, catalog=None):
+    def _validate_transfer_lineup(self, connection, season, catalog, player_ids, captain_id):
+        positions = self._player_positions_at(connection, season, time())
+        current = {key: (price, club, positions.get(key, position))
+                   for key, (price, club, position) in catalog.items()}
+        FantasyTeam.validate_lineup(current, player_ids, captain_id, check_budget=False)
+
+    @staticmethod
+    def _manual_transfer_available(connection, season, now):
+        return connection.execute("""
+            SELECT 1 FROM transfer_window_overrides o
+            WHERE o.season=? AND (o.mode='closed' OR o.round_number=(
+                SELECT round_number FROM transfer_windows WHERE season=o.season
+                AND (reopen_at IS NULL OR reopen_at>?) ORDER BY lock_at LIMIT 1
+            )) LIMIT 1
+        """, (season, now)).fetchone() is not None
+
+    def save_team(self, user_id, player_ids, captain_id, *, enforce_window=False, now=None, catalog=None, season=None):
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.execute("BEGIN IMMEDIATE")
@@ -1852,14 +2011,18 @@ class Database:
                 current_time = time() if now is None else now
                 self._lock_due_rounds(connection, current_time)
                 refreshed = connection.execute("SELECT refreshed_at FROM transfer_sync WHERE id = 1").fetchone()
-                if refreshed is None or current_time - refreshed[0] > 1200:
+                if (refreshed is None or current_time - refreshed[0] > 1200) and (
+                    season is None or not self._manual_transfer_available(connection, season, current_time)
+                ):
                     return "Transfer schedule is unavailable. Try again after synchronization."
                 if connection.execute("""
-                    SELECT 1 FROM transfer_windows WHERE lock_at <= ?
+                    SELECT 1 FROM effective_transfer_windows WHERE lock_at <= ?
                     AND (reopen_at IS NULL OR reopen_at > ?)
                 """, (current_time, current_time)).fetchone():
                     return "Transfers are closed until two hours after all matches in the round finish."
             if catalog is not None:
+                if season is not None:
+                    self._validate_transfer_lineup(connection, season, catalog, player_ids, captain_id)
                 prices, owned, cash = self._market(connection, user_id, catalog)
                 proposed = set(player_ids)
                 cash += sum(prices.get(key, 0) for key in owned - proposed)
@@ -1910,9 +2073,14 @@ class Database:
 
     def _lock_due_rounds(self, connection, now):
         rounds = connection.execute("""
-            SELECT season, round_number FROM transfer_windows
+            SELECT season, round_number FROM effective_transfer_windows
             WHERE lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
-        """, (now, now)).fetchall()
+            UNION
+            SELECT o.season, o.round_number FROM transfer_window_overrides o
+            JOIN scheduled_fixtures f ON f.season=o.season AND f.round_number=o.round_number
+            WHERE o.mode='open' AND f.kickoff<=?
+              AND f.status NOT IN ('POSTPONED', 'CANCELLED', 'CANCELED')
+        """, (now, now, now)).fetchall()
         for season, round_number in rounds:
             self._lock_round(connection, season, round_number)
 
@@ -1941,8 +2109,13 @@ class Database:
                         UNION ALL SELECT 1 FROM scored_fixtures WHERE season=? AND round_number=?
                     """, (season, number, season, number)).fetchone()
                     if not played:
-                        for table in ("transfer_windows", "round_teams", "scoring_rounds"):
-                            connection.execute(f"DELETE FROM {table} WHERE season=? AND round_number=?", (season, number))
+                        connection.execute("DELETE FROM transfer_windows WHERE season=? AND round_number=?", (season, number))
+                        manual_close = connection.execute("""
+                            SELECT 1 FROM transfer_window_overrides WHERE season=? AND round_number=? AND mode='closed'
+                        """, (season, number)).fetchone()
+                        if not manual_close:
+                            for table in ("round_teams", "scoring_rounds"):
+                                connection.execute(f"DELETE FROM {table} WHERE season=? AND round_number=?", (season, number))
             self._lock_due_rounds(connection, now)
             for number, deadline, complete, reported_finish in rounds:
                 existing = connection.execute("""
@@ -2073,10 +2246,10 @@ class Database:
     def _display_round(connection, season, now, fallback):
         window_check_at = None
         has_windows = connection.execute(
-            "SELECT 1 FROM transfer_windows WHERE season = ? LIMIT 1", (season,)
+            "SELECT 1 FROM effective_transfer_windows WHERE season = ? LIMIT 1", (season,)
         ).fetchone()
         active = connection.execute("""
-            SELECT round_number, reopen_at FROM transfer_windows
+            SELECT round_number, reopen_at FROM effective_transfer_windows
             WHERE season = ? AND lock_at <= ? AND (reopen_at IS NULL OR reopen_at > ?)
             ORDER BY lock_at DESC, round_number DESC LIMIT 1
         """, (season, now, now)).fetchone()
@@ -2084,7 +2257,7 @@ class Database:
             window_check_at = active[1] if active[1] is not None else now + 60
         else:
             window_check_at = connection.execute(
-                "SELECT MIN(lock_at) FROM transfer_windows WHERE season = ? AND lock_at > ?",
+                "SELECT MIN(lock_at) FROM effective_transfer_windows WHERE season = ? AND lock_at > ?",
                 (season, now),
             ).fetchone()[0]
         completed = connection.execute("""
@@ -2183,7 +2356,7 @@ class Database:
             already_locked = connection.execute("""
                 SELECT 1 FROM scoring_rounds WHERE season = ? AND round_number = ?
                 UNION ALL
-                SELECT 1 FROM transfer_windows WHERE season = ? AND round_number = ? AND lock_at <= ?
+                SELECT 1 FROM effective_transfer_windows WHERE season = ? AND round_number = ? AND lock_at <= ?
             """, (season, round_number, season, round_number, now)).fetchone() is not None
             if not frozen and not already_locked and fixtures and all(row[4] == "SCHEDULED" and row[1] is not None
                                                        and row[1] - 86400 > now for row in fixtures):

@@ -12,6 +12,7 @@ import customtkinter as ctk
 from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton
 
 from admin_users_screen import AdminUsersScreen
+from admin_game_screen import AdminGameScreen
 from client import Client
 from home_screen import HomeScreen
 from squad_screen import SquadScreen
@@ -42,6 +43,7 @@ class App(ctk.CTk):
         self.home = None
         self.admin = None
         self.admin_users = None
+        self.admin_game = None
         self.squad = None
         self.leagues = None
         self.results = None
@@ -98,12 +100,15 @@ class App(ctk.CTk):
                 if response["notices"]:
                     notice = response["notices"][0]
                     if not self._busy and self.grab_current() is None:
-                        deadline = datetime.fromtimestamp(notice["rejoin_at"]).strftime("%d/%m/%Y %H:%M")
-                        message = f"הוסרת מהליגה {notice['league_name']}."
-                        if notice["reason"]:
-                            message += f"\nסיבת ההוצאה: {notice['reason']}"
-                        message += f"\nאפשר להצטרף שוב החל מ־{deadline} לפי שעון המכשיר."
-                        messagebox.showinfo("עדכון מהליגה", message, parent=self)
+                        if "message" in notice:
+                            messagebox.showinfo("הודעה ממנהל המשחק", notice["message"], parent=self)
+                        else:
+                            deadline = datetime.fromtimestamp(notice["rejoin_at"]).strftime("%d/%m/%Y %H:%M")
+                            message = f"הוסרת מהליגה {notice['league_name']}."
+                            if notice["reason"]:
+                                message += f"\nסיבת ההוצאה: {notice['reason']}"
+                            message += f"\nאפשר להצטרף שוב החל מ־{deadline} לפי שעון המכשיר."
+                            messagebox.showinfo("עדכון מהליגה", message, parent=self)
                         self._notice_ack = (token, notice["id"])
                     delay = 1000
             self.after(delay, self._poll_league_notices)
@@ -386,7 +391,9 @@ class App(ctk.CTk):
 
         def show_home():
             if not self._busy:
-                self.admin_users.pack_forget()
+                for panel in (self.admin_users, self.admin_game):
+                    if panel is not None:
+                        panel.pack_forget()
                 form.pack(pady=34, ipadx=20, ipady=12)
 
         def show_users():
@@ -394,10 +401,24 @@ class App(ctk.CTk):
                 self.admin_users = AdminUsersScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
             if not self._busy:
                 form.pack_forget()
+                if self.admin_game is not None:
+                    self.admin_game.pack_forget()
                 self.admin_users.pack(fill="both", expand=True)
                 self.admin_users.load()
 
+        def show_game():
+            if self._busy:
+                return
+            if self.admin_game is None:
+                self.admin_game = AdminGameScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
+            form.pack_forget()
+            if self.admin_users is not None:
+                self.admin_users.pack_forget()
+            self.admin_game.pack(fill="both", expand=True)
+            self.admin_game.select(self.admin_game.TABS[0])
+
         Button(header, text="ניהול משתמשים", command=show_users).pack(side="right", padx=10)
+        Button(header, text="ניהול המשחק", command=show_game).pack(side="right", padx=6)
         Label(form, text=f"מחובר כמנהל מערכת · {self._login_name}", text_color=self.MUTED).pack(pady=(10, 4))
         Label(form, text="יצירת מנהל נוסף", font=("Segoe UI", 22, "bold")).pack(pady=8)
         self.admin_username = Entry(form, width=300, placeholder_text="שם משתמש חדש")
@@ -613,6 +634,7 @@ class App(ctk.CTk):
             self.admin.destroy()
             self.admin = None
             self.admin_users = None
+            self.admin_game = None
         for widget in (self.scout, self.scout_button):
             if widget is not None:
                 widget.destroy()
@@ -738,6 +760,8 @@ class App(ctk.CTk):
                 self.admin_username.delete(0, "end")
             self.admin_status.configure(text="חשבון המנהל נוצר." if response["ok"] else response.get("error", "יצירת החשבון נכשלה."),
                                         text_color=self.ACCENT if response["ok"] else self.ERROR)
+        elif kind.startswith("admin_game_") and self.admin_game is not None:
+            self.admin_game.receive(kind, response)
         elif kind.startswith("admin_") and self.admin_users is not None:
             self.admin_users.receive(kind, response)
         elif kind == "set_team_name":

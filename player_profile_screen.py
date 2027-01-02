@@ -48,7 +48,8 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         self.price_label.pack(padx=18, pady=(0, 10))
         self.label(header, player_name(player), 31, bold=True, anchor="e").grid(row=0, column=1, sticky="ew", padx=18, pady=(15, 0))
         detail = f"{player_club(player)}  ·  {self.POSITIONS.get(player['position'], player['position'])}"
-        self.label(header, detail, 15, self.MUTED, anchor="e").grid(row=1, column=1, sticky="ew", padx=18, pady=(0, 15))
+        self.player_detail = self.label(header, detail, 15, self.MUTED, anchor="e")
+        self.player_detail.grid(row=1, column=1, sticky="ew", padx=18, pady=(0, 15))
         self.label(header, "מדד המלצה", 17, bold=True, anchor="e").grid(
             row=2, column=0, columnspan=2, sticky="ew", padx=18)
         self.recommendation_meter = tk.Canvas(header, height=92, bg=self.HEADER, highlightthickness=0)
@@ -355,6 +356,9 @@ class PlayerProfileDialog(ctk.CTkToplevel):
         profile = response["profile"]
         if profile["player_id"] != self.player_id:
             return
+        if position := profile.get("position"):
+            self.player = {**self.player, "position": position}
+            self.player_detail.configure(text=f"{player_club(self.player)}  ·  {self.POSITIONS.get(position, position)}")
         self.round_points = profile.get("round_points")
         if self.round_points:
             self.points_button.configure(text=f"ניקוד מחזור {self.round_points['round']}", state="normal")
