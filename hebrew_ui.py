@@ -14,7 +14,7 @@ def logical_text(value):
 def rtl_text(value):
     if not isinstance(value, str):
         return value
-    return "\n".join("\u202b" + line + "\u202c" if re.search("[א-ת]", line) else line
+    return "\n".join("\u202b\u200f" + line + "\u200f\u202c" if re.search("[א-ת]", line) else line
                      for line in logical_text(value).split("\n"))
 
 

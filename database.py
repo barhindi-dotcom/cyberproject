@@ -1086,14 +1086,14 @@ class Database:
             """, (broadcast_id,))
             return result.rowcount
 
-    def admin_accounts(self, search, offset):
+    def admin_accounts(self, search, offset, role="user"):
         with closing(sqlite3.connect(self.path)) as connection:
             rows = connection.execute("""
                 SELECT u.username, u.role, u.team_name, t.user_id IS NOT NULL
                 FROM users u LEFT JOIN user_teams t ON t.user_id=u.id
-                WHERE u.deleted_at IS NULL AND instr(u.username, ?) > 0
+                WHERE u.deleted_at IS NULL AND u.role=? AND instr(u.username, ?) > 0
                 ORDER BY u.username LIMIT 21 OFFSET ?
-            """, (search, offset)).fetchall()
+            """, (role, search, offset)).fetchall()
         return {"accounts": [{"username": name, "role": role, "team_name": team, "has_team": bool(saved)}
                              for name, role, team, saved in rows[:20]],
                 "next_offset": offset + 20 if len(rows) > 20 else None}

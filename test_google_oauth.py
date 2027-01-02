@@ -167,7 +167,8 @@ class GoogleOAuthTests(unittest.TestCase):
         self.assertFalse(request("login", **user)["ok"])
         self.assertFalse(request("load_team", token=login["token"])["ok"])
         self.assertIsNone(server.database.find_user("player"))
-        self.assertEqual(request("admin_accounts", **auth, search="", offset=0)["accounts"][0]["username"], "admin")
+        self.assertEqual(request("admin_accounts", **auth, search="", offset=0)["accounts"], [])
+        self.assertEqual(request("admin_accounts", **auth, search="", offset=0, role="admin")["accounts"][0]["username"], "admin")
 
     def test_google_accounts_and_linking_require_explicit_password(self):
         path = self.path / "test.sqlite3"

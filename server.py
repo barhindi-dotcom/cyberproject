@@ -441,7 +441,10 @@ class Server:
             search, offset = message["search"].strip().lower(), message["offset"]
             if len(search) > 32 or not 0 <= offset <= 1_000_000:
                 raise ValueError("פרטי החיפוש אינם תקינים.")
-            return {"ok": True, **self.database.admin_accounts(search, offset)}
+            role = message.get("role", "user")
+            if role not in ("user", "admin"):
+                raise ValueError("סוג חשבון לא תקין.")
+            return {"ok": True, **self.database.admin_accounts(search, offset, role)}
         if action == "admin_team_market":
             username = self._username(message["username"])
             account, _, saved, _ = self.database.admin_delete_snapshot(username, "user")

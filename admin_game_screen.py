@@ -5,7 +5,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
-from hebrew_ui import Button, Entry, Label, OptionMenu, SegmentedButton
+from hebrew_ui import Button, Entry, Label, OptionMenu, SegmentedButton, rtl_text
 
 
 class AdminGameScreen(ctk.CTkFrame):
@@ -169,7 +169,7 @@ class AdminGameScreen(ctk.CTkFrame):
         text = self.message.get("1.0", "end-1c").strip()
         if not 1 <= len(text) <= 600:
             self.status.configure(text="יש להזין הודעה באורך 1 עד 600 תווים.")
-        elif messagebox.askyesno("שליחת הודעה", "לשלוח את ההודעה לכל השחקנים?", parent=self):
+        elif messagebox.askyesno("שליחת הודעה", rtl_text("לשלוח את ההודעה לכל השחקנים?"), parent=self):
             self.request("admin_game_broadcast", {"message": text})
 
     def receive(self, action, data):

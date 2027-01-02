@@ -5,15 +5,16 @@ from tkinter import messagebox
 import customtkinter as ctk
 
 from client import player_name, read_players
-from hebrew_ui import Button, Entry, Label, OptionMenu
+from hebrew_ui import Button, Entry, Label, OptionMenu, rtl_text
 from squad_screen import FORMATIONS, SquadDraft, search_text
 
 
 class AdminUsersScreen(ctk.CTkFrame):
-    def __init__(self, parent, request, back, *, busy):
+    def __init__(self, parent, request, back, *, busy, role="user", open_managers=None):
         super().__init__(parent, fg_color="#101626")
         self.request = request
         self.busy = busy
+        self.role = role
         self.offset = 0
         self.search = ""
         self.dialog = None
@@ -21,7 +22,9 @@ class AdminUsersScreen(ctk.CTkFrame):
         toolbar = ctk.CTkFrame(self, fg_color="transparent")
         toolbar.pack(fill="x", padx=16, pady=10)
         Button(toolbar, text="חזרה", width=80, command=back).pack(side="left")
-        Button(toolbar, text="הוספת משתמש", command=self.create_user).pack(side="right")
+        Button(toolbar, text="הוספת מנהל" if role == "admin" else "הוספת משתמש", command=self.create_user).pack(side="right")
+        if open_managers is not None:
+            Button(toolbar, text="ניהול מנהלים", command=open_managers).pack(side="left", padx=8)
         self.query = Entry(toolbar, placeholder_text="חיפוש לפי שם משתמש", width=210)
         self.query.pack(side="right", padx=8)
         self.query.bind("<Return>", lambda _event: self.load(0, self.query.get()))
@@ -42,7 +45,7 @@ class AdminUsersScreen(ctk.CTkFrame):
             self.offset = offset
             if search is not None:
                 self.search = search
-            self.request("admin_accounts", {"offset": offset, "search": self.search})
+            self.request("admin_accounts", {"offset": offset, "search": self.search, "role": self.role})
 
     def modal(self, title, geometry):
         self.dialog = ctk.CTkToplevel(self)
@@ -61,7 +64,7 @@ class AdminUsersScreen(ctk.CTkFrame):
     def create_user(self):
         if self.busy() or self.dialog is not None:
             return
-        dialog = self.modal("הוספת משתמש", "400x250")
+        dialog = self.modal("הוספת מנהל" if self.role == "admin" else "הוספת משתמש", "400x250")
         username = Entry(dialog, placeholder_text="שם משתמש", width=295)
         password = Entry(dialog, placeholder_text="סיסמה", width=295, show="•")
         username.pack(pady=(22, 8))
@@ -71,10 +74,11 @@ class AdminUsersScreen(ctk.CTkFrame):
 
         def submit():
             if not self.busy():
-                self.request("admin_create_user", {"username": username.get().strip(), "password": password.get()})
+                action = "create_admin" if self.role == "admin" else "admin_create_user"
+                self.request(action, {"username": username.get().strip(), "password": password.get()})
                 password.delete(0, "end")
 
-        Button(dialog, text="יצירת משתמש", command=submit).pack(pady=8)
+        Button(dialog, text="יצירת מנהל" if self.role == "admin" else "יצירת משתמש", command=submit).pack(pady=8)
 
     def prepare_delete(self, account, target):
         if self.busy():
@@ -82,7 +86,7 @@ class AdminUsersScreen(ctk.CTkFrame):
         username = account["username"]
         detail = ("מחיקת החשבון תסגור את הגישה למשחק ותסיר אותו מהליגות."
                   if target == "user" else "ההרכב הפעיל יוסר. ההרכבים שננעלו וניקוד העבר יישמרו.")
-        if messagebox.askyesno("אישור ראשון", f"למחוק עבור {username}?\n{detail}", parent=self):
+        if messagebox.askyesno("אישור ראשון", rtl_text(f"למחוק עבור {username}?\n{detail}"), parent=self):
             self.request("admin_prepare_delete", {"username": username, "target": target})
 
     def open_editor(self, account):
@@ -102,7 +106,7 @@ class AdminUsersScreen(ctk.CTkFrame):
             self.render(response)
         elif action == "admin_prepare_delete":
             entity = "החשבון" if response["target"] == "user" else "הקבוצה"
-            if messagebox.askyesno("אישור סופי", f"למחוק סופית את {entity} של {response['username']}?",
+            if messagebox.askyesno("אישור סופי", rtl_text(f"למחוק סופית את {entity} של {response['username']}?"),
                                    icon="warning", default="no", parent=self):
                 self.request("admin_confirm_delete", {"confirmation": response["confirmation"]})
         elif action == "admin_team_market":

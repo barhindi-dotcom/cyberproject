@@ -1,6 +1,7 @@
 """Desktop sign-in and registration screen for Fantasy XI."""
 
 import argparse
+import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from queue import Empty, Queue
@@ -9,7 +10,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
-from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton
+from hebrew_ui import Button, CheckBox, Entry, Label, SegmentedButton, rtl_text
 
 from admin_users_screen import AdminUsersScreen
 from admin_game_screen import AdminGameScreen
@@ -101,14 +102,14 @@ class App(ctk.CTk):
                     notice = response["notices"][0]
                     if not self._busy and self.grab_current() is None:
                         if "message" in notice:
-                            messagebox.showinfo("הודעה ממנהל המשחק", notice["message"], parent=self)
+                            messagebox.showinfo("הודעה ממנהל המשחק", rtl_text(notice["message"]), parent=self)
                         else:
                             deadline = datetime.fromtimestamp(notice["rejoin_at"]).strftime("%d/%m/%Y %H:%M")
                             message = f"הוסרת מהליגה {notice['league_name']}."
                             if notice["reason"]:
                                 message += f"\nסיבת ההוצאה: {notice['reason']}"
                             message += f"\nאפשר להצטרף שוב החל מ־{deadline} לפי שעון המכשיר."
-                            messagebox.showinfo("עדכון מהליגה", message, parent=self)
+                            messagebox.showinfo("עדכון מהליגה", rtl_text(message), parent=self)
                         self._notice_ack = (token, notice["id"])
                     delay = 1000
             self.after(delay, self._poll_league_notices)
@@ -386,59 +387,75 @@ class App(ctk.CTk):
         Label(header, text="ניהול מערכת", font=("Segoe UI", 27, "bold"), text_color=self.ACCENT).pack(
             side="right", padx=22, pady=15)
         Button(header, text="התנתקות", command=self._logout).pack(side="left", padx=18)
-        form = ctk.CTkFrame(self.admin, fg_color=self.PANEL)
-        form.pack(pady=34, ipadx=20, ipady=12)
+        dashboard = ctk.CTkFrame(self.admin, fg_color="#10221C")
+        dashboard.pack(fill="both", expand=True, padx=14, pady=(0, 14))
+        pitch = tk.Canvas(dashboard, bg="#10221C", highlightthickness=0)
+        pitch.place(relwidth=1, relheight=1)
+
+        def draw_pitch(event):
+            w, h = event.width, event.height
+            pitch.delete("all")
+            color = "#2D453C"
+            pitch.create_rectangle(w*.035, h*.05, w*.965, h*.95, outline=color)
+            pitch.create_line(w/2, h*.05, w/2, h*.95, fill=color)
+            pitch.create_oval(w/2-h*.16, h*.34, w/2+h*.16, h*.66, outline=color)
+            for x1, x2 in ((w*.035, w*.17), (w*.83, w*.965)):
+                pitch.create_rectangle(x1, h*.27, x2, h*.73, outline=color)
+
+        pitch.bind("<Configure>", draw_pitch)
 
         def show_home():
             if not self._busy:
                 for panel in (self.admin_users, self.admin_game):
                     if panel is not None:
                         panel.pack_forget()
-                form.pack(pady=34, ipadx=20, ipady=12)
+                dashboard.pack(fill="both", expand=True, padx=14, pady=(0, 14))
 
-        def show_users():
-            if not self._busy and self.admin_users is None:
-                self.admin_users = AdminUsersScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
-            if not self._busy:
-                form.pack_forget()
-                if self.admin_game is not None:
-                    self.admin_game.pack_forget()
-                self.admin_users.pack(fill="both", expand=True)
-                self.admin_users.load()
+        def show_accounts(role="user"):
+            if self._busy:
+                return
+            dashboard.pack_forget()
+            if self.admin_game is not None:
+                self.admin_game.pack_forget()
+            if self.admin_users is not None:
+                self.admin_users.destroy()
+            back = show_home if role == "user" else show_accounts
+            self.admin_users = AdminUsersScreen(
+                self.admin, self._start_request, back, busy=lambda: self._busy, role=role,
+                open_managers=(lambda: show_accounts("admin")) if role == "user" else None,
+            )
+            self.admin_users.pack(fill="both", expand=True)
+            self.admin_users.load()
 
         def show_game():
             if self._busy:
                 return
             if self.admin_game is None:
                 self.admin_game = AdminGameScreen(self.admin, self._start_request, show_home, busy=lambda: self._busy)
-            form.pack_forget()
+            dashboard.pack_forget()
             if self.admin_users is not None:
                 self.admin_users.pack_forget()
             self.admin_game.pack(fill="both", expand=True)
             self.admin_game.select(self.admin_game.TABS[0])
 
-        Button(header, text="ניהול משתמשים", command=show_users).pack(side="right", padx=10)
-        Button(header, text="ניהול המשחק", command=show_game).pack(side="right", padx=6)
-        Label(form, text=f"מחובר כמנהל מערכת · {self._login_name}", text_color=self.MUTED).pack(pady=(10, 4))
-        Label(form, text="יצירת מנהל נוסף", font=("Segoe UI", 22, "bold")).pack(pady=8)
-        self.admin_username = Entry(form, width=300, placeholder_text="שם משתמש חדש")
-        self.admin_username.pack(pady=5)
-        self.admin_password = Entry(form, width=300, placeholder_text="סיסמה חדשה", show="•")
-        self.admin_password.pack(pady=5)
-        Label(form, text="סיסמה באורך 8 עד 12 תווים, עם אות וספרה לפחות.", text_color=self.MUTED).pack(pady=5)
-        Label(form, text="כדי להיכנס עם Google, בוחרים ״Link existing״ בכניסה הראשונה ומזינים את פרטי חשבון המנהל.",
-              wraplength=315, justify="right", text_color=self.MUTED).pack(pady=5)
-        self.admin_status = Label(form, text="", wraplength=315)
-        self.admin_status.pack(pady=5)
-
-        def submit():
-            if not self._busy:
-                self.admin_status.configure(text="יוצר חשבון מנהל…", text_color=self.MUTED)
-                self._start_request("create_admin", self.admin_username.get().strip(), self.admin_password.get())
-
-        Button(form, text="יצירת מנהל", command=submit, fg_color=self.ACCENT, text_color=self.BACKGROUND,
-               hover_color="#C9DA30").pack(pady=9)
-        self.admin_username.focus_set()
+        Label(dashboard, text="FANTASY XI  ·  ADMIN", text_color="#9BBEB0",
+              fg_color="#10221C", font=("Segoe UI", 15, "bold")).place(relx=.5, rely=.10, anchor="center")
+        Label(dashboard, text=f"שלום, {self._login_name}", text_color="#F0FAF5",
+              fg_color="#10221C", font=("Segoe UI", 34, "bold")).place(relx=.5, rely=.20, anchor="center")
+        ctk.CTkFrame(dashboard, fg_color="#48DEAE", height=4, width=56).place(relx=.5, rely=.28, anchor="center")
+        for label, icon, x, y, width, command in (
+            ("ניהול משתמשים", "♙", .82, .48, .28, show_accounts),
+            ("API", "⌘", .50, .48, .28, None),
+            ("מערכת הלוגים", "▤", .18, .48, .28, None),
+            ("ניהול המשחק", "⚽", .70, .78, .36, show_game),
+            ("סטטיסטיקות", "▥", .30, .78, .36, None),
+        ):
+            card = Button(dashboard, text=f"{icon}\n{label}", command=command, fg_color="#172D25",
+                          hover_color="#214536", border_width=1, border_color="#426053",
+                          corner_radius=14, font=("Segoe UI", 21, "bold"),
+                          text_color="#F0FAF5", text_color_disabled="#A6BEB3",
+                          state="normal" if command else "disabled")
+            card.place(relx=x, rely=y, relwidth=width, relheight=.23, anchor="center")
 
     def _raise_scout(self):
         if self.scout is not None and self.scout.winfo_manager():
@@ -710,10 +727,12 @@ class App(ctk.CTk):
                 response = self.client.save_team(*args)
             elif kind == "admin_team_market":
                 response = self.client.admin_team_market(**args[0])
+            elif kind == "create_admin":
+                response = self.client.create_admin(**args[0])
             elif kind.startswith("admin_"):
                 response = self.client.admin_request(kind, **args[0])
             elif kind in ("global_table", "league_table", "list_leagues", "create_league", "join_league",
-                          "rename_league", "remove_league_member", "delete_league", "set_league_manager", "create_admin"):
+                          "rename_league", "remove_league_member", "delete_league", "set_league_manager"):
                 response = getattr(self.client, kind)(*args)
             else:
                 response = self.client.logout()
@@ -754,15 +773,9 @@ class App(ctk.CTk):
                     self._refresh_home()
                 else:
                     self._ask_team_name()
-        elif kind == "create_admin" and self.admin is not None:
-            self.admin_password.delete(0, "end")
-            if response["ok"]:
-                self.admin_username.delete(0, "end")
-            self.admin_status.configure(text="חשבון המנהל נוצר." if response["ok"] else response.get("error", "יצירת החשבון נכשלה."),
-                                        text_color=self.ACCENT if response["ok"] else self.ERROR)
         elif kind.startswith("admin_game_") and self.admin_game is not None:
             self.admin_game.receive(kind, response)
-        elif kind.startswith("admin_") and self.admin_users is not None:
+        elif (kind == "create_admin" or kind.startswith("admin_")) and self.admin_users is not None:
             self.admin_users.receive(kind, response)
         elif kind == "set_team_name":
             if response["ok"]:
